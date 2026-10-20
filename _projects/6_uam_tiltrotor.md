@@ -8,11 +8,6 @@ category: earlier
 related_publications: false
 ---
 
-<!--
-  Thumbnail: animated SVG (see assets/img/projects/). To use a GIF, put it in assets/img/projects/
-  and change "img:" above. Only add photos, plots or videos of lab work after the lab gives permission.
--->
-
 **Lab:** KADA lab, Konkuk University · **Advisor:** Prof. Jae-Woo Lee · **Period:** 2022–2025
 
 Urban air mobility (UAM) vehicles often use **tiltrotors**: the rotors point up for vertical take-off and landing, then tilt forward for efficient cruise. The transition between these modes is the hardest part for flight control, because the aerodynamics and the control effectiveness change quickly.

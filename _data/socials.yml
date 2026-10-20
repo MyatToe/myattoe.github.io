@@ -1,7 +1,7 @@
 # Social links shown on the about page (and in search), in this order.
 # Plugin docs: https://github.com/george-gca/jekyll-socials
 # Keep this list short. Do not add a phone number or a private email here.
-email: myattow92@konkuk.ac.kr # university email (this spelling is correct)
+email: "%6D%79%61%74%74%6F%77%39%32@%6B%6F%6E%6B%75%6B.%61%63.%6B%72" # university email (this spelling is correct)
 github_username: MyatToe
 linkedin_username: myattoekedln
 orcid_id: 0000-0002-2882-3151

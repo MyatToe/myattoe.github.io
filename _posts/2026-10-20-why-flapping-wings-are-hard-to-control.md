@@ -8,8 +8,6 @@ categories: [research]
 related_posts: false
 ---
 
-<!-- DRAFT – owner to review -->
-
 Insects hover with remarkable precision. Reproducing this with a flapping-wing micro air vehicle (FWMAV) remains a challenging flight-control problem. My PhD research focuses on hover control of a motor-driven FWMAV. Below are the main technical challenges.
 
 **1. Unsteady aerodynamics.** A rotorcraft produces nearly constant thrust at a fixed rotor speed. A flapping wing does not: the aerodynamic forces are periodic and vary strongly within each wingbeat. At each **stroke reversal**, the wing decelerates, rotates (pronation and supination) and accelerates again. Lift is dominated by unsteady mechanisms such as the **leading-edge vortex (LEV)** and **delayed stall**, together with **rotational circulation**, **wake capture** and **added-mass** effects [1, 2]. Conventional steady-flow aerodynamic models therefore do not apply, and quasi-steady blade-element models are only an approximation.

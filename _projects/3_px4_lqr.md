@@ -8,13 +8,6 @@ category: earlier
 related_publications: false
 ---
 
-<!--
-  Thumbnail: animated SVG (see assets/img/projects/). To use a GIF, put it in assets/img/projects/
-  and change "img:" above. For a short MP4 on this page, add for example:
-  {% raw %}{% include video.liquid path="assets/video/NAME.mp4" class="img-fluid rounded z-depth-1" autoplay=true loop=true muted=true controls=false %}{% endraw %}
-  Only add photos, plots or videos of lab work after the lab gives permission.
--->
-
 **Lab:** KADA lab, Konkuk University · **Period:** 2022–2025
 
 In this project I developed flight controller modules, including an LQR attitude controller, and tested them in simulation and in real flights.
