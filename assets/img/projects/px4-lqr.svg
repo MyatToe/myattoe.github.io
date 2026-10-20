@@ -4,8 +4,8 @@
      For an MP4 video, see the comment at the top of the project file in _projects/. -->
 <style>
 .a { fill: none; stroke: #e8f1fb; stroke-width: 3; stroke-linecap: round; }
-.pr { stroke: #ffb347; stroke-width: 3; stroke-linecap: round; transform-box: fill-box; transform-origin: 50% 50%; animation: spin .5s linear infinite; }
-.resp { fill: none; stroke: #ffb347; stroke-width: 2.5; stroke-dasharray: 320; stroke-dashoffset: 320; animation: draw 3s ease-out infinite; }
+.pr { stroke: #9cc9f5; stroke-width: 3; stroke-linecap: round; transform-box: fill-box; transform-origin: 50% 50%; animation: spin .5s linear infinite; }
+.resp { fill: none; stroke: #9cc9f5; stroke-width: 2.5; stroke-dasharray: 320; stroke-dashoffset: 320; animation: draw 3s ease-out infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes draw { 0% { stroke-dashoffset: 320; } 70% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }

@@ -4,8 +4,8 @@
      For an MP4 video, see the comment at the top of the project file in _projects/. -->
 <style>
 .s { fill: none; stroke: #e8f1fb; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-.t { fill: none; stroke: #ffb347; stroke-width: 2; stroke-dasharray: 4 4; }
-.p { fill: #ffb347; animation: go 2.4s linear infinite; }
+.t { fill: none; stroke: #9cc9f5; stroke-width: 2; stroke-dasharray: 4 4; }
+.p { fill: #9cc9f5; animation: go 2.4s linear infinite; }
 .q { fill: #e8f1fb; animation: back 2.4s linear infinite; animation-delay: -1.2s; }
 .h { animation: hov 2.6s ease-in-out infinite alternate; }
 @keyframes go { from { transform: translateX(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } to { transform: translateX(150px); opacity: 0; } }
@@ -23,5 +23,5 @@
 <circle class="p" cx="125" cy="165" r="5"/>
 <rect class="q" x="270" y="172" width="9" height="9" rx="2"/>
 <text x="100" y="215" fill="#e8f1fb" font-family="sans-serif" font-size="14" text-anchor="middle">Flight controller</text>
-<text x="300" y="215" fill="#ffb347" font-family="sans-serif" font-size="14" text-anchor="middle">Flight dynamics simulation</text>
+<text x="300" y="215" fill="#9cc9f5" font-family="sans-serif" font-size="14" text-anchor="middle">Flight dynamics simulation</text>
 </svg>
