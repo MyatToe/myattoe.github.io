@@ -14,5 +14,5 @@ In this project I developed flight controller modules, including an LQR attitude
 
 - Flight controller module development, including an LQR attitude controller.
 - Onboard and offboard control, parameter tuning and MAVLink communication.
-- Flight tests with a Holybro X500 drone and a 15 kg aircraft.
+- Flight tests with a Holybro X500 drone and an 11.8 kg scaled box-wing tiltrotor eVTOL (KP2-c).
 - Benchmarking of software-in-the-loop (SITL) simulation against real flights.

@@ -79,7 +79,7 @@ cv:
           - "UAM technology: tiltrotor flight dynamics modelling and flight control design."
           - "Systems engineering: simulation-based verification and validation, and flight-test planning and data logging."
           - "Aircraft digital twin: pipelines linking flight controllers with flight dynamics simulation and Unreal Engine; compared UAV responses with digital-twin models for certification readiness."
-          - "Flight testing with a Holybro X500 drone and a 15 kg aircraft; benchmarked SITL against real flights."
+          - "Flight testing with a Holybro X500 drone and an 11.8 kg scaled box-wing tiltrotor eVTOL (KP2-c); benchmarked SITL against real flights."
           - "Flight controller module development, including an LQR attitude controller; onboard/offboard control, parameter tuning and flight-controller communication protocols."
           - "Flight dynamics and simulation for multicopter, tiltrotor and fixed-wing aircraft, with software-in-the-loop (SITL) and hardware-in-the-loop (HILS) testing."
           - "Data-driven modelling: spiking neural networks trained with Adam for nonlinear system identification."

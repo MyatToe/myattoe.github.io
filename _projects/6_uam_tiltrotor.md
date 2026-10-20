@@ -15,7 +15,7 @@ Urban air mobility (UAM) vehicles often use **tiltrotors**: the rotors point up 
 - **Flight dynamics:** modelling of tiltrotor, multicopter and fixed-wing configurations.
 - **Flight control:** tiltrotor flight controller design, including LQR-based attitude control.
 - **Flight simulation:** flight dynamics simulation with software-in-the-loop (SITL) and hardware-in-the-loop (HILS) testing, and digital-twin visualisation in Unreal Engine.
-- **Flight testing:** test planning, data logging and comparison of simulation with real flights (Holybro X500 drone and a 15 kg aircraft).
+- **Flight testing:** test planning, data logging and comparison of simulation with real flights (Holybro X500 drone and an 11.8 kg scaled box-wing tiltrotor eVTOL (KP2-c)).
 - **Systems engineering:** simulation-based verification and validation of UAV responses against digital-twin models, towards certification readiness.
 
 See also: [Aircraft digital twin]({{ '/projects/2_digital_twin/' | relative_url }}) and [LQR attitude controller and flight tests]({{ '/projects/3_px4_lqr/' | relative_url }}).
