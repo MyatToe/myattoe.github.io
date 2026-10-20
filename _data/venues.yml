@@ -6,3 +6,7 @@
 "KSAS":
   url: https://www.ksas.or.kr/
   color: "#009f36"
+
+"SASE":
+  url: https://www.sase.or.kr/
+  color: "#9f3600"
