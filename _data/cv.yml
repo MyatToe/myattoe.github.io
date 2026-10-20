@@ -246,4 +246,4 @@ cv:
     Interests:
       - name: Research interests
         icon: fa-solid fa-tag
-        keywords: "UAM and tiltrotor flight dynamics and control; flight simulation and flight testing; systems engineering; LQR and sliding-mode control; system identification; physics-informed AI dynamics; design optimization; flight dynamics simulation (SITL/HILS)"
+        keywords: "UAM and tiltrotor flight dynamics and control; flight simulation and flight testing; systems engineering; LQR, sliding-mode, MPC and PID control; system identification; physics-informed AI dynamics; design optimization; flight dynamics simulation (SITL/HILS)"

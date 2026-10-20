@@ -80,7 +80,7 @@ I am a PhD candidate in Aerospace Information Engineering at Konkuk University i
 - Flight dynamics, flight controller design and flight dynamics simulation (SITL/HILS)
 - Flight testing and systems engineering for aircraft development
 - Vehicle digital twins and real-time 3D visualisation (Unreal Engine)
-- Flight control: LQR and sliding-mode control
+- Flight control: LQR, sliding-mode, model predictive control (MPC) and PID control
 - System identification from flight and load-cell data
 - Insect-like flapping-wing robots (KUBeetle): flight controller design and flight testing
 - Embedded flight firmware (STM32) and IMU attitude estimation
