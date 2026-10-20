@@ -10,7 +10,7 @@ related_publications: false
 
 **Lab:** Control System Research Lab (CSRL), Konkuk University · **Advisor:** [Prof. Taesam Kang](https://sciprofiles.com/profile/2037377) · **Period:** 2025–present
 
-Micro air vehicles (MAVs) typically weigh less than 100 g. Our flapping-wing MAV weighs **about 20 g**. Flapping-wing micro air vehicles (FWMAVs) make lift and control forces with wings that beat back and forth many times per second. The forces change during every stroke, so stable hover needs fast, careful control. In this project I work on hover control for an FWMAV, from the flight firmware to flight tests.
+Micro air vehicles (MAVs) typically weigh less than 100 g. Our vehicle is a **motor-directly-driven flapping-wing MAV with extension springs (MDD-FWMAVES)** of **about 20 g**: each wing is driven by its own DC motor through a 70:7 pinion–spur gear, and linear extension springs together with the wing form a resonant system near 20 Hz, so the motors need less power. It uses a carbon frame and enlarged KUBeetle-type wings ([Choi et al., *Biomimetics*, 2025](https://doi.org/10.3390/biomimetics10100686)). Flapping-wing micro air vehicles (FWMAVs) make lift and control forces with wings that beat back and forth many times per second. The forces change during every stroke, so stable hover needs fast, careful control. In this project I work on hover control for an FWMAV, from the flight firmware to flight tests.
 
 **What I work on**
 
