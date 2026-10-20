@@ -28,11 +28,6 @@ cv:
         studyType: PhD Candidate
         start_date: 2022
         end_date: present
-        highlights:
-          - "Dissertation research: modelling, system identification and hover control of a flapping-wing micro air vehicle (FWMAV)."
-          - "Advisor: Prof. Taesam Kang, Control System Research Lab (CSRL), 2025–present."
-          - "Former advisor: Prof. Jae-Woo Lee, KADA lab, 2022–2025 (UAM tiltrotor flight dynamics and control, flight simulation, digital twins)."
-          - "Professor's Scholarship, 2022–present."
 
       - institution: Indian Institute of Technology Bombay
         location: Mumbai, India
