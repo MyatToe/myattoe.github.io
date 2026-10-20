@@ -10,7 +10,7 @@ related_publications: false
 
 **Lab:** Control System Research Lab (CSRL), Konkuk University · **Advisor:** [Prof. Taesam Kang](https://sciprofiles.com/profile/2037377) · **Period:** 2025–present
 
-Flapping-wing micro air vehicles (FWMAVs) make lift and control forces with wings that beat back and forth many times per second. The forces change during every stroke, so stable hover needs fast, careful control. In this project I work on hover control for an FWMAV, from the flight firmware to flight tests.
+Micro air vehicles (MAVs) typically weigh less than 100 g. Our flapping-wing MAV weighs **about 20 g**. Flapping-wing micro air vehicles (FWMAVs) make lift and control forces with wings that beat back and forth many times per second. The forces change during every stroke, so stable hover needs fast, careful control. In this project I work on hover control for an FWMAV, from the flight firmware to flight tests.
 
 **What I work on**
 
