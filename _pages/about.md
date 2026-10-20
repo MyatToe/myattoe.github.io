@@ -4,12 +4,14 @@ title: about
 permalink: /
 subtitle: PhD Candidate, Aerospace Information Engineering · <a href='https://www.konkuk.ac.kr/'>Konkuk University</a>, Seoul
 
-# No profile photo yet. To add one: save it as assets/img/prof_pic.jpg, then add these lines
-# (remove the leading "# "):
-# profile:
-#   align: right
-#   image: prof_pic.jpg
-#   image_circular: false
+# Profile photo: assets/img/prof_pic.jpg (metadata removed).
+profile:
+  align: right
+  image: prof_pic.jpg
+  image_circular: false
+  more_info: >
+    <p>Control System Research Lab (CSRL)</p>
+    <p>Konkuk University, Seoul</p>
 
 selected_papers: true # shows papers marked selected={true} in _bibliography/papers.bib
 social: true # shows the links from _data/socials.yml at the bottom of the page
