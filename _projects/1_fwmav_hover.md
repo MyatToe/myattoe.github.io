@@ -14,7 +14,7 @@ Micro air vehicles (MAVs) typically weigh less than 100 g. Our flapping-wing MAV
 
 **What I work on**
 
-- **Flight firmware:** STM32 flight software that runs the control loop at 500 Hz, with IMU-based attitude estimation.
+- **Flight firmware:** STM32 flight software with IMU-based attitude estimation.
 - **Control design:** LQR / LQI and PD controllers for attitude and hover.
 - **Force and moment measurement:** load-cell tests (ATI Nano17) to measure thrust and control moments.
 - **Mechanism tests:** tests of a yaw-bias mechanism.
