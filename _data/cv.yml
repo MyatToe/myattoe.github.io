@@ -67,7 +67,7 @@ cv:
           - LQR/LQI and PD attitude and hover control.
           - Thrust and control-moment measurement with a six-axis force/torque sensor (load cell).
           - Yaw-bias mechanism tests; string-tethered and hand-release flight tests.
-          - A system-identification framework from flight and load-cell data.
+          - A system-identification framework from flight and force/torque-sensor data.
           - "KUBeetle collaboration with Prof. Hoon Cheol Park's group (Dept. of Aerospace and Mobility Engineering, Konkuk University): flight controller design and flight testing."
 
       - company: Konkuk University

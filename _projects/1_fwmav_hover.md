@@ -14,12 +14,12 @@ Micro air vehicles (MAVs) typically weigh less than 100 g. Our vehicle is a **mo
 
 **What I work on**
 
-- **Flight firmware:** STM32 flight software with inertial measurement unit (IMU)-based attitude estimation.
+- **Flight firmware:** STM32 flight software with attitude estimation using an inertial measurement unit (IMU).
 - **Control design:** LQR / LQI and PD controllers for attitude and hover.
 - **Force and moment measurement:** six-axis force/torque sensor (load cell) tests to measure thrust and control moments.
 - **Mechanism tests:** tests of a yaw-bias mechanism.
 - **Flight tests:** string flight tests and hand-release flight tests.
-- **System identification:** a framework that builds dynamic models from flight and load-cell data.
+- **System identification:** a framework that builds dynamic models from flight and force/torque-sensor data.
 
 **NRF Basic Research Laboratory**
 
