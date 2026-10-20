@@ -1,0 +1,8 @@
+# Short venue labels ("abbr" in papers.bib) and their links.
+"Automatica":
+  url: https://www.sciencedirect.com/journal/automatica
+  color: "#00369f"
+
+"KSAS":
+  url: https://www.ksas.or.kr/
+  color: "#009f36"

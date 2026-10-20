@@ -1,0 +1,6 @@
+# Optional: links for co-author names in the publication list.
+# Format (key = last name in lowercase):
+# "bandyopadhyay":
+#   - firstname: ["Bijnan", "B."]
+#     url: https://...
+{}

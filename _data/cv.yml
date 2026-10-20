@@ -1,0 +1,210 @@
+# CV data in RenderCV format (shown on /cv/). See docs/CUSTOMIZE.md, "Modifying the CV information".
+# Privacy: no phone number, no home address, no private email in this file.
+cv:
+  name: Myat Toe
+  label: PhD Candidate, Aerospace Information Engineering
+  email: myattow92@konkuk.ac.kr
+  location: Seoul, South Korea
+  image: ""
+  summary: >-
+    PhD candidate at Konkuk University working on embedded flight control and system identification
+    for flapping-wing micro air vehicles (FWMAVs). Background in sliding-mode control (M.Tech, IIT Bombay),
+    PX4 flight control, flight testing and aircraft digital twins.
+
+  social_networks:
+    - network: GitHub
+      username: MyatToe
+    - network: LinkedIn
+      username: myattoekedln
+    - network: ORCID
+      username: 0000-0002-2882-3151
+
+  sections:
+    Education:
+      - institution: Konkuk University
+        location: Seoul, South Korea
+        area: Aerospace Information Engineering
+        studyType: PhD (candidate)
+        start_date: 2022
+        end_date: present
+        highlights:
+          - "Control System Research Lab (CSRL), advisor: Prof. Taesam Kang (current)."
+          - "KADA lab, advisor: Prof. Jae-Woo Lee (2022–2025)."
+          - Professor's Scholarship.
+
+      - institution: Indian Institute of Technology Bombay
+        location: Mumbai, India
+        area: Systems and Control Engineering
+        studyType: M.Tech
+        start_date: 2016
+        end_date: 2018
+        highlights:
+          - "Thesis: Tracking Control for Non-Minimum Phase System – Sliding Mode Approach."
+          - "Advisors: Prof. Bijnan Bandyopadhyay and Prof. Hemendra Arya."
+          - ICCR Scholarship.
+
+      - institution: University of Yangon
+        location: Yangon, Myanmar
+        area: International Relations
+        studyType: Diploma
+        start_date: 2014
+        end_date: 2015
+
+      - institution: Thanlyin Technological University
+        location: Myanmar
+        area: Mechatronic Engineering
+        studyType: B.E.
+        start_date: 2009
+        end_date: 2014
+
+    Research Experience:
+      - company: Control System Research Lab (CSRL), Konkuk University
+        position: PhD Researcher – Flapping-wing MAV hover control
+        location: Seoul, South Korea
+        start_date: 2025
+        end_date: present
+        highlights:
+          - STM32 flight firmware running at 500 Hz with IMU attitude estimation.
+          - LQR/LQI and PD attitude and hover control.
+          - Thrust and control-moment measurement with a load cell (ATI Nano17).
+          - Yaw-bias mechanism tests; string-tethered and hand-release flight tests.
+          - A system-identification framework from flight and load-cell data.
+
+      - company: KADA lab, Konkuk University
+        position: PhD Researcher – Flight control, simulation and digital twins
+        location: Seoul, South Korea
+        start_date: 2022
+        end_date: 2025
+        highlights:
+          - "Aircraft digital twin: pipelines linking PX4 flight controllers with JSBSim and Unreal Engine; compared UAV responses with digital-twin models for certification readiness."
+          - "Flight testing with a Holybro X500 drone and a 15 kg aircraft; benchmarked SITL against real flights."
+          - "PX4 v1.13 module development, including an LQR attitude controller; onboard/offboard control, parameter tuning and MAVLink."
+          - "Flight dynamics and simulation for multicopter, tiltrotor and fixed-wing aircraft (PX4–JSBSim–Gazebo)."
+          - "Data-driven modelling: spiking neural networks trained with Adam for nonlinear system identification."
+          - "MAVLink multi-vehicle communication over TCP/UDP; Unreal Engine digital-twin visualisation over UDP/TCP."
+
+      - company: Indian Institute of Technology Bombay
+        position: M.Tech Researcher – Sliding-mode control
+        location: Mumbai, India
+        start_date: 2016
+        end_date: 2018
+        highlights:
+          - New sliding-mode control theory for non-minimum-phase systems, validated in MATLAB/Simulink.
+          - AR.Drone kinematics with ROS; Firebird V robot control; DC motor modelling.
+
+      - company: Konkuk University (study)
+        position: Cable heat-transfer analysis and design optimization
+        location: Seoul, South Korea
+        highlights:
+          - Compared flat cables and coaxial cables for heat transfer (conduction, convection, radiation) and studied cable design optimization.
+
+    Teaching and Outreach:
+      - company: Myanmar Space Research Organization
+        position: Co-founder and Researcher
+        start_date: 2020
+        end_date: present
+        highlights:
+          - Teaching linear algebra, advanced mathematics, control systems, robotics and UAVs.
+
+      - company: Myanmar Roboleague
+        position: Robotics Trainer
+        start_date: 2019
+        end_date: 2019
+        highlights:
+          - Mobile robotics and robot-arm control with MakeBlock Ultimate 2.0 kits.
+
+      - company: Green Hacker Institute
+        position: Invited Lecturer
+        location: Yangon, Myanmar
+        start_date: 2019-05-26
+        end_date: 2019-05-26
+        highlights:
+          - "Lecture: How to Prepare the Final Year Project."
+
+    Industry Experience:
+      - company: L'Oréal
+        position: E-commerce Executive
+        start_date: 2021
+        end_date: 2022
+        highlights:
+          - Managed key accounts for L'Oréal, Maybelline and Garnier.
+          - 108% e-commerce growth in 2022.
+
+      - company: Magis Technology
+        position: SAP ABAP Junior Consultant
+        start_date: 2019
+        end_date: 2020
+        highlights:
+          - Finance, MM and SD modules.
+          - Workflow integration for Myanmar Post and Telecommunication.
+
+      - company: Internet café
+        position: Computer Services and Operations Manager
+        start_date: 2008
+        end_date: 2015
+
+    Publications:
+      - title: Robust output tracking for the non-minimum phase over-actuated systems
+        authors:
+          - M. Patil
+          - B. Bandyopadhyay
+          - D. Khimani
+          - M. Toe
+        publisher: Automatica, vol. 131, 109726
+        releaseDate: 2021
+        url: https://doi.org/10.1016/j.automatica.2021.109726
+
+      - title: Safe and Efficient Landing at Vertical Takeoff and Landing Sites Using Image-based AI Inspection Techniques
+        authors:
+          - S. Jeon
+          - M. Toe
+          - Sakthivel V
+          - H. Cho
+          - S. Kwon
+          - J.-W. Lee
+          - D. Min
+        publisher: KSAS 2023 Spring Conference (conference paper)
+        releaseDate: 2023
+
+    Awards:
+      - title: Professor's Scholarship
+        awarder: Konkuk University
+        date: 2022
+        summary: PhD study, 2022–present.
+
+      - title: Christian Fellowship Scholarship
+        awarder: KUIC, Konkuk University
+        date: 2024
+
+      - title: ICCR Scholarship
+        awarder: ICCR
+        date: 2016
+        summary: M.Tech study at IIT Bombay, 2016–2018.
+
+    Service:
+      - name: Journal reviewer (control systems)
+        summary: "2026"
+
+    Skills:
+      - name: Programming
+        icon: fa-solid fa-code
+        keywords: "C, C++, Python, MATLAB/Simulink, LabVIEW, Assembly, SAP ABAP"
+      - name: Flight software and simulation
+        icon: fa-solid fa-plane
+        keywords: "PX4, JSBSim, Gazebo, ROS, Unreal Engine"
+      - name: Embedded and tools
+        icon: fa-solid fa-microchip
+        keywords: "STM32 / embedded systems, Linux, Git, LaTeX"
+
+    Languages:
+      - name: Burmese
+        summary: "Native"
+      - name: English
+        summary: "Advanced reading and writing; intermediate speaking"
+      - name: Korean
+        summary: "Learning (KIIP program)"
+
+    Interests:
+      - name: Research interests
+        icon: fa-solid fa-tag
+        keywords: "LQR, sliding-mode and H-infinity control; system identification; physics-informed AI dynamics; design optimization; PX4/JSBSim simulation and HILS"

@@ -1,0 +1,8 @@
+github_users:
+  - MyatToe
+
+repo_description_lines_max: 2
+
+# Add public repositories you want to show as cards, for example:
+# github_repos:
+#   - MyatToe/your-repo-name

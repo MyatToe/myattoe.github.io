@@ -1,0 +1,5 @@
+# Google Scholar citation counts. Filled by bin/update_scholar_citations.py
+# only if you add a Google Scholar ID. Empty for now.
+metadata:
+  last_updated: ""
+papers: {}
