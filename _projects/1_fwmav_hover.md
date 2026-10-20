@@ -15,7 +15,7 @@ related_publications: false
   Only add photos, plots or videos of lab work after the lab gives permission.
 -->
 
-**Lab:** Control System Research Lab (CSRL), Konkuk University · **Advisor:** Prof. Taesam Kang · **Period:** 2025–present
+**Lab:** Control System Research Lab (CSRL), Konkuk University · **Advisor:** [Prof. Taesam Kang](https://sciprofiles.com/profile/2037377) · **Period:** 2025–present
 
 Flapping-wing micro air vehicles (FWMAVs) make lift and control forces with wings that beat back and forth many times per second. The forces change during every stroke, so stable hover needs fast, careful control. In this project I work on hover control for an FWMAV, from the flight firmware to flight tests.
 
@@ -27,6 +27,10 @@ Flapping-wing micro air vehicles (FWMAVs) make lift and control forces with wing
 - **Mechanism tests:** tests of a yaw-bias mechanism.
 - **Flight tests:** string flight tests and hand-release flight tests.
 - **System identification:** a framework that builds dynamic models from flight and load-cell data.
+
+**NRF Basic Research Laboratory**
+
+Our lab is part of the National Research Foundation of Korea (NRF) Basic Research Laboratory program, the **Martian Atmospheric Flying Robot Laboratory** (화성 대기 비행 로봇 연구실), a joint laboratory of Konkuk University and Pusan National University. Flapping-wing flight in thin, Mars-like atmospheres is one motivation for this work.
 
 **Collaboration: KUBeetle flight controller**
 

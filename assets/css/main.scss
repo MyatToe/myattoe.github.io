@@ -47,3 +47,7 @@ html[data-theme="dark"] {
   --global-hover-color: #b3d1f0;
   --global-highlight-color: #8ab4e0;
 }
+
+/* Full name "Myat Toe" in bold (theme default bolds only the first name). */
+.navbar-brand.title { font-weight: 700 !important; }
+.post-header .post-title:has(> span.font-weight-bold) { font-weight: 700; }
