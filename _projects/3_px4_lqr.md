@@ -1,14 +1,14 @@
 ---
 layout: page
 title: LQR attitude controller and flight tests
-description: Flight controller development and real-flight benchmarking (2022–2025, KADA lab)
+description: Flight controller development and real-flight benchmarking (2022–2025, Konkuk University)
 img: assets/img/projects/px4-lqr.svg
 importance: 3
 category: earlier
 related_publications: false
 ---
 
-**Lab:** KADA lab, Konkuk University · **Period:** 2022–2025
+**Institution:** Konkuk University · **Period:** 2022–2025
 
 In this project I developed flight controller modules, including an LQR attitude controller, and tested them in simulation and in real flights.
 

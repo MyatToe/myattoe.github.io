@@ -1,14 +1,14 @@
 ---
 layout: page
 title: UAM tiltrotor flight dynamics, control and testing
-description: Tiltrotor modelling, flight control, simulation, flight testing and systems engineering for urban air mobility (2022–2025, KADA lab)
+description: Tiltrotor modelling, flight control, simulation, flight testing and systems engineering for urban air mobility (2022–2025, Konkuk University)
 img: assets/img/projects/uam-tiltrotor.svg
 importance: 1
 category: earlier
 related_publications: false
 ---
 
-**Lab:** KADA lab, Konkuk University · **Advisor:** Prof. Jae-Woo Lee · **Period:** 2022–2025
+**Institution:** Konkuk University · **Period:** 2022–2025
 
 Urban air mobility (UAM) vehicles often use **tiltrotors**: the rotors point up for vertical take-off and landing, then tilt forward for efficient cruise. The transition between these modes is the hardest part for flight control, because the aerodynamics and the control effectiveness change quickly.
 

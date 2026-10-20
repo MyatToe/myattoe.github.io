@@ -1,14 +1,14 @@
 ---
 layout: page
 title: Aircraft digital twin for flight control and simulation
-description: Linking real flight controllers with simulation and 3D visualisation (2022–2025, KADA lab)
+description: Linking real flight controllers with simulation and 3D visualisation (2022–2025, Konkuk University)
 img: assets/img/projects/digital-twin.svg
 importance: 2
 category: earlier
 related_publications: false
 ---
 
-**Lab:** Konkuk Aerospace Design Airworthiness Institute (KADA), Konkuk University · **Advisor:** Prof. Jae-Woo Lee · **Period:** 2022–2025
+**Institution:** Konkuk University · **Period:** 2022–2025
 
 A digital twin is a simulation model that follows a real aircraft. In this project I built pipelines that connect real flight controllers with a flight dynamics simulation and Unreal Engine for 3D visualisation.
 
