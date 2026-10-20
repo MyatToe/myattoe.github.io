@@ -4,6 +4,8 @@ Source of the research website of **Myat Toe**, PhD candidate in Aerospace Infor
 
 Built with the [al-folio](https://github.com/alshedivat/al-folio) Jekyll template (MIT License, see `LICENSE`).
 
+> **Step-by-step manual editing guide:** see [EDITING_GUIDE.md](EDITING_GUIDE.md).
+
 ## Where to edit
 
 | What                     | File                                             |
