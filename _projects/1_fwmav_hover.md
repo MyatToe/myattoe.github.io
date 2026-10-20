@@ -1,7 +1,7 @@
 ---
 layout: page
 title: FWMAV hover control and system identification
-description: Embedded flight control for a flapping-wing micro air vehicle (2025–present, CSRL)
+description: Embedded flight control for flapping-wing micro air vehicles, including the KUBeetle collaboration (2025–present, CSRL)
 img: assets/img/projects/fwmav-hover.svg
 importance: 1
 category: current
@@ -27,5 +27,9 @@ Flapping-wing micro air vehicles (FWMAVs) make lift and control forces with wing
 - **Mechanism tests:** tests of a yaw-bias mechanism.
 - **Flight tests:** string flight tests and hand-release flight tests.
 - **System identification:** a framework that builds dynamic models from flight and load-cell data.
+
+**Collaboration: KUBeetle flight controller**
+
+Our lab collaborates with [Prof. Hoon Cheol Park](https://pure.konkuk.ac.kr/en/persons/hoon-cheol-park/)'s group (Department of Aerospace and Mobility Engineering, Konkuk University) on the **KUBeetle**, an insect-like, tailless flapping-wing robot. I work on **flight controller design** and **flight testing** for the KUBeetle.
 
 This page describes the work at a high level only. Results, data and videos will be added after publication and with permission from the lab.

@@ -1,7 +1,7 @@
 ---
 layout: page
-title: PX4 LQR attitude controller and flight tests
-description: PX4 module development and real-flight benchmarking (2022–2025, KADA lab)
+title: LQR attitude controller and flight tests
+description: Flight controller development and real-flight benchmarking (2022–2025, KADA lab)
 img: assets/img/projects/px4-lqr.svg
 importance: 3
 category: earlier
@@ -17,9 +17,9 @@ related_publications: false
 
 **Lab:** KADA lab, Konkuk University · **Period:** 2022–2025
 
-In this project I developed modules for the PX4 v1.13 autopilot, including an LQR attitude controller, and tested them in simulation and in real flights.
+In this project I developed flight controller modules, including an LQR attitude controller, and tested them in simulation and in real flights.
 
-- PX4 v1.13 module development, including an LQR attitude controller.
+- Flight controller module development, including an LQR attitude controller.
 - Onboard and offboard control, parameter tuning and MAVLink communication.
 - Flight tests with a Holybro X500 drone and a 15 kg aircraft.
 - Benchmarking of software-in-the-loop (SITL) simulation against real flights.

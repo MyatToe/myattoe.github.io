@@ -13,7 +13,7 @@ description: > # the ">" symbol means to ignore newlines until "footer_text:"
 footer_text: >
   Powered by <a href="https://jekyllrb.com/" target="_blank">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio">al-folio</a> theme.
   Hosted by <a href="https://pages.github.com/" target="_blank">GitHub Pages</a>.
-keywords: flight control, system identification, flapping-wing micro air vehicle, FWMAV, sliding mode control, LQR, PX4, JSBSim, digital twin
+keywords: flight control, system identification, flapping-wing micro air vehicle, FWMAV, sliding mode control, LQR, flight dynamics simulation, digital twin
 lang: en # the language of your site (for example: en, fr, cn, ru, etc.)
 timezone: Asia/Seoul # dates of posts and news are read in Korean time
 icon: ✈️ # the emoji used as the favicon (alternatively, provide image name in /assets/img/)

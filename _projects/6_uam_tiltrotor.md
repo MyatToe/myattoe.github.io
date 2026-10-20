@@ -18,9 +18,9 @@ related_publications: false
 Urban air mobility (UAM) vehicles often use **tiltrotors**: the rotors point up for vertical take-off and landing, then tilt forward for efficient cruise. The transition between these modes is the hardest part for flight control, because the aerodynamics and the control effectiveness change quickly.
 
 - **Flight dynamics:** modelling of tiltrotor, multicopter and fixed-wing configurations.
-- **Flight control:** tiltrotor flight control design, and LQR-based attitude control in PX4.
-- **Flight simulation:** PX4 SITL/HILS with JSBSim and Gazebo, and digital-twin visualisation in Unreal Engine.
+- **Flight control:** tiltrotor flight controller design, including LQR-based attitude control.
+- **Flight simulation:** flight dynamics simulation with software-in-the-loop (SITL) and hardware-in-the-loop (HILS) testing, and digital-twin visualisation in Unreal Engine.
 - **Flight testing:** test planning, data logging and comparison of simulation with real flights (Holybro X500 drone and a 15 kg aircraft).
 - **Systems engineering:** simulation-based verification and validation of UAV responses against digital-twin models, towards certification readiness.
 
-See also: [Aircraft digital twin]({{ '/projects/2_digital_twin/' | relative_url }}) and [PX4 LQR attitude control and flight tests]({{ '/projects/3_px4_lqr/' | relative_url }}).
+See also: [Aircraft digital twin]({{ '/projects/2_digital_twin/' | relative_url }}) and [LQR attitude controller and flight tests]({{ '/projects/3_px4_lqr/' | relative_url }}).

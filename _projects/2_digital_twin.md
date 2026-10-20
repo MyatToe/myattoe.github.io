@@ -1,6 +1,6 @@
 ---
 layout: page
-title: Aircraft digital twin with PX4, JSBSim and Unreal Engine
+title: Aircraft digital twin for flight control and simulation
 description: Linking real flight controllers with simulation and 3D visualisation (2022–2025, KADA lab)
 img: assets/img/projects/digital-twin.svg
 importance: 2
@@ -17,10 +17,10 @@ related_publications: false
 
 **Lab:** KADA lab, Konkuk University · **Advisor:** Prof. Jae-Woo Lee · **Period:** 2022–2025
 
-A digital twin is a simulation model that follows a real aircraft. In this project I built pipelines that connect PX4 flight controllers with the JSBSim flight dynamics model and Unreal Engine for 3D visualisation.
+A digital twin is a simulation model that follows a real aircraft. In this project I built pipelines that connect real flight controllers with a flight dynamics simulation and Unreal Engine for 3D visualisation.
 
-- Pipelines linking PX4 flight controllers with JSBSim and Unreal Engine.
-- PX4–JSBSim–Gazebo simulation for multicopter, tiltrotor and fixed-wing aircraft.
+- Pipelines linking flight controllers with flight dynamics simulation and Unreal Engine visualisation.
+- Flight dynamics simulation for multicopter, tiltrotor and fixed-wing aircraft.
 - MAVLink multi-vehicle communication over TCP/UDP.
 - Unreal Engine visualisation of the digital twin over UDP/TCP.
 - Comparison of real UAV responses with the digital-twin models, as a step towards certification readiness.
