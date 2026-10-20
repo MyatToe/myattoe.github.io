@@ -68,7 +68,7 @@ cv:
           - A system-identification framework from flight and load-cell data.
           - "KUBeetle collaboration with Prof. Hoon Cheol Park's group (Dept. of Aerospace and Mobility Engineering, Konkuk University): flight controller design and flight testing."
 
-      - company: KADA lab, Konkuk University
+      - company: Konkuk Aerospace Design Airworthiness Institute (KADA), Konkuk University
         position: PhD Researcher – UAM technology, flight control, simulation and digital twins
         location: Seoul, South Korea
         start_date: 2022
@@ -81,7 +81,8 @@ cv:
           - "Flight controller module development, including an LQR attitude controller; onboard/offboard control, parameter tuning and flight-controller communication protocols."
           - "Flight dynamics and simulation for multicopter, tiltrotor and fixed-wing aircraft, with software-in-the-loop (SITL) and hardware-in-the-loop (HILS) testing."
           - "Data-driven modelling: spiking neural networks trained with Adam for nonlinear system identification."
-          - "MAVLink multi-vehicle communication over TCP/UDP; Unreal Engine digital-twin visualisation over UDP/TCP."
+          - "Multi-vehicle communication over TCP/UDP, including a cloud-in-the-loop setup sending multiple-aircraft data to an Advanced Air Mobility hub."
+          - "Unreal Engine real-time 3D visualisation of the vehicle digital twin: KP-2 tiltrotor UAM over a Seoul city map with vertiports and flight corridors; animated 6-DOF motion, control surfaces, rotor RPM and tilt angle; cockpit instruments and multiple camera views."
 
       - company: Indian Institute of Technology Bombay
         position: M.Tech Researcher – Sliding-mode control
