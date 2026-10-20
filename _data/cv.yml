@@ -95,11 +95,14 @@ cv:
           - New sliding-mode control theory for non-minimum-phase systems, validated in MATLAB/Simulink.
           - AR.Drone kinematics with ROS; Firebird V robot control; DC motor modelling.
 
-      - company: Konkuk University (study)
-        position: Cable heat-transfer analysis and design optimization
+      - company: Konkuk University (external collaboration, outside my PhD research)
+        position: Flat cable design – collaborative project with Prof. KeeHyun Shin
         location: Seoul, South Korea
+        start_date: 2026
+        end_date: present
         highlights:
-          - Compared flat cables and coaxial cables for heat transfer (conduction, convection, radiation) and studied cable design optimization.
+          - "Collaborative project with [Prof. KeeHyun Shin](https://www.konkuk.ac.kr/en/14567/subview.do?enc=Zm5jdDF8QEB8JTJGcHJvZkluZm8lMkZlbiUyRjM5NyUyRjIxOTIwMTg2JTJGdmlldy5kbyUzRnNyY2hDdGdyJTNEJTI2) (Professor Emeritus, Dept. of Mechanical and Aerospace Engineering)."
+          - Heat-transfer analysis of flat and coaxial cables (conduction, convection, radiation) and flat-cable design optimization.
 
     Teaching and Outreach:
       - company: Myanmar Space Research Organization
