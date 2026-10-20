@@ -8,7 +8,7 @@ category: earlier
 related_publications: false
 ---
 
-**Institute:** IIT Bombay, Systems and Control Engineering · **Advisors:** Prof. Bijnan Bandyopadhyay and Prof. Hemendra Arya · **Period:** 2016–2018
+**Institute:** IIT Bombay, Systems and Control Engineering · **Advisors:** [Prof. Bijnan Bandyopadhyay](https://scee.iitmandi.ac.in/faculty_personal.php?id=4jqlmgx) and Prof. Hemendra Arya · **Period:** 2016–2018
 
 Non-minimum-phase systems are hard to track because their internal (zero) dynamics are unstable. My M.Tech thesis, _"Tracking Control for Non-Minimum Phase System – Sliding Mode Approach"_, studied sliding-mode methods for this problem.
 
