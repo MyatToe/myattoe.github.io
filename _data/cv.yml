@@ -168,36 +168,43 @@ cv:
           - D. Min
         publisher: KSAS 2023 Spring Conference, pp. 564–565
         releaseDate: 2023-04
+        url: https://ksas.or.kr/UploadData/Editor/Conference/202304/0815EF63789B4661BD723F5BC6587F5F.pdf#page=37
 
       - title: "3차원 형태의 MAPE-K 루프를 이용한 UAM Fog Computing (UAM fog computing using a 3D MAPE-K loop)"
         authors: [권순재, 삭티벨 벨루사미, Myat Toe, 민덕기, 이재우, 최은미]
         publisher: KSAS 2023 Spring Conference (in Korean)
         releaseDate: 2023-04
+        url: https://ksas.or.kr/UploadData/Editor/Conference/202304/0815EF63789B4661BD723F5BC6587F5F.pdf#page=37
 
       - title: "SNN을 활용한 UAM Digital Twin 비행 동역학 모델 연구 (A UAM digital-twin flight dynamics model using spiking neural networks)"
         authors: [Myat Toe, 장민석, Tuan Anh Nguyen, 이재우]
         publisher: KSAS 2023 Fall Conference (in Korean) · first author
         releaseDate: 2023-11
+        url: https://ksas.or.kr/UploadData/Editor/Conference/202311/BC7FD34AEBC24A94AD8257A5B197F72D.hwp
 
       - title: "대형 언어 모델이 UAM 항공기의 자세 안정화에 기여할 수 있을까? (Can large language models contribute to UAM attitude stabilization?)"
         authors: [Tuan Anh Nguyen, 장민석, 현정석, 곽태호, Myat Toe, 이재우]
         publisher: KSAS 2023 Fall Conference, poster (in Korean)
         releaseDate: 2023-11
+        url: https://ksas.or.kr/UploadData/Editor/Conference/202311/BC7FD34AEBC24A94AD8257A5B197F72D.hwp
 
       - title: "박스형 날개를 가진 eVTOL 항공기의 비행 동역학 및 전기 추진 시스템의 동적 효과 결합에 대한 연구 (Coupling flight dynamics and electric-propulsion dynamics of a box-wing eVTOL)"
         authors: [Tuan Anh Nguyen, 백승연, 현정석, Viet Nghia Nguyen, Myat Toe, 이상호, 최준석, 이재우]
         publisher: KSAS 2024 Spring Conference (in Korean)
         releaseDate: 2024-04
+        url: https://ksas.or.kr/UploadData/Editor/Conference/202403/C4CD8CB3DFE947DB894989F72300E808.hwp
 
       - title: "AAM Vehicle Digital Twin: Advanced ePropulsion and S/W Integration Strategy for Virtual Certification"
         authors: [Myat Toe, 김민지, Tuan Anh Nguyen, Viet Nghia Nguyen, Le Viet Thang Nguyen, 이재우]
         publisher: SASE 2024 Fall Conference (Society for Aerospace System Engineering) · first author
         releaseDate: 2024-10
+        url: https://sase.or.kr/UploadData/Editor/Conference/202410/25B01986711C4552AC81F9B3BA86A406.pdf#page=33
 
       - title: "Vehicle Digital Twin System: Integration and Flight Simulation under Steady Wind Condition"
         authors: [Myat Toe, Thein Min Htike, Viet Nghia Nguyen, Tuan Anh Nguyen, 이재우]
         publisher: KSAS 2025 Spring Conference · first author
         releaseDate: 2025-04
+        url: https://ksas.or.kr/UploadData/Editor/Conference/202503/F3F627EFF4174F3BBA9915A18B7DAA65.pdf
 
     Awards:
       - title: Professor's Scholarship
