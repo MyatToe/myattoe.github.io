@@ -62,3 +62,6 @@ group :al_folio_plugins do
     gem 'al_marimo', '= 1.0.0'
     gem 'al_rtl', '= 1.0.0'
 end
+
+# Windows-only: timezone data for local builds
+gem 'tzinfo-data', platforms: [:windows, :jruby]

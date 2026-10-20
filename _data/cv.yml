@@ -8,8 +8,9 @@ cv:
   image: ""
   summary: >-
     PhD candidate at Konkuk University working on embedded flight control and system identification
-    for flapping-wing micro air vehicles (FWMAVs). Background in sliding-mode control (M.Tech, IIT Bombay),
-    PX4 flight control, flight testing and aircraft digital twins.
+    for flapping-wing micro air vehicles (FWMAVs). Background in UAM technology (tiltrotor flight dynamics
+    and control), flight simulation, flight testing, systems engineering, PX4 flight control, aircraft digital
+    twins and sliding-mode control (M.Tech, IIT Bombay).
 
   social_networks:
     - network: GitHub
@@ -71,11 +72,13 @@ cv:
           - A system-identification framework from flight and load-cell data.
 
       - company: KADA lab, Konkuk University
-        position: PhD Researcher – Flight control, simulation and digital twins
+        position: PhD Researcher – UAM technology, flight control, simulation and digital twins
         location: Seoul, South Korea
         start_date: 2022
         end_date: 2025
         highlights:
+          - "UAM technology: tiltrotor flight dynamics modelling and flight control design."
+          - "Systems engineering: simulation-based verification and validation, and flight-test planning and data logging."
           - "Aircraft digital twin: pipelines linking PX4 flight controllers with JSBSim and Unreal Engine; compared UAV responses with digital-twin models for certification readiness."
           - "Flight testing with a Holybro X500 drone and a 15 kg aircraft; benchmarked SITL against real flights."
           - "PX4 v1.13 module development, including an LQR attitude controller; onboard/offboard control, parameter tuning and MAVLink."
@@ -182,8 +185,7 @@ cv:
         summary: M.Tech study at IIT Bombay, 2016–2018.
 
     Service:
-      - name: Journal reviewer (control systems)
-        summary: "2026"
+      - bullet: "Journal reviewer (control systems), 2026"
 
     Skills:
       - name: Programming
@@ -207,4 +209,4 @@ cv:
     Interests:
       - name: Research interests
         icon: fa-solid fa-tag
-        keywords: "LQR, sliding-mode and H-infinity control; system identification; physics-informed AI dynamics; design optimization; PX4/JSBSim simulation and HILS"
+        keywords: "UAM and tiltrotor flight dynamics and control; flight simulation and flight testing; systems engineering; LQR, sliding-mode and H-infinity control; system identification; physics-informed AI dynamics; design optimization; PX4/JSBSim simulation and HILS"

@@ -72,13 +72,15 @@ latest_posts:
 <figcaption>A flapping-wing micro air vehicle in hover (illustration)</figcaption>
 </figure>
 
-I am a PhD candidate in Aerospace Information Engineering at Konkuk University in Seoul (2022–present). I work in the **Control System Research Lab (CSRL)** with my advisor, Prof. Taesam Kang. My research is embedded control for the unsteady flight dynamics of **flapping-wing micro air vehicles (FWMAVs)**: hover control, system identification from flight and load-cell data, STM32 flight firmware, IMU attitude estimation and flight testing. From 2022 to 2025 I worked in the KADA lab at Konkuk University with Prof. Jae-Woo Lee on PX4 flight control, flight testing and aircraft digital twins. Before my PhD, I studied Systems and Control Engineering (M.Tech) at IIT Bombay, where my thesis was on sliding-mode tracking control for non-minimum-phase systems.
+I am a PhD candidate in Aerospace Information Engineering at Konkuk University in Seoul (2022–present). I work in the **Control System Research Lab (CSRL)** with my advisor, Prof. Taesam Kang. My research is embedded control for the unsteady flight dynamics of **flapping-wing micro air vehicles (FWMAVs)**: hover control, system identification from flight and load-cell data, STM32 flight firmware, IMU attitude estimation and flight testing. From 2022 to 2025 I worked in the KADA lab at Konkuk University with Prof. Jae-Woo Lee on **UAM technology**: tiltrotor flight dynamics and control, PX4 flight control, flight simulation, flight testing, aircraft digital twins and systems engineering. Before my PhD, I studied Systems and Control Engineering (M.Tech) at IIT Bombay, where my thesis was on sliding-mode tracking control for non-minimum-phase systems.
 
 **Research interests**
 
+- **UAM technology**: tiltrotor flight dynamics and control
+- Flight dynamics, flight control and flight simulation (PX4, JSBSim, HILS)
+- Flight testing and systems engineering for aircraft development
 - Flight control: LQR, sliding-mode and H-infinity control
 - System identification from flight and load-cell data
 - Embedded flight firmware (STM32) and IMU attitude estimation
 - Physics-informed AI models of flight dynamics
 - Design optimization
-- Simulation and HILS with PX4 and JSBSim
