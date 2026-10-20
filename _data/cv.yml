@@ -65,7 +65,7 @@ cv:
           - "Member of the NRF Basic Research Laboratory (BRL) program, 'Martian Atmospheric Flying Robot Laboratory' (화성 대기 비행 로봇 연구실), a joint laboratory of Konkuk University and Pusan National University."
           - STM32 flight firmware with IMU attitude estimation.
           - LQR/LQI and PD attitude and hover control.
-          - Thrust and control-moment measurement with a load cell (ATI Nano17).
+          - Thrust and control-moment measurement with a six-axis force/torque sensor (load cell).
           - Yaw-bias mechanism tests; string-tethered and hand-release flight tests.
           - A system-identification framework from flight and load-cell data.
           - "KUBeetle collaboration with Prof. Hoon Cheol Park's group (Dept. of Aerospace and Mobility Engineering, Konkuk University): flight controller design and flight testing."

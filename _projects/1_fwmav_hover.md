@@ -16,7 +16,7 @@ Micro air vehicles (MAVs) typically weigh less than 100 g. Our vehicle is a **mo
 
 - **Flight firmware:** STM32 flight software with IMU-based attitude estimation.
 - **Control design:** LQR / LQI and PD controllers for attitude and hover.
-- **Force and moment measurement:** load-cell tests (ATI Nano17) to measure thrust and control moments.
+- **Force and moment measurement:** six-axis force/torque sensor (load cell) tests to measure thrust and control moments.
 - **Mechanism tests:** tests of a yaw-bias mechanism.
 - **Flight tests:** string flight tests and hand-release flight tests.
 - **System identification:** a framework that builds dynamic models from flight and load-cell data.
