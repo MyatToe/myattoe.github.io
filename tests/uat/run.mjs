@@ -1,0 +1,332 @@
+// User acceptance tests: serves the production build on 127.0.0.1 and drives headless Chrome over CDP.
+//   node tests/uat/run.mjs [siteDir]
+// siteDir: argument, else SITE_DIR env, else <repo>/_site_test (build it first: node tests/build.mjs).
+// The contact-form and visitors-box markup checks use <siteDir>_variant (dummy keys, see tests/build.mjs);
+// if it is missing those checks are reported as manual.
+// Safety: every request to Web3Forms (and, in the variant, to the visitor-counter services) is blocked in the
+// browser with Fetch interception + Network.setBlockedURLs, and the form is never submitted.
+// Output: tests/uat/results.json and screenshots in tests/uat/shots/.
+import { existsSync, readFileSync, mkdirSync } from 'node:fs';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { launch, sleep } from '../lib/cdp.mjs';
+import { suite, ok } from '../lib/harness.mjs';
+import { serve } from '../lib/serve.mjs';
+import { parseColor, toHsl, isPinkish } from '../lib/checks.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const REPO = resolve(HERE, '..', '..');
+const SITE = resolve(process.argv[2] || process.env.SITE_DIR || join(REPO, '_site_test'));
+const VARIANT = SITE + '_variant';
+const SHOTS = join(HERE, 'shots');
+if (!existsSync(join(SITE, 'index.html'))) { console.error(`No build at ${SITE}. Run: node tests/build.mjs`); process.exit(2); }
+mkdirSync(SHOTS, { recursive: true });
+
+const PAGES = [
+  ['home', '/'], ['publications', '/publications/'], ['projects', '/projects/'],
+  ['proj1-fwmav-hover', '/projects/1_fwmav_hover/'], ['proj2-digital-twin', '/projects/2_digital_twin/'], ['proj3-lqr', '/projects/3_px4_lqr/'],
+  ['proj4-sliding-mode', '/projects/4_sliding_mode/'], ['proj5-cable-thermal', '/projects/5_cable_thermal/'], ['proj6-uam-tiltrotor', '/projects/6_uam_tiltrotor/'],
+  ['cv', '/cv/'], ['blog-post', '/blog/2026/why-flapping-wings-are-hard-to-control/'], ['repositories', '/repositories/'],
+  ['contact', '/contact/'], ['404', '/this-page-does-not-exist/'],
+];
+const BLOCK = ['*web3forms.com*'];
+const BLOCK_VARIANT = [...BLOCK, '*goatcounter.com*', '*gc.zgo.at*', '*clustrmaps.com*', '*revolvermaps.com*'];
+
+const S = suite('uat', HERE);
+const srv = await serve(SITE);
+const vsrv = existsSync(join(VARIANT, 'index.html')) ? await serve(VARIANT) : null;
+const browser = await launch();
+console.log(`Chrome ${browser.version}, Node ${process.version}, site ${SITE} at ${srv.url}${vsrv ? `, variant at ${vsrv.url}` : ''}\n`);
+const isLocal = (u) => /^http:\/\/127\.0\.0\.1:\d+\//.test(u || '') || /^(data|blob|about|chrome-extension):/.test(u || '');
+
+async function newPage(opts = {}, block = BLOCK) {
+  const p = await browser.newPage({ width: 1366, height: 900, ...opts });
+  p.blockedHits = [];
+  try { await p.send('Network.setBlockedURLs', { urls: block }); } catch { await p.send('Network.setBlockedURLs', { urlPatterns: block.map((u) => ({ urlPattern: u, block: true })) }); }
+  await p.send('Fetch.enable', { patterns: block.map((u) => ({ urlPattern: u })) });
+  p.on((m, prm) => { if (m === 'Fetch.requestPaused') { p.blockedHits.push(prm.request.url); p.send('Fetch.failRequest', { requestId: prm.requestId, errorReason: 'BlockedByClient' }).catch(() => {}); } });
+  return p;
+}
+async function open(p, url, settle = 900) { p.resetLog(); await p.goto(url); await p.waitFor('document.readyState === "complete"', 15000); await sleep(settle); }
+// classify what the page log recorded
+function classify(log) {
+  const docResp = log.responses.find((r) => r.type === 'Document');
+  const errs = [...log.console.filter((c) => c.type === 'error' || c.type === 'assert').map((c) => ({ text: 'console.error: ' + c.text, url: '' })),
+    ...log.entries.filter((e) => e.level === 'error').map((e) => ({ text: `log(${e.source}): ${e.text}`, url: e.url || '' }))];
+  const cspEntries = log.entries.filter((e) => /Content Security Policy/i.test(e.text));
+  const docUrl = docResp?.url;
+  const firstErr = errs.filter((e) => !(docResp?.status === 404 && e.url === docUrl && /status of 404/.test(e.text)) && !/Content Security Policy/i.test(e.text) && (isLocal(e.url) || !e.url) && !(e.text.includes('Failed to load resource') && e.url && !isLocal(e.url)));
+  const thirdErr = errs.filter((e) => !firstErr.includes(e) && !isLocal(e.url) && !/Content Security Policy/i.test(e.text));
+  const failed1 = log.failed.filter((f) => isLocal(f.url) && !f.canceled);
+  const failed3 = log.failed.filter((f) => !isLocal(f.url) && !f.canceled);
+  const bad1 = log.responses.filter((r) => isLocal(r.url) && r.status >= 400 && r.type !== 'Document');
+  const bad3 = log.responses.filter((r) => !isLocal(r.url) && r.status >= 400);
+  return { status: docResp?.status, firstErr, thirdErr, exceptions: log.exceptions, csp: [...log.csp, ...cspEntries], failed1: [...failed1, ...bad1], failed3: [...failed3, ...bad3],
+    thirdHosts: [...new Set(log.requests.filter((r) => !isLocal(r.url)).map((r) => new URL(r.url).host))] };
+}
+const short = (a, n = 3) => a.slice(0, n).map((x) => (typeof x === 'string' ? x : x.text || `${x.url} ${x.error || x.status || ''} ${x.blocked || ''}`).slice(0, 220)).join(' || ');
+
+// ------------------------------------------------------------- pages
+const pageInfo = {};
+const third = [];
+{
+  const p = await newPage();
+  await p.media([{ name: 'prefers-color-scheme', value: 'light' }]);
+  for (const [slug, path] of PAGES) {
+    await open(p, srv.url + path);
+    const c = classify(p.log);
+    const info = await p.eval(`({ title: document.title, h1: [...document.querySelectorAll('h1')].map(h => h.textContent.trim()).slice(0,3), textLen: document.body.innerText.length,
+      imgs: document.images.length, links: document.links.length })`);
+    pageInfo[slug] = { path, ...info, status: c.status, thirdHosts: c.thirdHosts };
+    await p.screenshot(join(SHOTS, `desktop-${slug}.png`), { captureBeyondViewport: false });
+    const want = slug === '404' ? 404 : 200;
+    await S.check(`page.${slug}.load`, `${path} loads (HTTP ${want}), has a title and an h1, 0 console errors, 0 uncaught exceptions`, () =>
+      ok(c.status === want && info.title && info.h1.length >= 1 && !c.firstErr.length && !c.exceptions.length,
+        `HTTP ${c.status}, h1="${info.h1[0] || ''}", ${c.firstErr.length} console errors, ${c.exceptions.length} exceptions${c.firstErr.length || c.exceptions.length ? ': ' + short([...c.exceptions, ...c.firstErr]) : ''}`, info));
+    await S.check(`page.${slug}.csp`, `${path}: 0 Content-Security-Policy violations`, () => ok(!c.csp.length, `${c.csp.length} violations${c.csp.length ? ': ' + short(c.csp.map((x) => x.text || JSON.stringify(x.details).slice(0, 200))) : ''}`));
+    await S.check(`page.${slug}.net`, `${path}: no failed same-site requests (third-party reported separately)`, () =>
+      ok(!c.failed1.length, `${c.failed1.length} same-site failures${c.failed1.length ? ': ' + short(c.failed1) : ''}; third-party hosts: ${c.thirdHosts.join(', ') || 'none'}; third-party failures: ${c.failed3.length}`, { third: c.failed3 }));
+    for (const f of c.failed3) third.push({ page: path, url: f.url, error: f.error || f.status, blocked: f.blocked });
+    for (const e of c.thirdErr) third.push({ page: path, url: e.url, error: e.text });
+    if (p.blockedHits.length) third.push(...p.blockedHits.map((u) => ({ page: path, url: u, error: 'blocked by test (Web3Forms)' })));
+  }
+  await S.check('page.third-party', 'Third-party request failures (report only; e.g. blocked offline or by the site)', () =>
+    ({ ok: true, detail: third.length ? `${third.length}: ` + short(third.map((t) => `${t.page} ${t.url} ${t.error}`), 6) : 'none', data: third }));
+  await p.close();
+}
+
+// ------------------------------------------------------------- theme toggle
+{
+  const p = await newPage();
+  await p.media([{ name: 'prefers-color-scheme', value: 'light' }]);
+  await open(p, srv.url + '/');
+  const state = () => p.eval(`({ theme: document.documentElement.getAttribute('data-theme'), setting: document.documentElement.getAttribute('data-theme-setting'),
+    stored: (()=>{ try { return localStorage.getItem('theme'); } catch(e) { return 'ERR'; } })(), bg: getComputedStyle(document.body).backgroundColor, fg: getComputedStyle(document.body).color })`);
+  const clickToggle = async () => {
+    const r = await p.eval(`(() => { const b = document.getElementById('light-toggle'); if (!b) return null; b.scrollIntoView({block:'center'}); const r = b.getBoundingClientRect(); return { x: r.x + r.width/2, y: r.y + r.height/2 }; })()`);
+    if (!r) throw new Error('#light-toggle not found');
+    await p.click(r.x, r.y); await sleep(700);
+  };
+  const s0 = await state();
+  const seq = [s0];
+  for (let i = 0; i < 3; i++) { await clickToggle(); seq.push(await state()); }
+  // cycle is system -> light -> dark -> system; stop on dark and reload
+  while ((await state()).setting !== 'dark' && seq.length < 8) { await clickToggle(); seq.push(await state()); }
+  const sd = await state();
+  await p.screenshot(join(SHOTS, 'desktop-home-dark.png'));
+  await open(p, srv.url + '/');
+  const sr = await state();
+  await open(p, srv.url + '/publications/');
+  const sp = await state();
+  await p.screenshot(join(SHOTS, 'desktop-publications-dark.png'));
+  const light = seq.find((s) => s.theme === 'light');
+  await S.check('theme.toggle', 'Theme toggle switches light <-> dark (data-theme and body background change)', () =>
+    ok(light && sd.theme === 'dark' && light.bg !== sd.bg, `sequence: ${seq.map((s) => `${s.setting}/${s.theme}`).join(' -> ')}; light bg ${light?.bg}, dark bg ${sd.bg}`, { seq }));
+  await S.check('theme.persist', 'Chosen theme persists after reload and on another page (localStorage "theme")', () =>
+    ok(sr.theme === 'dark' && sr.stored === 'dark' && sp.theme === 'dark' && sr.bg === sd.bg, `after reload: setting=${sr.setting} theme=${sr.theme} stored=${sr.stored} bg=${sr.bg}; /publications/: ${sp.theme}`));
+  await p.close();
+}
+
+// ------------------------------------------------------------- bold owner name in author lists
+for (const path of ['/publications/', '/cv/']) {
+  const p = await newPage();
+  await open(p, srv.url + path);
+  const r = await p.eval(`(() => {
+    const lists = [...document.querySelectorAll('.author, .authors')];
+    const out = { lists: lists.length, withOwner: 0, highlighted: [], ownerWeights: [], plainOwner: 0, abbreviated: [] };
+    for (const el of lists) {
+      const t = el.textContent;
+      if (/Toe/.test(t)) out.withOwner++;
+      const hl = [...el.querySelectorAll('b, strong, em, [class*="highlight"], [class*="bold"]')].filter(x => x.textContent.trim());
+      for (const h of hl) { out.highlighted.push(h.textContent.trim().replace(/\\s+/g,' ')); if (/Toe/.test(h.textContent)) out.ownerWeights.push(+getComputedStyle(h).fontWeight); }
+      if (/Myat Toe/.test(t) && !hl.some(h => /Myat Toe/.test(h.textContent))) out.plainOwner++;
+      for (const m of t.matchAll(/\\b(M\\.\\s*Toe|Toe,\\s*M\\.?)(?![a-z])/g)) out.abbreviated.push(m[0]);
+    }
+    return out; })()`);
+  const others = r.highlighted.filter((h) => h !== 'Myat Toe');
+  const id = path.replace(/\//g, '');
+  if (!r.lists) {
+    await S.check(`authors.only-owner.${id}`, `${path}: only "Myat Toe" is highlighted in author lists`, () =>
+      ({ manual: true, detail: 'no author lists on this page (the al_folio_cv publications template renders title, venue and year only; authors in _data/cv.yml are not shown)', data: r }));
+    await S.check(`authors.owner-bold.${id}`, `${path}: the owner's name is bold in author lists`, () => ({ manual: true, detail: 'no author lists on this page', data: r }));
+  } else {
+    await S.check(`authors.only-owner.${id}`, `${path}: only "Myat Toe" is highlighted in author lists, always in full`, () =>
+      ok(r.withOwner > 0 && !others.length && !r.plainOwner && !r.abbreviated.length,
+        `${r.lists} author lists, ${r.withOwner} contain the owner; highlighted elements: ${r.highlighted.length} (${[...new Set(r.highlighted)].join(', ')}); owner not highlighted: ${r.plainOwner}; abbreviated "M. Toe": ${r.abbreviated.length}`, r));
+    await S.check(`authors.owner-bold.${id}`, `${path}: the owner's highlighted name is bold (computed font-weight >= 600)`, () =>
+      ok(r.ownerWeights.length >= r.withOwner && r.ownerWeights.every((w) => w >= 600), `owner highlight computed font-weight: ${[...new Set(r.ownerWeights)].join('/')} (theme renders it as <em>: italic, not bold)`, r));
+  }
+  await p.close();
+}
+
+{
+  const p = await newPage();
+  const r = [];
+  for (const path of ['/', '/publications/']) {
+  await open(p, srv.url + path, 300);
+  r.push(...await p.eval(`[...document.querySelectorAll(${path === '/' ? "'h1.post-title'" : "'.navbar-brand'"})].map(el => {
+    // weight of every text node inside the element (so "Myat" in a bold span and "Toe" as plain text are both measured)
+    const w = []; const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) if (n.textContent.trim()) w.push(n.textContent.trim() + ':' + getComputedStyle(n.parentElement).fontWeight);
+    return { el: el.tagName.toLowerCase() + '.' + el.className.split(' ')[0], text: el.textContent.trim().replace(/\s+/g, ' '), weights: w, min: Math.min(...w.map(x => +x.split(':').pop())) }; })`));
+  }
+  await S.check('name.bold.header', 'Full name "Myat Toe" is bold in the home-page header (h1) and the navbar brand (other pages)', () =>
+    ok(r.length >= 2 && r.every((x) => /Myat\s+Toe/.test(x.text) && x.min >= 600), r.map((x) => `${x.el} "${x.text}" [${x.weights.join(', ')}]`).join('; ') || 'name not found', r));
+  await p.close();
+}
+
+// ------------------------------------------------------------- navy theme, no pink (light + dark, every page)
+const pinkWalker = `(() => {
+  ${parseColor.toString()}
+  ${toHsl.toString()}
+  ${isPinkish.toString()}
+  const props = ['color','background-color','border-top-color','border-right-color','border-bottom-color','border-left-color','outline-color','fill','stroke','text-decoration-color','caret-color','column-rule-color'];
+  const hits = []; let checked = 0;
+  const visible = (el) => { if (!el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') return false;
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) { const cs = getComputedStyle(a); if (a.getBoundingClientRect().height < 1 && cs.overflow !== 'visible') return false; } return true; };
+  const desc = (el) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\\s+/).slice(0,2).join('.') : '');
+  const colorsIn = (v) => (v.match(/rgba?\\([^)]*\\)|#[0-9a-f]{3,8}\\b/gi) || []);
+  for (const el of document.querySelectorAll('*')) {
+    for (const pseudo of [null, '::before', '::after', '::marker']) {
+      const cs = getComputedStyle(el, pseudo);
+      if (pseudo && (cs.content === 'none' || cs.content === 'normal') && pseudo !== '::marker') continue;
+      for (const prop of props) {
+        const v = cs.getPropertyValue(prop); checked++;
+        for (const c of colorsIn(v)) { const pc = parseColor(c); if (isPinkish(pc)) hits.push({ el: desc(el) + (pseudo || ''), prop, value: c, hue: Math.round(toHsl(pc).h), visible: visible(el) }); }
+      }
+      for (const prop of ['box-shadow','text-shadow','background-image']) {
+        const v = cs.getPropertyValue(prop); if (!v || v === 'none') continue; checked++;
+        for (const c of colorsIn(v)) { const pc = parseColor(c); if (isPinkish(pc)) hits.push({ el: desc(el) + (pseudo || ''), prop, value: c, hue: Math.round(toHsl(pc).h), visible: visible(el) }); }
+      }
+    }
+  }
+  const vars = {}; const rs = getComputedStyle(document.documentElement);
+  for (const n of ['--global-theme-color','--global-hover-color','--global-text-color','--global-bg-color','--global-text-color-light','--global-divider-color','--global-highlight-color']) vars[n] = rs.getPropertyValue(n).trim();
+  return { checked, hits: hits.slice(0, 50), total: hits.length, vars };
+})()`;
+const palette = {};
+for (const mode of ['light', 'dark']) {
+  const p = await newPage();
+  await open(p, srv.url + '/');
+  await p.eval(`localStorage.setItem('theme', '${mode}')`);
+  let checked = 0; const hits = [];
+  for (const [slug, path] of PAGES) {
+    await open(p, srv.url + path, 400);
+    const r = await p.eval(pinkWalker);
+    checked += r.checked; hits.push(...r.hits.map((h) => ({ page: path, ...h })));
+    if (slug === 'home') palette[mode] = r.vars;
+  }
+  const uniq = [...new Map(hits.map((h) => [`${h.prop}:${h.value}:${h.el}`, h])).values()];
+  await S.check(`palette.nopink.${mode}`, `No pink/magenta/purple colours (hue 270-345, sat > 0.25) on any page in ${mode} mode`, () =>
+    ok(!uniq.length, `${checked} colour values checked on ${PAGES.length} pages; ${uniq.length} pinkish (${uniq.filter((h) => h.visible).length} visible without clicking, ${uniq.filter((h) => !h.visible).length} in hidden/collapsed elements)${uniq.length ? ': ' + uniq.slice(0, 5).map((h) => `${h.page} ${h.el} ${h.prop}=${h.value} (hue ${h.hue})`).join(' || ') : ''}; theme colour ${palette[mode]?.['--global-theme-color']}`, { hits: uniq.slice(0, 40), vars: palette[mode] }));
+  await p.close();
+}
+await S.check('palette.navy', 'Theme colour is navy/blue (hue 190-250 deg) in light and dark mode', () => {
+  const hs = ['light', 'dark'].map((m) => { const c = parseColor(palette[m]?.['--global-theme-color']); return c ? Math.round(toHsl(c).h) : null; });
+  return ok(hs.every((h) => h !== null && h >= 190 && h <= 250), `--global-theme-color light ${palette.light?.['--global-theme-color']} (hue ${hs[0]}), dark ${palette.dark?.['--global-theme-color']} (hue ${hs[1]})`);
+});
+
+// ------------------------------------------------------------- contact form
+const cfg = readFileSync(join(REPO, '_config.yml'), 'utf8');
+const keySet = /^\s*web3forms_access_key:\s*[^#\s]+/m.test(cfg);
+{
+  const p = await newPage();
+  await open(p, srv.url + '/contact/');
+  const r = await p.eval(`({ form: !!document.querySelector('form#contact-form'), text: document.querySelector('article, .post, main')?.innerText.slice(0, 300) || '' })`);
+  await S.check('contact.state', `Contact page matches _config.yml (Web3Forms key ${keySet ? 'set: form shown' : 'empty: placeholder text, no form'})`, () =>
+    ok(keySet ? r.form : !r.form && /available soon/i.test(r.text), `form rendered: ${r.form}; key in _config.yml: ${keySet ? 'set' : 'empty'}`));
+  await p.close();
+}
+if (vsrv) {
+  const p = await newPage({}, BLOCK_VARIANT);
+  await open(p, vsrv.url + '/contact/');
+  const r = await p.eval(`(() => {
+    const f = document.querySelector('form#contact-form'); if (!f) return null;
+    const q = (s) => f.querySelector(s);
+    const vis = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden';
+    const lbl = (el) => !!el && (!!f.querySelector('label[for="' + el.id + '"]') || !!el.closest('label'));
+    const field = (s, type) => { const el = q(s); return el ? { present: true, required: el.required, type: el.type, visible: vis(el), label: lbl(el), maxlength: el.maxLength } : { present: false }; };
+    const hp = q('input[name="botcheck"]');
+    const consent = [...f.querySelectorAll('input[type=checkbox]')].find(x => x.name !== 'botcheck');
+    return { action: f.action, method: f.method, name: field('#cf-name'), email: field('#cf-email'), title: field('#cf-title'), message: field('#cf-msg'), topic: field('#cf-topic'),
+      consent: consent ? { required: consent.required, visible: vis(consent), label: !!consent.closest('label') } : null,
+      honeypot: hp ? { visible: vis(hp), tabindex: hp.tabIndex, autocomplete: hp.autocomplete } : null,
+      accessKeyField: !!q('input[type=hidden][name=access_key]'), submit: !!q('button[type=submit]'), status: !!f.querySelector('[role=status]') };
+  })()`);
+  await p.screenshot(join(SHOTS, 'desktop-contact-form-variant.png'), { captureBeyondViewport: true });
+  const c = classify(p.log);
+  const fields = r ? ['name', 'email', 'title', 'message'] : [];
+  await S.check('contact.fields', 'Contact form (variant build, dummy key): name, email, title, message are present, visible, labelled and required', () =>
+    ok(r && fields.every((k) => r[k].present && r[k].required && r[k].visible && r[k].label) && r.email.type === 'email' && r.submit,
+      r ? fields.map((k) => `${k}: ${r[k].present ? (r[k].required ? 'required' : 'NOT required') + (r[k].label ? '+label' : ' NO LABEL') + (r[k].maxlength > 0 ? ' max ' + r[k].maxlength : '') : 'missing'}`).join('; ') + `; email type=${r.email.type}; topic select: ${r.topic.present}` : 'form not rendered', r));
+  await S.check('contact.consent', 'Consent checkbox is visible, labelled and required', () => ok(r?.consent?.required && r.consent.visible && r.consent.label, JSON.stringify(r?.consent)));
+  await S.check('contact.honeypot', 'Honeypot (botcheck) exists, is hidden from users and not keyboard-focusable', () => ok(r?.honeypot && !r.honeypot.visible && r.honeypot.tabindex === -1, JSON.stringify(r?.honeypot)));
+  await S.check('contact.target', 'Form posts to https://api.web3forms.com/submit with an access_key field; nothing was sent', () =>
+    ok(r?.action === 'https://api.web3forms.com/submit' && r.method === 'post' && r.accessKeyField && !p.log.requests.some((q) => /web3forms/.test(q.url) && !p.blockedHits.includes(q.url)),
+      `action=${r?.action} method=${r?.method}; requests to web3forms: ${p.log.requests.filter((q) => /web3forms/.test(q.url)).length} (all blocked: ${p.blockedHits.length})`));
+  await S.check('contact.variant.clean', 'Contact page with the form: 0 console errors, 0 exceptions, 0 CSP violations', () =>
+    ok(!c.firstErr.length && !c.exceptions.length && !c.csp.length, `${c.firstErr.length} errors, ${c.exceptions.length} exceptions, ${c.csp.length} CSP${c.csp.length ? ': ' + short(c.csp.map((x) => x.text || JSON.stringify(x))) : ''}`));
+  await p.close();
+} else {
+  await S.check('contact.fields', 'Contact form fields (needs the variant build)', () => ({ manual: true, detail: `no ${VARIANT}; run node tests/build.mjs` }));
+}
+
+// ------------------------------------------------------------- visitors box
+const visIds = ['goatcounter_code', 'clustrmaps_id', 'revolvermaps_id'].filter((k) => new RegExp(`^\\s*${k}:\\s*[^#\\s]+`, 'm').test(cfg));
+{
+  const p = await newPage({}, BLOCK_VARIANT);
+  await open(p, srv.url + '/');
+  const r = await p.eval(`({ box: !!document.querySelector('section.visitors'), scripts: [...document.scripts].map(s => s.src).filter(s => /goatcounter|zgo\\.at|clustrmaps|revolvermaps/.test(s)) })`);
+  const reqs = p.log.requests.filter((q) => /goatcounter|zgo\.at|clustrmaps|revolvermaps/.test(q.url)).length;
+  await S.check('visitors.state', `Visitors box matches _config.yml (ids set: ${visIds.join(', ') || 'none'})`, () =>
+    ok(visIds.length ? r.box || r.scripts.length : !r.box && !r.scripts.length && !reqs, `box rendered: ${r.box}; counter scripts: ${r.scripts.length}; counter requests: ${reqs}`));
+  await p.close();
+}
+if (vsrv) {
+  const p = await newPage({}, BLOCK_VARIANT);
+  await open(p, vsrv.url + '/');
+  const r = await p.eval(`(() => { const s = document.querySelector('section.visitors'); return { box: !!s, heading: s?.querySelector('h2')?.textContent.trim(), label: s?.getAttribute('aria-label'),
+    note: s?.innerText.includes('No personal data'), scripts: [...document.scripts].map(x => x.src).filter(x => /goatcounter|zgo\\.at|clustrmaps|revolvermaps/.test(x)).map(x => new URL(x).host) }; })()`);
+  await S.check('visitors.render', 'Visitors box (variant build, dummy ids): section, heading, privacy note and the 3 counter scripts render; requests blocked', () =>
+    ok(r.box && r.heading && r.note && r.scripts.length === 3, `box ${r.box}, heading "${r.heading}", privacy note ${r.note}, scripts: ${r.scripts.join(', ')}; counter requests blocked: ${p.log.failed.filter((f) => f.blocked || /BLOCKED/.test(f.error || '')).length + p.blockedHits.length}, reached a server: ${p.log.responses.filter((x) => /goatcounter|zgo\.at|clustrmaps|revolvermaps/.test(x.url)).length}`));
+  await p.close();
+}
+
+// ------------------------------------------------------------- mobile 390 px
+{
+  const p = await newPage();
+  await p.viewport(390, 844, true, 2);
+  const res = [];
+  for (const [slug, path] of PAGES) {
+    await open(p, srv.url + path, 500);
+    const r = await p.eval(`(() => { const d = document.documentElement; const wide = [];
+      for (const el of document.body.querySelectorAll('*')) { const b = el.getBoundingClientRect(); if (b.right > d.clientWidth + 1 && b.width > 0 && getComputedStyle(el).position !== 'fixed') { let p = el.parentElement, clipped = false; while (p && p !== document.body) { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'scroll' || o === 'hidden') { clipped = true; break; } p = p.parentElement; } if (!clipped) wide.push(el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : '') + ' ' + Math.round(b.right)); } }
+      const txt = document.querySelector('article p, .post p, main p, p');
+      return { sw: d.scrollWidth, cw: d.clientWidth, bodyFont: parseFloat(getComputedStyle(document.body).fontSize), pFont: txt ? parseFloat(getComputedStyle(txt).fontSize) : null, wide: wide.slice(0, 5) }; })()`);
+    res.push({ slug, path, ...r });
+    await p.screenshot(join(SHOTS, `mobile-${slug}.png`));
+  }
+  const badScroll = res.filter((r) => r.sw > 390), badFont = res.filter((r) => r.bodyFont < 14 || (r.pFont !== null && r.pFont < 14));
+  await S.check('mobile.noscroll', 'Mobile 390x844: no horizontal scroll on any page (scrollWidth <= 390)', () =>
+    ok(!badScroll.length, badScroll.length ? badScroll.map((r) => `${r.path} scrollWidth ${r.sw} (${r.wide.join(', ')})`).join(' || ') : `max scrollWidth ${Math.max(...res.map((r) => r.sw))} on ${res.length} pages`, res));
+  await S.check('mobile.font', 'Mobile: body and paragraph text >= 14 px', () =>
+    ok(!badFont.length, badFont.length ? badFont.map((r) => `${r.path} body ${r.bodyFont}px p ${r.pFont}px`).join('; ') : `body ${[...new Set(res.map((r) => r.bodyFont))].join('/')} px, paragraphs ${[...new Set(res.map((r) => r.pFont))].join('/')} px`));
+  await open(p, srv.url + '/', 500);
+  const nav = async () => p.eval(`(() => { const t = document.querySelector('.navbar-toggler'); const m = document.getElementById('navbarNav'); const r = t?.getBoundingClientRect();
+    return { toggler: !!t && r.width > 0 && getComputedStyle(t).display !== 'none', x: r ? r.x + r.width/2 : 0, y: r ? r.y + r.height/2 : 0, expanded: t?.getAttribute('aria-expanded'),
+      menuVisible: !!m && m.getBoundingClientRect().height > 10 && getComputedStyle(m).display !== 'none' && getComputedStyle(m).visibility !== 'hidden',
+      links: m ? [...m.querySelectorAll('a.nav-link')].filter(a => a.getBoundingClientRect().height > 0).length : 0 }; })()`);
+  const n0 = await nav();
+  if (n0.toggler) { await p.click(n0.x, n0.y); await sleep(700); }
+  const n1 = await nav();
+  await p.screenshot(join(SHOTS, 'mobile-home-menu-open.png'));
+  await S.check('mobile.navbar', 'Mobile: navbar collapses behind a toggle button and opens on tap', () =>
+    ok(n0.toggler && !n0.menuVisible && n1.menuVisible && n1.expanded === 'true' && n1.links >= 5, `toggler visible ${n0.toggler}; collapsed menu visible ${n0.menuVisible}; after tap: visible ${n1.menuVisible}, aria-expanded ${n1.expanded}, ${n1.links} links`));
+  await p.close();
+}
+
+await browser.close();
+await srv.close(); if (vsrv) await vsrv.close();
+const sum = S.finish();
+import('node:fs').then(({ writeFileSync }) => writeFileSync(join(HERE, 'pages.json'), JSON.stringify({ chrome: browser.version, node: process.version, pages: pageInfo, palette, third }, null, 2)));
+void sum;

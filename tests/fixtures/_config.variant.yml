@@ -1,0 +1,8 @@
+# Test-only overlay (never deployed): turns on the contact form and the visitors box with DUMMY ids so the
+# UAT suite can check their markup. The UAT blocks every request to these services, so nothing is sent.
+visitors:
+  goatcounter_code: test-dummy
+  clustrmaps_id: TESTDUMMY000
+  revolvermaps_id: testdummy00
+contact_form:
+  web3forms_access_key: 00000000-0000-4000-8000-000000000000
