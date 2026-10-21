@@ -11,7 +11,7 @@
 
 | Suite | Command | Pass | Fail | Manual | Time |
 |---|---|---|---|---|---|
-| Unit | `node --test "tests/unit/*.test.mjs"` | 38 | 0 | 0 | 9 s |
+| Unit | `node --test tests/unit` (or `node --test "tests/unit/*.test.mjs"`) | 38 | 0 | 0 | 9 s |
 | UAT | `node tests/uat/run.mjs` | 60 | 2 | 2 | 82 s |
 | Production readiness | `node tests/prod/run.mjs` | 48 | 7 | 0 | 45 s |
 | **Total** | | **146** | **9** | **2** | |

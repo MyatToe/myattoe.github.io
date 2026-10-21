@@ -4,7 +4,7 @@ Three test suites check the **production build** of the site, not the `jekyll se
 
 | Suite | Command | What it checks | Time |
 |---|---|---|---|
-| Unit | `node --test "tests/unit/*.test.mjs"` | YAML data files, `papers.bib`, links in `papers.bib`, the test helpers | about 5 s |
+| Unit | `node --test tests/unit` (or `node --test "tests/unit/*.test.mjs"`) | YAML data files, `papers.bib`, links in `papers.bib`, the test helpers | about 5 s |
 | UAT (user acceptance) | `node tests/uat/run.mjs` | every main page in headless Chrome: errors, CSP, theme toggle, bold name, no pink, contact form, visitors box, mobile | about 90 s |
 | Production readiness | `node tests/prod/run.mjs` | links and anchors, `rel`, CSP hashes, SRI, SEO (robots, llms, JSON-LD, Open Graph), privacy (phones, emails, EXIF), CI pinning, accessibility (alt, headings, contrast), wording rules | about 40 s |
 
@@ -45,7 +45,7 @@ You can run all this while `bundle exec jekyll serve --port 4040` is running. Th
 PowerShell:
 
 ```powershell
-node --test "tests/unit/*.test.mjs"
+node --test tests/unit
 node tests/uat/run.mjs
 node tests/prod/run.mjs
 ```
