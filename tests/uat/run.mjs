@@ -127,34 +127,43 @@ const third = [];
   await p.close();
 }
 
-// ------------------------------------------------------------- bold owner name in author lists
-for (const path of ['/publications/', '/cv/']) {
+// ------------------------------------------------------------- owner name in author lists: "**Myat** Toe"
+// Rule (website_rules.md): in author lists only "Myat" is bold, the name is upright (not italic), always in full.
+// Markup comes from the local override _layouts/bib.liquid: <span class="author-self"><b>Myat</b> Toe</span>.
+for (const path of ['/publications/', '/', '/cv/']) {
   const p = await newPage();
   await open(p, srv.url + path);
   const r = await p.eval(`(() => {
     const lists = [...document.querySelectorAll('.author, .authors')];
-    const out = { lists: lists.length, withOwner: 0, highlighted: [], ownerWeights: [], plainOwner: 0, abbreviated: [] };
+    const out = { lists: lists.length, withOwner: 0, bold: [], italicOwner: 0, ownerTexts: [], plainOwner: 0, abbreviated: [] };
     for (const el of lists) {
-      const t = el.textContent;
+      const t = el.textContent.replace(/\s+/g, ' ');
       if (/Toe/.test(t)) out.withOwner++;
-      const hl = [...el.querySelectorAll('b, strong, em, [class*="highlight"], [class*="bold"]')].filter(x => x.textContent.trim());
-      for (const h of hl) { out.highlighted.push(h.textContent.trim().replace(/\\s+/g,' ')); if (/Toe/.test(h.textContent)) out.ownerWeights.push(+getComputedStyle(h).fontWeight); }
-      if (/Myat Toe/.test(t) && !hl.some(h => /Myat Toe/.test(h.textContent))) out.plainOwner++;
-      for (const m of t.matchAll(/\\b(M\\.\\s*Toe|Toe,\\s*M\\.?)(?![a-z])/g)) out.abbreviated.push(m[0]);
+      // every text run in the list with its computed weight / style
+      const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        const txt = n.textContent.trim(); if (!txt) continue;
+        const cs = getComputedStyle(n.parentElement);
+        if (+cs.fontWeight >= 600) out.bold.push(txt);
+        if (/Myat|Toe/.test(txt) && cs.fontStyle !== 'normal') out.italicOwner++;
+      }
+      const self = el.querySelector('.author-self');
+      if (self) out.ownerTexts.push(self.textContent.replace(/\s+/g, ' ').trim()); else if (/Myat Toe/.test(t)) out.plainOwner++;
+      for (const m of t.matchAll(/\b(M\.\s*Toe|Toe,\s*M\.?)(?![a-z])/g)) out.abbreviated.push(m[0]);
     }
     return out; })()`);
-  const others = r.highlighted.filter((h) => h !== 'Myat Toe');
-  const id = path.replace(/\//g, '');
+  const id = path === '/' ? 'home' : path.replace(/\//g, '');
   if (!r.lists) {
-    await S.check(`authors.only-owner.${id}`, `${path}: only "Myat Toe" is highlighted in author lists`, () =>
+    await S.check(`authors.only-owner.${id}`, `${path}: only the owner is highlighted in author lists`, () =>
       ({ manual: true, detail: 'no author lists on this page (the al_folio_cv publications template renders title, venue and year only; authors in _data/cv.yml are not shown)', data: r }));
-    await S.check(`authors.owner-bold.${id}`, `${path}: the owner's name is bold in author lists`, () => ({ manual: true, detail: 'no author lists on this page', data: r }));
+    await S.check(`authors.owner-bold.${id}`, `${path}: only "Myat" is bold in author lists`, () => ({ manual: true, detail: 'no author lists on this page', data: r }));
   } else {
-    await S.check(`authors.only-owner.${id}`, `${path}: only "Myat Toe" is highlighted in author lists, always in full`, () =>
-      ok(r.withOwner > 0 && !others.length && !r.plainOwner && !r.abbreviated.length,
-        `${r.lists} author lists, ${r.withOwner} contain the owner; highlighted elements: ${r.highlighted.length} (${[...new Set(r.highlighted)].join(', ')}); owner not highlighted: ${r.plainOwner}; abbreviated "M. Toe": ${r.abbreviated.length}`, r));
-    await S.check(`authors.owner-bold.${id}`, `${path}: the owner's highlighted name is bold (computed font-weight >= 600)`, () =>
-      ok(r.ownerWeights.length >= r.withOwner && r.ownerWeights.every((w) => w >= 600), `owner highlight computed font-weight: ${[...new Set(r.ownerWeights)].join('/')} (theme renders it as <em>: italic, not bold)`, r));
+    await S.check(`authors.only-owner.${id}`, `${path}: the owner is marked in every author list, always in full ("Myat Toe")`, () =>
+      ok(r.withOwner > 0 && r.ownerTexts.length >= r.withOwner && r.ownerTexts.every((x) => x === 'Myat Toe') && !r.plainOwner && !r.abbreviated.length,
+        `${r.lists} author lists, ${r.withOwner} with the owner; marked: ${r.ownerTexts.length} (${[...new Set(r.ownerTexts)].join(', ')}); unmarked: ${r.plainOwner}; abbreviated "M. Toe": ${r.abbreviated.length}`, r));
+    await S.check(`authors.owner-bold.${id}`, `${path}: only "Myat" is bold and upright ("**Myat** Toe") in author lists`, () =>
+      ok(r.bold.length >= r.withOwner && r.bold.every((b) => b === 'Myat') && !r.italicOwner,
+        `bold text runs: ${r.bold.length} (${[...new Set(r.bold)].join(', ')}); italic owner runs: ${r.italicOwner}`, r));
   }
   await p.close();
 }

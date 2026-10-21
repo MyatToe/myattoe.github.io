@@ -1,22 +1,24 @@
 # Test report: myattoe.github.io
 
 - **Date:** 21 October 2026 (Asia/Seoul)
-- **Commit tested:** `71137dd` plus the uncommitted `tests/` folder (committed right after this report)
-- **Build:** `node tests/build.mjs`, i.e. `JEKYLL_ENV=production bundle exec jekyll build` into `_site_test/` (26 HTML pages), plus the variant build `_site_test_variant/` with dummy contact/visitor ids
+- **Commit tested:** `17bec2b` (all fixes); the first run was on `71137dd`
+- **Build:** `node tests/build.mjs`, i.e. `JEKYLL_ENV=production bundle exec jekyll build` into `_site_test/` (27 HTML pages after the co-supervisor update; the tables below are from the first run with 26), plus the variant build `_site_test_variant/` with dummy contact/visitor ids
 - **Tools:** Node v24.19.0, Chrome 156.0.8078.36 (headless, `--use-angle=d3d11`), Ruby 3.3 (`C:\Ruby33-x64`), al_folio_core 1.0.15, al_folio_cv 1.0.2
 - **How to rerun:** see [`tests/README.md`](tests/README.md)
 - **Not done on purpose:** the contact form was never submitted, and every request to Web3Forms (and to the visitor-counter services in the variant build) was blocked inside the test browser. Nothing was pushed or deployed.
 
-## Summary
+## Summary (re-run after the fixes, 21 October 2026)
 
 | Suite | Command | Pass | Fail | Manual | Time |
 |---|---|---|---|---|---|
 | Unit | `node --test tests/unit` (or `node --test "tests/unit/*.test.mjs"`) | 38 | 0 | 0 | 9 s |
-| UAT | `node tests/uat/run.mjs` | 60 | 2 | 2 | 82 s |
-| Production readiness | `node tests/prod/run.mjs` | 48 | 7 | 0 | 45 s |
-| **Total** | | **146** | **9** | **2** | |
+| UAT | `node tests/uat/run.mjs` | 64 | 0 | 2 | 87 s |
+| Production readiness | `node tests/prod/run.mjs` | 56 | 0 | 0 | 39 s |
+| **Total** | | **158** | **0** | **2** | |
 
-None of the 9 failures is a broken page, a security hole or a privacy leak. They are theme styling choices that break one of your rules or a WCAG accessibility rule, and fixing them means changing the look of the site, so they are left for you to decide. One real bug (invalid JSON-LD) was found and fixed.
+First run (before the fixes below): 146 pass, 9 fail, 2 manual. All 9 failures are fixed; the 2 manual checks remain
+(the CV shows no author lists). New checks since the first run: "only **Myat** bold and upright" on /publications/ and
+on the home page's selected papers, and the wording rule "no gear-ratio numbers (70:7)".
 
 ## Fixes made (local commits, not pushed)
 
@@ -25,21 +27,28 @@ None of the 9 failures is a broken page, a security hole or a privacy leak. They
 | `34615b1` | `_config.yml`: `tests/` and `TEST_REPORT.md` added to `exclude:`, so test files never get into the site |
 | `3806bf1` | **Bug fix: invalid JSON-LD on 13 pages** (home, blog, news). The theme puts `site.description` unescaped inside a JSON string. The folded `description: >` scalar kept a trailing newline, which is a raw control character, so Google could not parse the schema.org block. Changed to `>-`. After the fix all 27 JSON-LD blocks parse. |
 | `71137dd` | `_config.yml` + `.gitignore`: ignore the local test build folders `_site_test/` and `_site_test_variant/` |
-| (next commit) | `tests/` suites and this report |
+| `c0a90f2`, `f438b0b`, `3e68372` | test suites and this report; `node --test tests/unit` entry point; Chrome start-up retry |
+| `817608a` | **Author lists: "<b>Myat</b> Toe"**. Local override `_layouts/bib.liquid` (copied from al_folio_core 1.0.15): the owner was `<em>Myat Toe</em>` (light italic). Now `<span class="author-self"><b>Myat</b> Toe</span>`: only "Myat" bold, upright (`authors.owner-bold.publications`, new `authors.*.home`) |
+| `d165ad9` | **CV heading order** h1 > h2 > h3: local overrides of the five al_folio_cv entry templates (`<h6>` → `<h3>`, sub-lines → `<p class="cv-sub">`) and of `render.liquid` (section titles `<h3>` → `<h2>`) (`a11y.headings`) |
+| `d551935` | `assets/css/main.scss`: owner-name style; light-mode code/BibTeX colours navy instead of crimson `#d01040`, magenta `#990073`, purple `#800080` (`palette.nopink.light`); muted grey `#828282` → `#696969` (light, 5.5:1) / `#a0a0a0` (dark, 7.0:1), also used for the faded year / category headings (were 1.25:1 / 1.7:1) (`a11y.contrast.*`); CV headings keep their old sizes |
+| `17bec2b` | `/projects/1_fwmav_hover/`: "70:7 pinion–spur gear" → "pinion–spur gear reduction" (new rule; `wording.gear-ratio`) |
 
-## Failures that need you (cause and suggested fix)
+## Remaining (manual)
 
-| # | Check id | What fails | Cause | Suggested fix (your decision) |
-|---|---|---|---|---|
-| 1 | `authors.owner-bold.publications` | In publication author lists, "Myat Toe" is highlighted but **not bold** (computed font-weight 300; shown in navy italics) | The al-folio theme marks the owner with `<em>` (italic). Commit `17aa7b2` made the name bold only in the header and navbar. Rule "Name Myat Toe in full bold". | Add one line to `assets/css/main.scss`: `.publications .author em { font-weight: 700; }` |
-| 2 | `palette.nopink.light` | 18 colour values in **crimson #d01040** (hue 345°, the edge of the pink range). The light syntax theme also has `#990073` (magenta) and `#800080` (purple). | The light code-highlight theme `jekyll-pygments-themes-github.css` colours strings crimson. On this site it only shows inside the **BibTeX boxes** on /publications/ (hidden until you click "Bib"). Dark mode has 0 pinkish colours. | Accept it (it is code colouring), or override string/keyword colours in `assets/css/main.scss`, e.g. `.highlight .s, .highlight .s1, .highlight .s2, .highlight .sb, .highlight .sd, .highlight .sx { color: #1f4e79; }` plus `.highlight .nb, .highlight .ss, .highlight .vi { color: #445588; }` |
-| 3 | `a11y.headings` | /cv/: h1 "CV" → h3 section titles → h6 entry titles (levels 2, 4 and 5 skipped) | `al_folio_cv` gem templates (`education`, `experience`, `publications`, `awards`, `projects`) use `<h6>` for entries. Only `render.liquid` is overridden locally. | Leave as is (a theme issue, small effect: screen-reader navigation), or report it upstream to al-folio. A local fix would mean overriding 6 gem templates. |
-| 4-5 | `a11y.contrast.light.text`, `a11y.contrast.light.links` | Grey secondary text `#828282` on white: **3.84:1** (needs 4.5:1). This is "Created on …" and the tags on news/blog posts, and the tag/category links on /blog/. | Theme's `--global-text-color-light` (`$grey-color`) | In `_sass/_themes.scss` (light) use `#6e6e6e` or darker (≥ 4.5:1 on white) |
-| 6 | `a11y.contrast.dark.text`, `a11y.contrast.dark.links` | The same grey on the dark background `#1c1c1d`: **4.43:1** (just below 4.5) | Same variable in dark mode | In dark mode use `#8c8c8c` or lighter |
-| 7 | `a11y.contrast.light.headings`, `a11y.contrast.dark.headings` | Large faded year labels on /publications/ ("2025", "2021") and category labels on /projects/ ("current", "other"): **1.25:1** light, **1.7:1** dark | al-folio's deliberately faded `h2.bibliography` / `h2.category` (colour `rgba(0,0,0,0.1)`) | Accept as decoration, or set their colour to `var(--global-text-color-light)` |
+- `authors.only-owner.cv`, `authors.owner-bold.cv`: the CV shows **no author lists**. The `al_folio_cv` publications
+  template prints title, venue and year only, so the authors in `_data/cv.yml` (including two short forms `M. Toe`) are
+  never shown. Nothing is wrong on the page; if you want authors on the CV, the template has to be overridden.
+- Things only you can check: author lists against the official programs, one real contact-form message after the key
+  is set, the live visitor widgets after the ids are set, the link-preview card and Rich Results test after deploy.
 
-The CV checks counted as **manual**:
-- `authors.only-owner.cv`, `authors.owner-bold.cv`: the CV shows **no author lists**. The `al_folio_cv` publications template prints title, venue and year only. So the authors in `_data/cv.yml` are never shown, including the two short forms `M. Toe`. Nothing is wrong on the page. If you want authors on the CV, the template has to be overridden.
+## Earlier failures and their causes (all fixed above)
+
+| # | Check id | What failed | Cause |
+|---|---|---|---|
+| 1 | `authors.owner-bold.publications` | Owner name light italic, not bold | Theme marks the owner with `<em>` |
+| 2 | `palette.nopink.light` | Crimson `#d01040` (and `#990073`, `#800080`) in BibTeX boxes | GitHub Pygments light theme |
+| 3 | `a11y.headings` | /cv/: h1 → h3 → h6 | al_folio_cv templates |
+| 4-7 | `a11y.contrast.*` | grey 3.84:1 (light) / 4.43:1 (dark); faded year/category labels 1.25:1 / 1.7:1 | `$grey-color` and `--global-divider-color` |
 
 ## Findings to note (pass, but worth knowing)
 
@@ -249,19 +258,19 @@ Start the preview first: `bundle exec jekyll serve --future --port 4040`. Each l
 
 **Pages**
 - [ ] Home `http://127.0.0.1:4040/`: photo on the right, animated FWMAV drawing, bio (CSRL, Prof. Taesam Kang link, about 20 g, IMU long form), research interests (MPC/PID, Unreal Engine), news, latest post, selected papers, social icons. Automated: PASS (`page.home.*`, `content.mpc-pid`, `content.unreal`).
-- [ ] Publications `/publications/`: 8 papers, newest first, faded year labels. Automated: PASS (`page.publications.*`, `content.papers`). The faded labels fail contrast (`a11y.contrast.*.headings`).
+- [ ] Publications `/publications/`: 8 papers, newest first, year labels (now readable grey). Automated: PASS (`page.publications.*`, `content.papers`, `a11y.contrast.*.headings`).
 - [ ] Projects `/projects/`, then click each of the 6 cards (FWMAV hover, digital twin, LQR, sliding mode, flat cable, UAM tiltrotor). Automated: PASS (`page.projects.*`, `page.proj1..6.*`).
-- [ ] CV `/cv/`: sections open from the left table of contents. Automated: PASS (`page.cv.*`). Heading levels fail (`a11y.headings`).
+- [ ] CV `/cv/`: sections open from the left table of contents. Automated: PASS (`page.cv.*`, `a11y.headings` after `d165ad9`).
 - [ ] Blog post `/blog/2026/why-flapping-wings-are-hard-to-control/`: text, references, tags. Automated: PASS (`page.blog-post.*`).
 - [ ] Repositories `/repositories/`: GitHub stats cards load. Automated: PASS (`page.repositories.*`; the cards are third-party images).
 - [ ] 404 `/no-such-page/`: "Page not found". Automated: PASS (`page.404.*`).
 - [ ] Theme toggle: click the sun/moon icon at the top right (it cycles system → light → dark), reload, open another page; dark mode must stay. Automated: PASS (`theme.toggle`, `theme.persist`).
-- [ ] Navy colours, no pink: look at links, buttons and badges in light and dark mode, and click a "Bib" button on /publications/ in light mode. Automated: PASS dark / FAIL light (`palette.nopink.light`: crimson strings inside the BibTeX box only), `palette.navy` PASS.
+- [ ] Navy colours, no pink: look at links, buttons and badges in light and dark mode, and click a "Bib" button on /publications/ in light mode. Automated: PASS (`palette.nopink.light`, `palette.nopink.dark`, `palette.navy`).
 - [ ] Phone (DevTools device toolbar, 390 px wide, or a real phone): no sideways scrolling, the ☰ menu opens. Automated: PASS (`mobile.noscroll`, `mobile.font`, `mobile.navbar`).
 
 **Publications**
 - [ ] "Myat Toe" is in full and highlighted in every author list, and no other name is highlighted. Automated: PASS (`authors.only-owner.publications`).
-- [ ] "Myat Toe" is **bold** in author lists. Automated: FAIL (`authors.owner-bold.publications`: italic navy, weight 300).
+- [ ] Author lists show "**Myat** Toe": only "Myat" bold, upright, on /publications/ and the home page. Automated: PASS (`authors.owner-bold.publications`, `authors.owner-bold.home`).
 - [ ] Author lists match the official programs (KSAS 2025 has 5 authors: Myat Toe, Thein Min Htike, Viet Nghia Nguyen, Tuan Anh Nguyen, 이재우). Automated: MANUAL (the bib entries are checked for the owner only).
 - [ ] The "HTML" button on each KSAS/SASE paper opens the official program PDF/HWP at the right page. Automated: PASS for reachability (unit `papers.bib links`, 8/8 HTTP 200); the page number is MANUAL.
 - [ ] Automatica entry: DOI button works; news item says June 07, 2021. Automated: PASS (`content.automatica-date`, DOI 200).

@@ -327,6 +327,7 @@ for (const mode of ['light', 'dark']) {
   await rule('500hz', 'No control-loop rate (500 Hz, or any number next to "loop rate"); only the published ~20 Hz resonance may appear',
     [...hz.filter((h) => !/^20\s?Hz$/.test(h.match)), ...find(/loop rate[^.]{0,30}\d|\d[^.]{0,30}loop rate/gi)],
     `; Hz figures found: ${[...new Set(hz.map((h) => h.match))].join(', ') || 'none'}; "loop rate" without a number: ${find(/loop rate/gi).length}x`);
+  await rule('gear-ratio', 'No gear-ratio numbers (70:7) in visible text; say "pinion–spur gear reduction"', find(/70\s*[:∶/]\s*7/g));
   await rule('tools', 'PX4 / JSBSim / Gazebo only in the CV Skills list (not in descriptions)', find(/\b(PX4|JSBSim|Gazebo)\b/g, 'noSkills'));
   await rule('kada', 'No KADA (or its long form) anywhere', find(/\bKADA\b|Aerospace Design[-\s]Airworthiness/gi));
   await rule('jaewoo', 'Prof. Jae-Woo Lee / 이재우 / J.-W. Lee only inside publication author lists', find(/Jae[-\s]?Woo\s+Lee|Lee,?\s+Jae[-\s]?Woo|J\.-?\s?W\.\s?Lee|Lee,\s*J\.-?W\.|이재우/g, 'noAuthors'));
