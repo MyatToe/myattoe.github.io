@@ -1,7 +1,33 @@
 ---
 permalink: /robots.txt
 ---
+# Search engines and AI assistants are welcome (visibility is the goal).
+# To keep content out of AI *training* only, change "Allow" to "Disallow" for GPTBot, ClaudeBot, Google-Extended, Applebot-Extended.
 User-agent: *
-Disallow:
+Allow: /
+
+# AI search / assistant crawlers (explicitly allowed)
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: Claude-SearchBot
+Allow: /
+User-agent: Claude-User
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Perplexity-User
+Allow: /
+
+# AI training crawlers (allowed for now)
+User-agent: GPTBot
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: Applebot-Extended
+Allow: /
 
 Sitemap: {{ site.baseurl | prepend: site.url }}/sitemap.xml

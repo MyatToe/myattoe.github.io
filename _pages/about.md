@@ -88,3 +88,47 @@ I am a PhD candidate in Aerospace Information Engineering at Konkuk University i
 - Embedded flight firmware (STM32) and IMU attitude estimation
 - Physics-informed AI models of flight dynamics
 - Design optimization
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Myat Toe",
+  "url": "https://myattoe.github.io/",
+  "image": "https://myattoe.github.io/assets/img/prof_pic.jpg",
+  "jobTitle": "PhD Candidate, Aerospace Information Engineering",
+  "affiliation": {
+    "@type": "CollegeOrUniversity",
+    "name": "Konkuk University",
+    "url": "https://www.konkuk.ac.kr/"
+  },
+  "memberOf": {
+    "@type": "Organization",
+    "name": "Control System Research Lab (CSRL), Konkuk University"
+  },
+  "alumniOf": [
+    {
+      "@type": "CollegeOrUniversity",
+      "name": "Indian Institute of Technology Bombay"
+    },
+    {
+      "@type": "CollegeOrUniversity",
+      "name": "Thanlyin Technological University"
+    }
+  ],
+  "knowsAbout": [
+    "flight control",
+    "system identification",
+    "flapping-wing micro air vehicles",
+    "UAM tiltrotor flight dynamics",
+    "vehicle digital twins",
+    "sliding mode control",
+    "LQR control"
+  ],
+  "sameAs": [
+    "https://orcid.org/0000-0002-2882-3151",
+    "https://github.com/MyatToe",
+    "https://www.linkedin.com/in/myattoekedln"
+  ]
+}
+</script>
