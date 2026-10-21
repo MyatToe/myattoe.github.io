@@ -33,3 +33,7 @@ tmp/
 *.orig
 *.swp
 Thumbs.db
+
+# Test builds (tests/build.mjs)
+_site_test/
+_site_test_variant/

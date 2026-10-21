@@ -239,6 +239,8 @@ exclude:
   - vendor
   - tests/
   - TEST_REPORT.md
+  - _site_test/
+  - _site_test_variant/
 keep_files:
   - CNAME
   - .nojekyll
