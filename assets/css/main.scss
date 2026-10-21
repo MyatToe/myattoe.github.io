@@ -51,3 +51,24 @@ html[data-theme="dark"] {
 /* Full name "Myat Toe" in bold (theme default bolds only the first name). */
 .navbar-brand.title { font-weight: 700 !important; }
 .post-header .post-title:has(> span.font-weight-bold) { font-weight: 700; }
+
+/* Author lists: the owner as "Myat Toe" with only "Myat" bold, upright (markup from _layouts/bib.liquid). */
+.publications .author .author-self, .author .author-self { font-style: normal; font-weight: 400; color: var(--global-highlight-color); }
+.publications .author .author-self b, .author .author-self b { font-weight: 700; }
+
+/* Light-mode code colours (BibTeX boxes, code blocks): the GitHub Pygments theme uses crimson/purple for strings and
+   symbols (#d01040, #990073, #800080); navy palette instead. Dark mode uses the "native" theme and is unchanged. */
+html:not([data-theme="dark"]) .highlight :is(.s, .sb, .sc, .sd, .s2, .se, .sh, .si, .sx, .s1) { color: #1f4e79; }
+html:not([data-theme="dark"]) .highlight .ss { color: #2c6aa0; }
+html:not([data-theme="dark"]) .highlight .ni { color: #355c7d; }
+
+/* CV heading order h1 (page) > h2 (sections) > h3 (entries), from the local overrides in _includes/cv/; sizes kept as
+   before (sections looked like h3, entries like h6; institution/venue lines are <p class="cv-sub">). */
+.cv-section-title { font-size: 1.75rem; }
+.cv-entry-title { font-size: 1rem; line-height: 1.2; margin-bottom: 0.5rem; }
+.cv-sub { font-weight: 500; line-height: 1.2; margin-top: 0; margin-bottom: 0.5rem; }
+
+/* Contrast (WCAG AA 4.5:1): muted grey for dates, tags and tag links, and the faded year / category headings. */
+:root { --global-text-color-light: #696969; }            /* 5.5:1 on white (was #828282, 3.8:1) */
+html[data-theme="dark"] { --global-text-color-light: #a0a0a0; }   /* 7.0:1 on #1c1c1d (was 4.4:1) */
+html body h2.bibliography.bibliography, html body h2.category.category { color: var(--global-text-color-light); }
