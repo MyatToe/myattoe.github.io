@@ -709,7 +709,7 @@ visitors:
   goatcounter_code: aeromt # goatcounter.com dashboard: https://aeromt.goatcounter.com (no cookies: total / countries / pages)
   clustrmaps_id: # ClustrMaps widget id (world map + total + countries)
   revolvermaps_id: # optional RevolverMaps live globe id (current visitors)
-  flagcounter_id: # Flag Counter id (flagcounter.com, image only, no JavaScript): the part after /count2/ in its image URL
-  flagcounter_server: s01 # the sNN part of the image URL, e.g. s01, s05, s11
+  flagcounter_id: QjYr # Flag Counter (flagcounter.com, image only, no JavaScript): small world map + page views; stats https://info.flagcounter.com/QjYr
+  flagcounter_server: s05 # the sNN part of the image URL
 contact_form:
   web3forms_access_key: # web3forms.com access key (messages are emailed to you; your address is not shown)

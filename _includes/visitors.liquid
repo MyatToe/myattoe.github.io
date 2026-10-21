@@ -20,7 +20,7 @@
   .visitors-count { min-width: 9rem; padding: 0.8rem 1rem; border: 1px solid var(--global-divider-color); border-radius: 0.6rem; text-align: center; }
   .visitors-num { display: block; font-size: 1.6rem; font-weight: 700; color: var(--global-theme-color); line-height: 1.1; }
   .visitors-lbl { font-size: 0.8rem; color: var(--global-text-color-light); }
-  .visitors-flags img { display: block; border-radius: 0.5rem; }
+  .visitors-flags img { display: block; max-width: 100%; height: auto; border-radius: 0.5rem; }
   .visitors-map { width: 260px; max-width: 100%; border-radius: 0.6rem; overflow: hidden; }
 </style>
 <section class="visitors mt-5" aria-label="Visitors">
@@ -44,7 +44,7 @@
     {% endif %}
     {% if fc != '' %}
       <div class="visitors-flags">
-        <a href="https://info.flagcounter.com/{{ fc | uri_escape }}" target="_blank" rel="external nofollow noopener noreferrer"><img src="https://{{ fs | uri_escape }}.flagcounter.com/count2/{{ fc | uri_escape }}/bg_FFFFFF/txt_1F4E79/border_D6DEE8/columns_2/maxflags_10/viewers_0/labels_1/pageviews_1/flags_0/percent_0/" alt="Visitor countries (Flag Counter)" width="160" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></a>
+        <a href="https://info.flagcounter.com/{{ fc | uri_escape }}" target="_blank" rel="external nofollow noopener noreferrer"><img src="https://{{ fs | uri_escape }}.flagcounter.com/map/{{ fc | uri_escape }}/size_s/txt_1F4E79/border_D6DEE8/pageviews_1/viewers_0/flags_0/" alt="Map of visitor locations (Flag Counter)" loading="lazy"></a>
       </div>
     {% endif %}
     {% if cm != '' %}
