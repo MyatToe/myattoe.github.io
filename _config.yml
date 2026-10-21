@@ -694,3 +694,13 @@ jsonresume:
   - languages
   - interests
   - references
+
+# -----------------------------------------------------------------------------
+# Visitors and contact form (both OFF until the codes below are filled in)
+# -----------------------------------------------------------------------------
+visitors:
+  goatcounter_code: # e.g. myattoe  (goatcounter.com, no cookies: total / countries / pages)
+  clustrmaps_id: # ClustrMaps widget id (world map + total + countries)
+  revolvermaps_id: # optional RevolverMaps live globe id (current visitors)
+contact_form:
+  web3forms_access_key: # web3forms.com access key (messages are emailed to you; your address is not shown)

@@ -1,0 +1,24 @@
+{% comment %} Visitors box: renders only the services whose ids are set in _config.yml → visitors {% endcomment %}
+{% assign v = site.visitors %}
+{% if v.goatcounter_code and v.goatcounter_code != '' %}
+  <script data-goatcounter="https://{{ v.goatcounter_code }}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+{% endif %}
+{% if v.clustrmaps_id or v.revolvermaps_id %}
+<section class="visitors mt-5" aria-label="Visitors">
+  <h2>visitors</h2>
+  <div class="visitors-row">
+    {% if v.clustrmaps_id and v.clustrmaps_id != '' %}
+      <div class="visitors-map">
+        <script type="text/javascript" id="clustrmaps" src="//clustrmaps.com/map_v2.js?d={{ v.clustrmaps_id }}&cl=ffffff&w=a"></script>
+      </div>
+    {% endif %}
+    {% if v.revolvermaps_id and v.revolvermaps_id != '' %}
+      <div class="visitors-globe">
+        <script type="text/javascript" src="//rf.revolvermaps.com/0/0/8.js?i={{ v.revolvermaps_id }}&amp;m=0&amp;c=1f4e79&amp;cr1=8ab4e0&amp;f=arial&amp;l=33" async></script>
+        <p class="small text-muted">Live: current visitors</p>
+      </div>
+    {% endif %}
+  </div>
+  <p class="small text-muted">Visits are counted anonymously{% if v.clustrmaps_id or v.revolvermaps_id %}; the map uses approximate, IP-based location{% endif %}. No personal data is stored by this site.</p>
+</section>
+{% endif %}
