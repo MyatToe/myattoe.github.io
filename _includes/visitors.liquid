@@ -1,24 +1,56 @@
-{% comment %} Visitors box: renders only the services whose ids are set in _config.yml → visitors {% endcomment %}
+{% comment %}
+  Visitors box (small): view count from GoatCounter + small geolocation map from ClustrMaps (+ optional live globe).
+  Renders only the services whose ids are set in _config.yml → visitors. Nothing renders while all are empty.
+  GoatCounter: in its settings tick "Allow adding visitor counts on your website", otherwise the count stays "–".
+  Security: the count is read with fetch() from the site's own GoatCounter subdomain (allowed in the CSP connect-src)
+  and written with textContent; the map script comes from clustrmaps.com (allowed in script-src / img-src).
+{% endcomment %}
 {% assign v = site.visitors %}
-{% if v.goatcounter_code and v.goatcounter_code != '' %}
-  <script data-goatcounter="https://{{ v.goatcounter_code }}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+{% assign gc = v.goatcounter_code | default: '' | strip %}
+{% assign cm = v.clustrmaps_id | default: '' | strip %}
+{% assign rv = v.revolvermaps_id | default: '' | strip %}
+{% if gc != '' %}
+  <script data-goatcounter="https://{{ gc }}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 {% endif %}
-{% if v.clustrmaps_id or v.revolvermaps_id %}
+{% if gc != '' or cm != '' or rv != '' %}
+<style>
+  .visitors-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+  .visitors-count { min-width: 9rem; padding: 0.8rem 1rem; border: 1px solid var(--global-divider-color); border-radius: 0.6rem; text-align: center; }
+  .visitors-num { display: block; font-size: 1.6rem; font-weight: 700; color: var(--global-theme-color); line-height: 1.1; }
+  .visitors-lbl { font-size: 0.8rem; color: var(--global-text-color-light); }
+  .visitors-map { width: 260px; max-width: 100%; border-radius: 0.6rem; overflow: hidden; }
+</style>
 <section class="visitors mt-5" aria-label="Visitors">
   <h2>visitors</h2>
   <div class="visitors-row">
-    {% if v.clustrmaps_id and v.clustrmaps_id != '' %}
+    {% if gc != '' %}
+      <div class="visitors-count" data-gc="{{ gc }}">
+        <span class="visitors-num" aria-live="polite">–</span>
+        <span class="visitors-lbl">total page views</span>
+      </div>
+      <script>
+        (function () {
+          var box = document.querySelector('.visitors-count'); if (!box || !window.fetch) return;
+          var code = box.getAttribute('data-gc'); if (!/^[a-z0-9-]+$/.test(code)) return;
+          fetch('https://' + code + '.goatcounter.com/counter/TOTAL.json')
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) { if (d && d.count) box.querySelector('.visitors-num').textContent = String(d.count).replace(/[^0-9,\s]/g, ''); })
+            .catch(function () {});
+        })();
+      </script>
+    {% endif %}
+    {% if cm != '' %}
       <div class="visitors-map">
-        <script type="text/javascript" id="clustrmaps" src="//clustrmaps.com/map_v2.js?d={{ v.clustrmaps_id }}&cl=ffffff&w=a"></script>
+        <script type="text/javascript" id="clustrmaps" src="https://clustrmaps.com/map_v2.js?d={{ cm }}&cl=ffffff&w=260&t=n"></script>
       </div>
     {% endif %}
-    {% if v.revolvermaps_id and v.revolvermaps_id != '' %}
+    {% if rv != '' %}
       <div class="visitors-globe">
-        <script type="text/javascript" src="//rf.revolvermaps.com/0/0/8.js?i={{ v.revolvermaps_id }}&amp;m=0&amp;c=1f4e79&amp;cr1=8ab4e0&amp;f=arial&amp;l=33" async></script>
+        <script type="text/javascript" src="https://rf.revolvermaps.com/0/0/8.js?i={{ rv }}&amp;m=0&amp;c=1f4e79&amp;cr1=8ab4e0&amp;f=arial&amp;l=33" async></script>
         <p class="small text-muted">Live: current visitors</p>
       </div>
     {% endif %}
   </div>
-  <p class="small text-muted">Visits are counted anonymously{% if v.clustrmaps_id or v.revolvermaps_id %}; the map uses approximate, IP-based location{% endif %}. No personal data is stored by this site.</p>
+  <p class="small text-muted">Visits are counted anonymously{% if cm != '' or rv != '' %}; the map uses approximate, IP-based location{% endif %}. No personal data is stored by this site.</p>
 </section>
 {% endif %}
