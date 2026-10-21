@@ -32,7 +32,7 @@ export async function launch({ width = 1440, height = 900, extraArgs = [] } = {}
   let port = null;
   for (let i = 0; i < 120 && !port; i++) {
     const f = join(profile, 'DevToolsActivePort');
-    if (existsSync(f)) { const t = readFileSync(f, 'utf8').split('\n'); if (t[0]) port = parseInt(t[0], 10); }
+    if (existsSync(f)) { try { const t = readFileSync(f, 'utf8').split('\n'); if (t[0]) port = parseInt(t[0], 10) || null; } catch (e) { /* Chrome still writing the file (EBUSY on Windows): retry */ } }
     if (!port) await sleep(100);
   }
   if (!port) { proc.kill(); throw new Error('Chrome did not start (no DevToolsActivePort)'); }
