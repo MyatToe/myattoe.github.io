@@ -1,0 +1,73 @@
+{% comment %}
+  Local override of al_folio_cv 1.0.2 templates/cv/awards.liquid (MIT licence).
+  Only change: entry titles are <h3> under the <h2> section titles of render.liquid (were <h6>, a skip of three levels) and the
+  institution/venue/awarder lines are <p class="cv-sub"> (were <h6>); assets/css/main.scss keeps the old look.
+{% endcomment %}
+{% comment %}
+  Unified awards entry renderer for both formats
+{% endcomment %}
+
+<ul class="card-text font-weight-light list-group list-group-flush">
+  {% for entry in entries %}
+    <li class="list-group-item">
+      <div class="row">
+        {% comment %} `capture` keeps the surrounding whitespace, so strip before testing for emptiness {% endcomment %}
+        {% capture start_date %}
+          {% if entry.date %}{{ entry.date }}{% endif %}
+        {% endcapture %}
+        {% assign start_date = start_date | strip %}
+
+        {% if start_date != '' %}
+          <div class="col-xs-2 col-sm-2 col-md-2 text-center">
+            <table class="table-cv">
+              <tbody>
+                <tr>
+                  <td>
+                    <span class="badge font-weight-bold danger-color-dark text-uppercase align-middle" style="min-width: 75px">
+                      {{- start_date | split: '-' | slice: 0, 1 | join: '' -}}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="col-xs-10 col-sm-10 col-md-10 mt-2 mt-md-0">
+            {% if entry.url %}
+              <h3 class="cv-entry-title title font-weight-bold ml-1 ml-md-4">
+                <a href="{{ entry.url }}">{{ entry.title }}</a>
+              </h3>
+            {% elsif entry.title %}
+              <h3 class="cv-entry-title title font-weight-bold ml-1 ml-md-4">{{ entry.title }}</h3>
+            {% endif %}
+
+            {% if entry.awarder %}
+              <p class="cv-sub ml-1 ml-md-4" style="font-size: 0.95rem">{{ entry.awarder }}</p>
+            {% endif %}
+
+            {% if entry.summary %}
+              <p class="ml-1 ml-md-4">{{ entry.summary | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="col-xs-12 col-sm-12 col-md-12">
+            {% if entry.url %}
+              <h3 class="cv-entry-title title font-weight-bold ml-1 ml-md-4">
+                <a href="{{ entry.url }}">{{ entry.title }}</a>
+              </h3>
+            {% elsif entry.title %}
+              <h3 class="cv-entry-title title font-weight-bold ml-1 ml-md-4">{{ entry.title }}</h3>
+            {% endif %}
+
+            {% if entry.awarder %}
+              <p class="cv-sub ml-1 ml-md-4" style="font-size: 0.95rem">{{ entry.awarder }}</p>
+            {% endif %}
+
+            {% if entry.summary %}
+              <p class="ml-1 ml-md-4">{{ entry.summary | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </li>
+  {% endfor %}
+</ul>
