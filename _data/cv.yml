@@ -61,7 +61,7 @@ cv:
         start_date: 2025
         end_date: present
         highlights:
-          - "Advisor: [Prof. Taesam Kang](https://sciprofiles.com/profile/2037377)."
+          - "Advisor: [Prof. Taesam Kang](https://sciprofiles.com/profile/2037377); co-supervisor: [Prof. Jungkeun Park](https://aeroeng.konkuk.ac.kr/aeroeng/11837/subview.do)."
           - "Member of the NRF Basic Research Laboratory (BRL) program, 'Martian Atmospheric Flying Robot Laboratory' (화성 대기 비행 로봇 연구실), a joint laboratory of Konkuk University and Pusan National University."
           - Embedded flight firmware with inertial measurement unit (IMU) attitude estimation.
           - LQR/LQI and PD attitude and hover control.
