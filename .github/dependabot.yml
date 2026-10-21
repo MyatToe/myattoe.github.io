@@ -1,0 +1,22 @@
+version: 2
+updates:
+  # Keep the SHA-pinned actions in .github/workflows/*.yml current.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Seoul
+    labels: [dependencies, github-actions]
+
+  # Jekyll, plugins and the al-folio gems (Gemfile / Gemfile.lock).
+  - package-ecosystem: bundler
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Seoul
+    labels: [dependencies, ruby]
+    open-pull-requests-limit: 5

@@ -19,3 +19,17 @@ vendor
 # Python bytecode from bin/ helper scripts
 __pycache__/
 *.pyc
+
+# Secrets and local scratch files: never commit keys, env files or notes
+.env
+.env.*
+*.env
+*.key
+*.pem
+scratch/
+tmp/
+*.log
+*.bak
+*.orig
+*.swp
+Thumbs.db

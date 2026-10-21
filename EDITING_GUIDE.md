@@ -190,7 +190,31 @@ git push
 
 ---
 
-## 11. Common problems
+## 11. Security & privacy (owner checklist)
+
+The site is static, so most protection is in the HTML itself and in your GitHub account.
+
+- [ ] **GitHub account: 2FA on** (Settings → Password and authentication). The account controls the site.
+- [ ] **Commit email stays private**: `git config user.email` must be `30212558+MyatToe@users.noreply.github.com`; also tick "Keep my email addresses private" and "Block command line pushes that expose my email" on GitHub.
+- [ ] **Never paste keys or passwords** into any file in this repo (not even in comments). The only key that belongs here is the public, send-only Web3Forms access key in `_config.yml`. If you ever paste a secret by mistake, revoke it at the provider first, then remove it; a plain `git commit` does **not** delete it from history.
+- [ ] **Revoke the old Zotero API key** (zotero.org → Settings → Security → API keys) if it is still active; this site does not use it.
+- [ ] **Review Dependabot pull requests** (one per week at most, Monday morning Seoul time): they update the pinned GitHub Actions and the Ruby gems. Merge them after the "Deploy site" check passes; if a theme gem (`al_folio_*`) is updated, also compare `_includes/head.liquid` with the gem's copy.
+- [ ] **After adding any widget or script** (comments, analytics, a video, a map, hCaptcha): open the page, press F12 → Console, and look for red "Refused to load/execute ... Content Security Policy" lines. Add the host to the matching directive in `_includes/head.liquid` (e.g. `frame-src https://www.youtube-nocookie.com`). Never add `'unsafe-inline'` to `script-src`.
+- [ ] **Visitor widgets are optional**: GoatCounter, ClustrMaps and RevolverMaps run third-party JavaScript on every page with no integrity check. Only enable the ones you really want (ids in `_config.yml` → `visitors`), and prefer GoatCounter (no cookies, no map script).
+- [ ] **Photos**: strip metadata before adding (`exiftool -all= photo.jpg`, or export from an editor without EXIF). No location data in images.
+- [ ] **Check the build log** (Actions tab) is green after each push; a failed deploy keeps the previous version online.
+
+What GitHub Pages cannot do (and what covers it):
+
+| Header | Status | Mitigation |
+|---|---|---|
+| Content-Security-Policy | set via `<meta>` in `_includes/head.liquid`; inline scripts allowed by hash (`_plugins/csp_inline_hashes.rb`) | keep the plugin; don't add `'unsafe-inline'` to `script-src` |
+| Referrer-Policy | set via `<meta name="referrer">` | plus `rel="noreferrer"` on external links |
+| X-Content-Type-Options, Permissions-Policy, X-Frame-Options / `frame-ancestors`, HSTS | **not settable** on GitHub Pages (no custom headers) | nothing sensitive to sniff or click-jack on a static site; GitHub Pages forces HTTPS (keep "Enforce HTTPS" ticked). If you ever need them, put Cloudflare (free) in front of the site and add the headers there. |
+
+---
+
+## 12. Common problems
 
 | Problem | Fix |
 |---|---|
@@ -203,7 +227,7 @@ git push
 
 ---
 
-## 12. Undo a mistake
+## 13. Undo a mistake
 
 - To see what you changed: `git status` and `git diff`
 - To throw away changes to one file (not yet committed): `git checkout -- path/to/file`

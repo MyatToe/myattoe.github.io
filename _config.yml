@@ -217,6 +217,9 @@ kramdown:
 include: ["_pages"]
 exclude:
   - AGENTS.md
+  - EDITING_GUIDE.md
+  - SECURITY.md
+  - requirements.txt
   - al-folio-upgrade-report.md
   - bin/
   - CLAUDE.md
@@ -414,7 +417,7 @@ enable_publication_thumbnails: true
 # These are the defaults
 external_links:
   enabled: true
-  rel: external nofollow noopener
+  rel: external nofollow noopener noreferrer # noreferrer: no Referer leaks and no window.opener for links that open in a new tab
   target: _blank
   exclude:
 

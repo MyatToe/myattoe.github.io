@@ -7,6 +7,18 @@ nav: true
 nav_order: 6
 ---
 
+{% comment %}
+  Security notes (not rendered):
+  - The Web3Forms access key is a public, send-only key: it can only submit messages to the
+    inbox registered for it at web3forms.com, never read them. Keeping it in the HTML is by design.
+  - Nothing the visitor types is echoed back into the page; the status text is fixed strings only.
+  - Spam: honeypot checkbox (botcheck) + maxlength limits below. Web3Forms also rate-limits
+    submissions per key. For stronger protection enable hCaptcha in the Web3Forms dashboard and add
+      <div class="h-captcha" data-captcha="true"></div>
+      <script src="https://web3forms.com/client/script.js" async defer></script>
+    then allow https://web3forms.com, https://hcaptcha.com and https://*.hcaptcha.com in script-src,
+    frame-src, style-src and connect-src of the CSP in _includes/head.liquid.
+{% endcomment %}
 {% assign key = site.contact_form.web3forms_access_key %}
 {% if key and key != '' %}
 <form class="contact-form" id="contact-form" action="https://api.web3forms.com/submit" method="POST">
