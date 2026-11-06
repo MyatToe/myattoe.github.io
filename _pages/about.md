@@ -127,6 +127,7 @@ I am a PhD candidate in Aerospace Information Engineering at Konkuk University i
   ],
   "sameAs": [
     "https://orcid.org/0000-0002-2882-3151",
+    "https://scholar.google.com/citations?user=aAn1jggAAAAJ",
     "https://github.com/MyatToe",
     "https://www.linkedin.com/in/myattoekedln"
   ]
