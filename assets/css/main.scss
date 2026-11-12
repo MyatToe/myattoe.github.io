@@ -72,3 +72,8 @@ html:not([data-theme="dark"]) .highlight .ni { color: #355c7d; }
 :root { --global-text-color-light: #696969; }            /* 5.5:1 on white (was #828282, 3.8:1) */
 html[data-theme="dark"] { --global-text-color-light: #a0a0a0; }   /* 7.0:1 on #1c1c1d (was 4.4:1) */
 html body h2.bibliography.bibliography, html body h2.category.category { color: var(--global-text-color-light); }
+
+/* Phone menu: the theme's navbar is 5% see-through, so page text showed through the open menu. Solid on phones. */
+@media (max-width: 575.98px) {
+  .navbar { opacity: 1; }
+}
