@@ -5,4 +5,4 @@ inline: true
 related_posts: false
 ---
 
-Since 2025 I work in the Control System Research Lab (CSRL) at Konkuk University on hover control of flapping-wing micro air vehicles. This website is now online.
+Since 2025 I have worked in the Control System Research Lab (CSRL) at Konkuk University on hover control of flapping-wing micro air vehicles.
