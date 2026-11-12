@@ -2,7 +2,8 @@
   Home-page drawing: a small flapping-wing micro air vehicle (front view).
   Pure inline SVG + CSS (styles in _sass/_home_projects.scss), no JavaScript. Colours follow the theme through
   --global-text-color / --global-theme-color, so it works in light and dark mode.
-  The drawing sits in .hero-slot, a 4:3 box that can later hold a 3D view instead.
+  The drawing sits in .hero-slot, a 4:3 box. While `fwmav_3d: true` in _config.yml the layout shows the
+  3D view (_includes/fwmav3d.liquid) in a box of the same shape instead, and this file is not used.
   The animation stops when the visitor asks for reduced motion.
 {%- endcomment -%}
 <figure class="fwmav-hero" aria-label="Animated drawing of a small flapping-wing micro air vehicle in hover">

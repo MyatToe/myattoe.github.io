@@ -3,7 +3,7 @@ layout: default
 ---
 {%- comment -%} Copied from al_folio_core 1.0.15 _layouts/about.liquid (MIT licence). Only change: the profile photo's alt text comes from profile.image_alt in the page front matter (the gem uses the file name, "prof_pic.jpg"). After a theme upgrade, diff against the gem file and re-apply. {%- endcomment -%}
 <div class="post">
-  {%- comment -%} Home top (local change): name, one line, two links on the left; photo and hover drawing in one row below. Then: featured projects, about (page text), news, publications.
+  {%- comment -%} Home top (local change): name, one line, two links on the left; photo and the vehicle (3D view while `fwmav_3d: true` in _config.yml, else the hover drawing) in one row below. Then: featured projects, about (page text), news, publications.
   Text comes from the front matter of _pages/about.md (subtitle, hero, profile). Styles: _sass/_home_projects.scss. {%- endcomment -%}
   <header class="post-header hero">
     <div class="hero-text">
@@ -31,7 +31,7 @@ layout: default
       {% endif %}
     </div>
 
-    {%- comment -%} Photo (square) and drawing slot (4:3) share one row and one height: column widths are 3 : 4. {%- endcomment -%}
+    {%- comment -%} Photo (square) and the 4:3 slot (3D view or drawing) share one row and one height: column widths are 3 : 4. {%- endcomment -%}
     <div class="hero-media">
       {% if page.profile %}
         <div class="hero-photo">
@@ -56,7 +56,11 @@ layout: default
           {% endif %}
         </div>
       {% endif %}
-      {% include home_hover_drawing.liquid %}
+      {% if site.fwmav_3d %}
+        {% include fwmav3d.liquid class="hero-3d" sizes="(min-width: 992px) 520px, 55vw" %}
+      {% else %}
+        {% include home_hover_drawing.liquid %}
+      {% endif %}
     </div>
   </header>
 
