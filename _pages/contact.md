@@ -65,7 +65,7 @@ nav_order: 6
 })();
 </script>
 {% else %}
-<p>The contact form will be available soon. Until then, please use the email icon on the <a href="{{ '/' | relative_url }}">about</a> page.</p>
+<p>The contact form will be available soon. Until then, please <a href="mailto:{{ site.data.socials.email }}">send me an email</a>.</p>
 {% endif %}
 
 <style>
