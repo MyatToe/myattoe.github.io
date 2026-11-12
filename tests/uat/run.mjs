@@ -24,7 +24,7 @@ mkdirSync(SHOTS, { recursive: true });
 
 const PAGES = [
   ['home', '/'], ['publications', '/publications/'], ['projects', '/projects/'],
-  ['proj1-fwmav-hover', '/projects/1_fwmav_hover/'], ['proj2-digital-twin', '/projects/2_digital_twin/'], ['proj3-lqr', '/projects/3_px4_lqr/'],
+  ['proj1-fwmav-hover', '/projects/1_fwmav_hover/'], ['proj2-digital-twin', '/projects/2_digital_twin/'], ['proj3-lqr', '/projects/3_lqr_attitude/'],
   ['proj4-sliding-mode', '/projects/4_sliding_mode/'], ['proj5-cable-thermal', '/projects/5_cable_thermal/'], ['proj6-uam-tiltrotor', '/projects/6_uam_tiltrotor/'],
   ['cv', '/cv/'], ['blog-post', '/blog/2026/why-flapping-wings-are-hard-to-control/'], ['repositories', '/repositories/'],
   ['contact', '/contact/'], ['404', '/this-page-does-not-exist/'],

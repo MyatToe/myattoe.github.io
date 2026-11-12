@@ -2,7 +2,7 @@
 layout: page
 title: LQR attitude controller and flight tests
 description: Flight controller development and real-flight benchmarking (2022–2025, Konkuk University)
-img: assets/img/projects/px4-lqr.svg
+img: assets/img/projects/lqr-attitude.svg
 importance: 3
 category: earlier
 related_publications: false

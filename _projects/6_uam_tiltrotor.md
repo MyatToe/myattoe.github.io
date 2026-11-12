@@ -18,4 +18,4 @@ Urban air mobility (UAM) vehicles often use **tiltrotors**: the rotors point up 
 - **Flight testing:** test planning, data logging and comparison of simulation with real flights (Holybro X500 drone and an 11.8 kg scaled box-wing tiltrotor eVTOL (KP2-c)).
 - **Systems engineering:** simulation-based verification and validation of UAV responses against digital-twin models, towards certification readiness.
 
-See also: [Aircraft digital twin]({{ '/projects/2_digital_twin/' | relative_url }}) and [LQR attitude controller and flight tests]({{ '/projects/3_px4_lqr/' | relative_url }}).
+See also: [Aircraft digital twin]({{ '/projects/2_digital_twin/' | relative_url }}) and [LQR attitude controller and flight tests]({{ '/projects/3_lqr_attitude/' | relative_url }}).
