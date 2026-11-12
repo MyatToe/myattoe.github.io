@@ -50,6 +50,8 @@ latest_posts:
   @keyframes fwmav-bob { from { transform: translateY(0); } to { transform: translateY(-7px); } }
   @keyframes fwmav-shadow { from { transform: scaleX(1); opacity: 0.2; } to { transform: scaleX(0.82); opacity: 0.1; } }
   @keyframes fwmav-flow { to { stroke-dashoffset: -26; } }
+  /* Phones: the profile photo is a full-width float there, so the drawing must start below it (not beside it). */
+  @media (max-width: 575.98px) { .fwmav-hero { clear: both; width: 100%; } }
   @media (prefers-reduced-motion: reduce) {
     .fwmav-hero .wing, .fwmav-hero .craft, .fwmav-hero .shadow, .fwmav-hero .flow { animation: none; }
   }
