@@ -2,9 +2,11 @@
   Home-page drawing: a small flapping-wing micro air vehicle (front view).
   Pure inline SVG + CSS (styles in _sass/_home_projects.scss), no JavaScript. Colours follow the theme through
   --global-text-color / --global-theme-color, so it works in light and dark mode.
+  The drawing sits in .hero-slot, a 4:3 box that can later hold a 3D view instead.
   The animation stops when the visitor asks for reduced motion.
 {%- endcomment -%}
 <figure class="fwmav-hero" aria-label="Animated drawing of a small flapping-wing micro air vehicle in hover">
+<div class="hero-slot">
 <svg viewBox="0 0 240 170" role="img" xmlns="http://www.w3.org/2000/svg">
 <title>Flapping-wing micro air vehicle in hover (illustration)</title>
 <ellipse class="shadow" cx="120" cy="160" rx="34" ry="4"/>
@@ -21,5 +23,6 @@
 <rect class="cutout cutout-soft" x="115" y="72" width="10" height="14" rx="2"/>
 </g>
 </svg>
+</div>
 <figcaption>A flapping-wing micro air vehicle in hover (illustration)</figcaption>
 </figure>

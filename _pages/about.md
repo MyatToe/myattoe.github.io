@@ -24,13 +24,18 @@ profile:
     <p>Control System Research Lab (CSRL)</p>
     <p>Konkuk University, Seoul</p>
 
+# Up to three project cards (current projects first, then earlier ones, by importance).
+featured_projects:
+  enabled: true
+  limit: 3
+
 selected_papers: true # shows papers marked selected={true} in _bibliography/papers.bib
 social: true # shows the links from _data/socials.yml at the bottom of the page
 
 announcements:
   enabled: true # shows the items in the _news folder
-  scrollable: true
-  limit: 5
+  scrollable: false # no scroll box inside the page
+  limit: 3
 
 latest_posts:
   enabled: true
@@ -97,5 +102,3 @@ I am a PhD candidate in Aerospace Information Engineering at Konkuk University i
   ]
 }
 </script>
-
-{% include visitors.liquid %}

@@ -3,7 +3,7 @@ layout: default
 ---
 {%- comment -%} Copied from al_folio_core 1.0.15 _layouts/about.liquid (MIT licence). Only change: the profile photo's alt text comes from profile.image_alt in the page front matter (the gem uses the file name, "prof_pic.jpg"). After a theme upgrade, diff against the gem file and re-apply. {%- endcomment -%}
 <div class="post">
-  {%- comment -%} Home top (local change): name, one line, two links on the left; photo and hover drawing on the right.
+  {%- comment -%} Home top (local change): name, one line, two links on the left; photo and hover drawing in one row below. Then: featured projects, about (page text), news, publications.
   Text comes from the front matter of _pages/about.md (subtitle, hero, profile). Styles: _sass/_home_projects.scss. {%- endcomment -%}
   <header class="post-header hero">
     <div class="hero-text">
@@ -31,58 +31,99 @@ layout: default
       {% endif %}
     </div>
 
+    {%- comment -%} Photo (square) and drawing slot (4:3) share one row and one height: column widths are 3 : 4. {%- endcomment -%}
     <div class="hero-media">
       {% if page.profile %}
-        <div class="profile">
-          {% if page.profile.image %}
-            {% assign profile_image_path = page.profile.image | prepend: 'assets/img/' %}
-            {% if page.profile.image_circular %}
-              {% assign profile_image_class = 'img-fluid rounded-circle' %}
-            {% else %}
-              {% assign profile_image_class = 'img-fluid rounded' %}
+        <div class="hero-photo">
+          <div class="profile">
+            {% if page.profile.image %}
+              {% assign profile_image_path = page.profile.image | prepend: 'assets/img/' %}
+              {% if page.profile.image_circular %}
+                {% assign profile_image_class = 'img-fluid rounded-circle' %}
+              {% else %}
+                {% assign profile_image_class = 'img-fluid rounded' %}
+              {% endif %}
+              {% assign profile_image_alt = page.profile.image_alt | default: page.profile.image %}
+              {% capture sizes %}(min-width: 992px) 390px, 42vw{% endcapture %}
+              {%
+                include figure.liquid loading="eager" path=profile_image_path class=profile_image_class sizes=sizes alt=profile_image_alt
+                cache_bust=true
+              %}
             {% endif %}
-            {% assign profile_image_alt = page.profile.image_alt | default: page.profile.image %}
-            {% capture sizes %}(min-width: 768px) 340px, (min-width: 576px) 50vw, 46vw{% endcapture %}
-            {%
-              include figure.liquid loading="eager" path=profile_image_path class=profile_image_class sizes=sizes alt=profile_image_alt
-              cache_bust=true
-            %}
+          </div>
+          {% if page.profile.more_info %}
+            <div class="more-info hero-caption">{{ page.profile.more_info }}</div>
           {% endif %}
         </div>
       {% endif %}
       {% include home_hover_drawing.liquid %}
-      {% if page.profile.more_info %}
-        <div class="more-info hero-caption">{{ page.profile.more_info }}</div>
-      {% endif %}
     </div>
   </header>
 
-  <article>
-    <div class="clearfix">{{ content }}</div>
+  <article class="home">
+    <!-- Featured projects: the "current" projects first, then the "earlier" ones, each by importance -->
+    {% if page.featured_projects and page.featured_projects.enabled %}
+      {% assign featured_current = site.projects | where: 'category', 'current' | sort: 'importance' %}
+      {% assign featured_earlier = site.projects | where: 'category', 'earlier' | sort: 'importance' %}
+      {% assign featured = featured_current | concat: featured_earlier %}
+      <section class="home-section" aria-labelledby="home-projects">
+        <div class="home-head">
+          <h2 id="home-projects">projects</h2>
+          <a class="home-more" href="{{ '/projects/' | relative_url }}">All projects</a>
+        </div>
+        <div class="projects home-projects">
+          <div class="row">
+            {% for project in featured limit: page.featured_projects.limit %}
+              {% include projects.liquid title_tag="h3" %}
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+    {% endif %}
+
+    <!-- About: the page text from _pages/about.md -->
+    <section class="home-section" aria-labelledby="home-about">
+      <div class="home-head">
+        <h2 id="home-about">about</h2>
+      </div>
+      <div class="home-prose">{{ content }}</div>
+    </section>
 
     <!-- News -->
     {% if page.announcements and page.announcements.enabled %}
-      <h2>
-        <a href="{{ '/news/' | relative_url }}" style="color: inherit">news</a>
-      </h2>
-      {% include news.liquid limit=true %}
+      <section class="home-section" aria-labelledby="home-news">
+        <div class="home-head">
+          <h2 id="home-news">news</h2>
+          <a class="home-more" href="{{ '/news/' | relative_url }}">All news</a>
+        </div>
+        {% include news.liquid limit=true %}
+      </section>
     {% endif %}
 
     <!-- Latest posts -->
     {% if page.latest_posts and page.latest_posts.enabled %}
-      <h2>
-        <a href="{{ '/blog/' | relative_url }}" style="color: inherit">latest posts</a>
-      </h2>
-      {% include latest_posts.liquid %}
+      <section class="home-section" aria-labelledby="home-posts">
+        <div class="home-head">
+          <h2 id="home-posts">latest posts</h2>
+          <a class="home-more" href="{{ '/blog/' | relative_url }}">All posts</a>
+        </div>
+        {% include latest_posts.liquid %}
+      </section>
     {% endif %}
 
     <!-- Selected papers -->
     {% if page.selected_papers %}
-      <h2>
-        <a href="{{ '/publications/' | relative_url }}" style="color: inherit">selected publications</a>
-      </h2>
-      {% include selected_papers.liquid %}
+      <section class="home-section" aria-labelledby="home-publications">
+        <div class="home-head">
+          <h2 id="home-publications">selected publications</h2>
+          <a class="home-more" href="{{ '/publications/' | relative_url }}">All publications</a>
+        </div>
+        {% include selected_papers.liquid %}
+      </section>
     {% endif %}
+
+    <!-- Visitor counters (hidden until a counter answers) -->
+    {% include visitors.liquid %}
 
     <!-- Social -->
     {% if page.social %}

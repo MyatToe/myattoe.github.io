@@ -16,18 +16,27 @@
   /* type scale */
   --ds-display: clamp(3.25rem, 1.5rem + 5.5vw, 5.75rem);
   --ds-lead: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
+  --ds-heading: clamp(1.75rem, 1.45rem + 1.2vw, 2.25rem);
   --ds-title: 1.25rem;
   --ds-small: 0.875rem;
   /* flat surfaces */
   --ds-surface: #f3f3f3;
   --ds-surface-hover: #e8e8e8;
   --ds-radius: 12px;
+  --ds-radius-inner: 8px;
   --ds-tap: 3rem; /* 48 px */
+  /* hover drawing and photo */
+  --ds-wing-fill: 0.22;
+  --ds-flow-opacity: 0.55;
+  --ds-photo-bg: #f3f3f3;
 }
 
 html[data-theme="dark"] {
   --ds-surface: #262628;
   --ds-surface-hover: #313134;
+  --ds-wing-fill: 0.5;
+  --ds-flow-opacity: 0.8;
+  --ds-photo-bg: #dbdbdb;
 }
 
 /* ---------------------------------------------------------------------------
@@ -36,8 +45,7 @@ html[data-theme="dark"] {
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--ds-space-6);
-  align-items: center;
+  gap: var(--ds-space-5);
   margin: var(--ds-space-4) 0 var(--ds-space-7);
 }
 
@@ -130,72 +138,93 @@ html[data-theme="dark"] {
   outline-offset: 3px;
 }
 
-/* Photo and drawing: two equal tiles side by side on phones, stacked in the right column from 768 px. */
+/* Photo and drawing in one row. The photo is square and the drawing slot is 4:3, so with column widths of
+   3 : 4 both have the same height at every screen width. Sizes come from aspect-ratio, so nothing moves on load. */
 .hero .hero-media {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
   gap: var(--ds-space-3);
+  align-items: start;
 }
 
 .hero .profile {
   float: none;
   width: 100%;
   margin: 0;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--ds-radius);
+  overflow: hidden;
+  background-color: var(--ds-photo-bg);
 }
 
-.hero .profile figure {
+.hero .profile figure,
+.hero .profile picture {
+  display: block;
   margin: 0;
 }
 
-/* The photo is square (600 x 600): reserve its space before it loads, so the text below does not jump. */
 .hero .profile img {
   display: block;
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
-  border-radius: var(--ds-radius) !important;
+  border-radius: 0 !important;
   box-shadow: none;
 }
 
-.hero .hero-caption {
-  grid-column: 1 / -1;
-  margin: 0;
+/* Dark mode: the portrait has a white studio background. Tone it down a little so it reads as a light tile
+   next to the dark one, not as a bright white square (--ds-photo-bg is the same grey, shown while it loads). */
+html[data-theme="dark"] .hero .profile img { filter: brightness(0.86); }
+
+/* Light mode: the same idea, very lightly, so the photo background matches the flat grey of the drawing slot. */
+html:not([data-theme="dark"]) .hero .profile img { filter: brightness(0.955); }
+
+.hero .hero-caption,
+.fwmav-hero figcaption {
+  margin: var(--ds-space-2) 0 0;
   font-family: inherit;
   font-size: var(--ds-small);
-  line-height: 1.5;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
   color: var(--global-text-color-light);
 }
 
 .hero .hero-caption p {
   display: block;
   margin: 0;
+  color: inherit;
 }
 
-/* Hover drawing (markup in _includes/home_hover_drawing.liquid) on a flat tile. */
+/* Hover drawing (markup in _includes/home_hover_drawing.liquid). .hero-slot is the flat 4:3 box; it can later
+   hold a 3D view (a canvas) instead of the drawing. */
 .fwmav-hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
   margin: 0;
-  padding: var(--ds-space-3);
-  border-radius: var(--ds-radius);
-  background-color: var(--ds-surface);
   color: var(--global-text-color);
 }
 
-.fwmav-hero svg { width: 100%; max-width: 300px; height: auto; overflow: visible; }
+.fwmav-hero .hero-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  padding: 6% 10%;
+  border-radius: var(--ds-radius);
+  overflow: hidden;
+  background-color: var(--ds-surface);
+}
+
+.fwmav-hero svg { display: block; width: 100%; height: 100%; max-width: 340px; overflow: visible; }
 .fwmav-hero .accent { fill: var(--global-theme-color); }
 .fwmav-hero .cutout { fill: var(--ds-surface); }
 .fwmav-hero .cutout-soft { opacity: 0.55; }
 .fwmav-hero .ink { stroke: currentColor; }
-.fwmav-hero .wing { fill: var(--global-theme-color); fill-opacity: 0.22; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; transform-box: fill-box; }
+.fwmav-hero .wing { fill: var(--global-theme-color); fill-opacity: var(--ds-wing-fill); stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; transform-box: fill-box; }
 .fwmav-hero .wing-l { transform-origin: 100% 55%; animation: fwmav-flap-l 0.42s ease-in-out infinite alternate; }
 .fwmav-hero .wing-r { transform-origin: 0% 55%; animation: fwmav-flap-r 0.42s ease-in-out infinite alternate; }
 .fwmav-hero .craft { animation: fwmav-bob 2.8s ease-in-out infinite alternate; }
 .fwmav-hero .shadow { fill: currentColor; opacity: 0.18; transform-box: fill-box; transform-origin: 50% 50%; animation: fwmav-shadow 2.8s ease-in-out infinite alternate; }
-.fwmav-hero .flow { stroke: var(--global-theme-color); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 4 9; opacity: 0.55; animation: fwmav-flow 0.9s linear infinite; }
-.fwmav-hero figcaption { margin-top: var(--ds-space-2); font-size: 0.8rem; line-height: 1.35; text-align: center; color: var(--global-text-color-light); }
+.fwmav-hero .flow { stroke: var(--global-theme-color); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 4 9; opacity: var(--ds-flow-opacity); animation: fwmav-flow 0.9s linear infinite; }
 
 @keyframes fwmav-flap-l { from { transform: rotate(-30deg); } to { transform: rotate(24deg); } }
 @keyframes fwmav-flap-r { from { transform: rotate(30deg); } to { transform: rotate(-24deg); } }
@@ -210,41 +239,169 @@ html[data-theme="dark"] {
 
 @media (max-width: 575.98px) {
   .hero .hero-actions { flex-direction: column; align-items: stretch; }
-  .hero .hero-link { justify-content: flex-start; }
+  .hero .hero-link { justify-content: flex-start; padding-left: 0; }
 }
 
 @media (min-width: 768px) {
   .hero {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
     gap: var(--ds-space-7);
     margin: var(--ds-space-6) 0 var(--ds-space-8);
   }
 
-  .hero .hero-media {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .fwmav-hero { padding: var(--ds-space-4); }
+  .hero .hero-media { gap: var(--ds-space-4); }
 }
 
 /* ---------------------------------------------------------------------------
-   Project cards (/projects/)
+   Home sections below the top block: projects, about, news, publications.
+   Same heading size, weight and spacing as the top block and the project cards.
    --------------------------------------------------------------------------- */
+.home .home-section { margin: 0 0 var(--ds-space-7); }
+
+.home .home-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--ds-space-4);
+  margin: 0 0 var(--ds-space-3);
+}
+
+.home .home-head h2 {
+  margin: 0;
+  font-size: var(--ds-heading);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--global-text-color);
+}
+
+.home .home-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ds-tap);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--global-text-color);
+  text-decoration: none;
+}
+
+.home .home-more::after {
+  content: "\2192"; /* arrow, decoration only */
+  margin-left: 0.4em;
+}
+
+.home .home-more:hover,
+.home .home-more:focus-visible {
+  color: var(--global-theme-color);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.home .home-more:focus-visible {
+  outline: 3px solid var(--global-theme-color);
+  outline-offset: 3px;
+}
+
+/* About text: a comfortable line length. From 992 px the text is on the left and the list on the right. */
+.home .home-prose {
+  max-width: 42rem;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+.home .home-prose > p { margin: 0 0 var(--ds-space-3); }
+.home .home-prose > ul { margin: 0; padding-left: 1.2em; }
+.home .home-prose > ul > li { margin-bottom: var(--ds-space-1); }
+
+@media (min-width: 992px) {
+  .home .home-prose {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--ds-space-7);
+    max-width: none;
+  }
+
+  .home .home-prose > p:first-child { grid-column: 1; grid-row: 1 / span 2; margin: 0; }
+  .home .home-prose > p:nth-child(2) { grid-column: 2; grid-row: 1; }
+  .home .home-prose > ul { grid-column: 2; grid-row: 2; font-size: 1rem; line-height: 1.5; }
+}
+
+/* News and posts tables, publication list: only spacing, so they line up with the headings. */
+.home .news .table { margin-bottom: 0; }
+.home .news .table th,
+.home .news .table td { padding: var(--ds-space-2) 0; vertical-align: top; }
+.home .news .table td { padding-left: var(--ds-space-3); }
+.home .publications ol.bibliography { margin-bottom: 0; }
+
+/* Phones: the date on its own line above the text (a 20% wide date column wrapped onto three lines). */
+@media (max-width: 575.98px) {
+  .home .news .table tr { display: block; margin-bottom: var(--ds-space-3); }
+  .home .news .table th,
+  .home .news .table td { display: block; width: auto !important; padding: 0; }
+  .home .news .table th { font-size: var(--ds-small); color: var(--global-text-color-light); }
+
+  /* Finger-size targets (44 px). The post title becomes a taller link. The small publication buttons and the
+     venue badge keep their look: an unseen ::after box makes the area that takes the tap taller. */
+  .home .news a.news-title { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+  .home .publications .links a.btn,
+  .home .publications .abbr a { position: relative; }
+
+  .home .publications .links a.btn::after,
+  .home .publications .abbr a::after {
+    content: "";
+    position: absolute;
+    inset: -0.65rem 0;
+  }
+
+  .home .publications .abbr a::after { inset: -1rem -0.5rem; }
+}
+
+@media (min-width: 768px) {
+  .home .home-section { margin-bottom: var(--ds-space-8); }
+  .home .home-head { margin-bottom: var(--ds-space-4); }
+}
+
+/* ---------------------------------------------------------------------------
+   Project cards (/projects/ and the three cards on the home page)
+   --------------------------------------------------------------------------- */
+
+/* Page title of /projects/: same weight as the category headings below it, one step larger. */
+.post:has(> article > .projects) .post-header .post-title {
+  font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.post:has(> article > .projects) .post-header .post-description {
+  margin-top: var(--ds-space-2);
+  font-size: 1.0625rem;
+}
+
 .projects h2.category {
-  margin: var(--ds-space-7) 0 var(--ds-space-4);
+  margin: var(--ds-space-7) 0 var(--ds-space-3);
   padding: 0;
   border: 0;
   text-align: left;
   display: flex;
   align-items: center;
   min-height: 2.75rem; /* the heading is a link: 44 px tap height */
-  font-size: 2rem;
+  font-size: var(--ds-heading);
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
 
 .projects > a:first-child h2.category { margin-top: var(--ds-space-5); }
+
+.projects > a:has(> h2.category) { display: block; width: fit-content; border-radius: 4px; }
+
+.projects > a:has(> h2.category):focus-visible {
+  outline: 3px solid var(--global-theme-color);
+  outline-offset: 3px;
+}
 
 .projects .row {
   display: grid;
@@ -264,6 +421,7 @@ html[data-theme="dark"] {
   display: block;
   height: 100%;
   border-radius: var(--ds-radius);
+  text-decoration: none;
 }
 
 .projects .col > a:focus-visible {
@@ -286,14 +444,26 @@ html[data-theme="dark"] {
   background-color: var(--ds-surface-hover);
 }
 
-.projects .card figure { margin: 0; }
+/* The picture is set into the card with its own rounded corners: the same on every card, tall or wide.
+   All thumbnails are 400 x 250; the box keeps that shape before the picture loads. */
+.projects .card figure {
+  margin: var(--ds-space-3) var(--ds-space-3) 0;
+  aspect-ratio: 8 / 5;
+  border-radius: var(--ds-radius-inner);
+  overflow: hidden;
+}
+
+.projects .card picture { display: block; height: 100%; }
 
 .projects .card img {
   display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   border-radius: 0;
 }
 
-.projects .card .card-body { padding: var(--ds-space-4); }
+.projects .card .card-body { padding: var(--ds-space-3) var(--ds-space-3) var(--ds-space-4); } /* text lines up with the picture */
 
 .projects .card .card-title {
   margin: 0 0 var(--ds-space-2);
@@ -301,6 +471,7 @@ html[data-theme="dark"] {
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
+  color: var(--global-text-color);
 }
 
 .projects .card .card-text {
@@ -331,7 +502,31 @@ html body .projects h2.category.category { color: var(--global-text-color); }
     align-items: center;
   }
 
-  .projects .row > .col:only-child .card .card-body { padding: var(--ds-space-5); }
+  .projects .row > .col:only-child .card figure { margin: var(--ds-space-3); }
+  .projects .row > .col:only-child .card .card-body { padding: var(--ds-space-4) var(--ds-space-5) var(--ds-space-4) var(--ds-space-3); }
   .projects .row > .col:only-child .card .card-title { font-size: 1.75rem; letter-spacing: -0.02em; }
   .projects .row > .col:only-child .card .card-text { font-size: 1.0625rem; }
+}
+
+/* Home: up to three cards. Phones: a short list (small picture on the left). From 768 px: three in a row. */
+.home-projects .row { gap: var(--ds-space-3); }
+
+@media (max-width: 767.98px) {
+  .projects.home-projects .row { grid-template-columns: minmax(0, 1fr); }
+
+  .home-projects .card {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .home-projects .card figure { margin: var(--ds-space-3) 0 var(--ds-space-3) var(--ds-space-3); }
+  .home-projects .card .card-body { padding: var(--ds-space-3); }
+  .home-projects .card .card-title { margin: 0; font-size: 1.0625rem; }
+  .home-projects .card .card-text { display: none; }
+}
+
+@media (min-width: 768px) {
+  .projects.home-projects .row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-space-4); }
+  .home-projects .card .card-title { font-size: 1.125rem; }
 }

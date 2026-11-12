@@ -1,4 +1,5 @@
-{%- comment -%} Copied from al_folio_core 1.0.15 _includes/projects.liquid (MIT licence). Only change: the thumbnail's alt text comes from img_alt in the project front matter, or else the project title (the gem uses "project thumbnail" for every card). After a theme upgrade, diff against the gem file and re-apply. {%- endcomment -%}
+{%- comment -%} Copied from al_folio_core 1.0.15 _includes/projects.liquid (MIT licence). Only change: the thumbnail's alt text comes from img_alt in the project front matter, or else the project title (the gem uses "project thumbnail" for every card). Second change: title_tag (h2 by default; the home page passes h3). After a theme upgrade, diff against the gem file and re-apply. {%- endcomment -%}
+{% assign project_title_tag = include.title_tag | default: 'h2' %}
 {% assign project_img_alt = project.img_alt | default: project.title %}
 <div class="col">
   <a href="{% if project.redirect %}{{ project.redirect }}{% else %}{{ project.url | relative_url }}{% endif %}">
@@ -14,7 +15,7 @@
         %}
       {% endif %}
       <div class="card-body">
-        <h2 class="card-title">{{ project.title }}</h2>
+        <{{ project_title_tag }} class="card-title">{{ project.title }}</{{ project_title_tag }}>
         <p class="card-text">{{ project.description }}</p>
         <div class="row ml-1 mr-1 p-0">
           {% if project.github %}
