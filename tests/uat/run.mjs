@@ -29,6 +29,9 @@ const PAGES = [
   ['cv', '/cv/'], ['blog-post', '/blog/2026/why-flapping-wings-are-hard-to-control/'], ['repositories', '/repositories/'],
   ['contact', '/contact/'], ['404', '/this-page-does-not-exist/'],
 ];
+// The local preview of the 3D vehicle block exists only while `fwmav_3d: true` in _config.yml
+const HAS_3D = existsSync(join(SITE, 'preview-3d', 'index.html'));
+if (HAS_3D) PAGES.push(['preview-3d', '/preview-3d/']);
 const BLOCK = ['*web3forms.com*', '*flagcounter.com*']; // Flag Counter: the map image is a real page-view counter, so tests must not load it
 const BLOCK_VARIANT = [...BLOCK, '*goatcounter.com*', '*gc.zgo.at*', '*clustrmaps.com*', '*revolvermaps.com*'];
 
@@ -332,6 +335,103 @@ if (vsrv) {
   await S.check('mobile.navbar', 'Mobile: navbar collapses behind a toggle button and opens on tap', () =>
     ok(n0.toggler && !n0.menuVisible && n1.menuVisible && n1.expanded === 'true' && n1.links >= 5, `toggler visible ${n0.toggler}; collapsed menu visible ${n0.menuVisible}; after tap: visible ${n1.menuVisible}, aria-expanded ${n1.expanded}, ${n1.links} links`));
   await p.close();
+}
+
+// ------------------------------------------------------------- 3D vehicle block (/preview-3d/, only while fwmav_3d: true)
+if (HAS_3D) {
+  const URL3D = srv.url + '/preview-3d/';
+  const HEAVY = /three\.module|GLTFLoader|BufferGeometryUtils|RoomEnvironment|meshopt|scene\.js|\.glb/;   // everything except the poster and the starter
+  const settled = (p) => p.waitFor(`(() => { const s = document.querySelector('.fwmav3d')?.dataset.state; return s === 'live' || s === 'poster' ? s : null; })()`, 30000);
+  const stageBox = (p) => p.eval(`(() => { const r = document.querySelector('.fwmav3d__stage').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; })()`);
+  const shot = async (p) => (await p.send('Page.captureScreenshot', { format: 'png', clip: { ...(await stageBox(p)), scale: 1 } })).data;
+  const noGL = { manual: true, detail: 'this test browser has no WebGL, so the block stayed on the poster; check by hand in a normal browser' };
+
+  // --- normal visit: live view, clean console, everything from this site
+  const p = await newPage();
+  await p.media([{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'no-preference' }]);
+  p.resetLog(); await p.goto(URL3D);
+  const box0 = await stageBox(p);
+  const state = await settled(p);
+  await sleep(1200);
+  const c = classify(p.log);
+  const heavy = p.log.responses.filter((r) => HEAVY.test(r.url));
+  const foreign = p.log.requests.filter((r) => /fwmav3d|three|gltf|glb|meshopt/i.test(r.url) && !isLocal(r.url));
+  const box1 = await stageBox(p);
+  await p.screenshot(join(SHOTS, 'desktop-preview-3d-live.png'), { captureBeyondViewport: false });
+  await S.check('fwmav3d.clean', '/preview-3d/ after the 3D view has loaded: 0 console errors, 0 exceptions, 0 CSP violations, 0 failed requests, every 3D file from this site', () =>
+    ok(state && !c.firstErr.length && !c.exceptions.length && !c.csp.length && !c.failed1.length && !foreign.length,
+      `state "${state}"; ${c.firstErr.length} errors, ${c.exceptions.length} exceptions, ${c.csp.length} CSP, ${c.failed1.length} failed, ${foreign.length} off-site 3D requests; 3D files: ${heavy.length}, ${Math.round(heavy.reduce((n, r) => n + (r.encoded || 0), 0) / 1024)} kB${c.firstErr.length || c.exceptions.length || c.csp.length ? ': ' + short([...c.exceptions, ...c.firstErr, ...c.csp.map((x) => x.text || JSON.stringify(x.details).slice(0, 200))]) : ''}`));
+  await S.check('fwmav3d.no-shift', 'The block keeps its size from the first paint to the live view (poster has width/height, nothing moves)', () =>
+    ok(Math.abs(box0.height - box1.height) < 1 && Math.abs(box0.y - box1.y) < 1 && box0.height > 50, `stage ${Math.round(box0.width)}x${Math.round(box0.height)} at y ${Math.round(box0.y)} -> ${Math.round(box1.width)}x${Math.round(box1.height)} at y ${Math.round(box1.y)}`));
+  if (state === 'live') {
+    const a = await shot(p); await sleep(250); const b = await shot(p);
+    await S.check('fwmav3d.motion', 'The wings move (two pictures of the live view, 0.25 s apart, differ)', () => ok(a !== b, a !== b ? 'frames differ' : 'frames identical'));
+    const acc = await p.eval(`(() => { const c = document.querySelector('.fwmav3d canvas'), i = document.querySelector('.fwmav3d__poster'), f = document.querySelector('.fwmav3d');
+      c.focus(); return { role: c.getAttribute('role'), label: c.getAttribute('aria-label'), tab: c.tabIndex, focused: document.activeElement === c, alt: i.getAttribute('alt'), caption: f.querySelector('figcaption').innerText.trim() }; })()`);
+    await p.key('Tab', 'Tab', 9); await sleep(150);
+    const left = await p.eval(`document.activeElement !== document.querySelector('.fwmav3d canvas')`);
+    await S.check('fwmav3d.a11y', 'Live view has a text alternative and a caption, can be reached with the keyboard and Tab leaves it again', () =>
+      ok(acc.role === 'img' && acc.label && acc.label.length > 20 && acc.alt && acc.tab === 0 && acc.focused && left && /drag to rotate/.test(acc.caption),
+        `role=${acc.role}, aria-label "${acc.label}", poster alt "${acc.alt}", focusable ${acc.focused}, Tab leaves the canvas ${left}, caption "${acc.caption}"`));
+  } else {
+    await S.check('fwmav3d.motion', 'The wings move', () => noGL);
+    await S.check('fwmav3d.a11y', 'Live view: text alternative, keyboard', () => noGL);
+  }
+  await p.close();
+
+  // --- reduced motion: still picture, but a drag still turns the model
+  {
+    const q = await newPage();
+    await q.media([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    await open(q, URL3D, 0);
+    const st = await settled(q); await sleep(800);
+    if (st === 'live') {
+      const a = await shot(q); await sleep(400); const b = await shot(q);
+      const bx = await stageBox(q), y = bx.y + bx.height / 2, x = bx.x + bx.width / 2;
+      await q.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+      await q.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
+      for (let i = 1; i <= 6; i++) await q.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x + i * 25, y, button: 'left', buttons: 1 });
+      await q.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x + 150, y, button: 'left', clickCount: 1 });
+      await sleep(400);
+      const d = await shot(q);
+      await S.check('fwmav3d.reduced-motion', 'prefers-reduced-motion: no flapping and no turning (two pictures 0.4 s apart are identical), a drag still turns the model', () =>
+        ok(a === b && d !== b, `still: ${a === b}; changed by the drag: ${d !== b}`));
+    } else await S.check('fwmav3d.reduced-motion', 'prefers-reduced-motion: still picture, still draggable', () => noGL);
+    await q.close();
+  }
+
+  // --- Save-Data: poster only, the 3D code and the model are never requested
+  {
+    const q = await newPage();
+    await q.send('Page.addScriptToEvaluateOnNewDocument', { source: `Object.defineProperty(navigator, 'connection', { configurable: true, get: () => ({ saveData: true, effectiveType: '4g' }) });` });
+    await open(q, URL3D, 0);
+    const st = await settled(q); await sleep(1500);
+    const r = await q.eval(`(() => { const f = document.querySelector('.fwmav3d'), i = f.querySelector('.fwmav3d__poster'); return { canvas: !!f.querySelector('canvas'), poster: i.complete && i.naturalWidth > 0 && getComputedStyle(i).opacity === '1' }; })()`);
+    const got = q.log.requests.filter((x) => HEAVY.test(x.url));
+    await S.check('fwmav3d.save-data', 'Save-Data: the poster stays, no canvas, and three.js / the model are not requested', () =>
+      ok(st === 'poster' && r.poster && !r.canvas && !got.length, `state "${st}", poster shown ${r.poster}, canvas ${r.canvas}, heavy requests ${got.length}`));
+    await q.close();
+  }
+
+  // --- phone: a vertical swipe that starts on the 3D view scrolls the page
+  {
+    const q = await newPage();
+    await q.viewport(390, 420, true, 2);
+    await open(q, URL3D, 0);
+    await settled(q); await sleep(600);
+    const bx = await stageBox(q);
+    const y0 = await q.eval('window.scrollY');
+    const tx = Math.round(bx.x + bx.width / 2), ty = Math.round(bx.y + bx.height / 2);
+    await q.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: tx, y: ty }] });
+    for (let i = 1; i <= 10; i++) { await q.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: tx, y: ty - i * 12 }] }); await sleep(16); }
+    await q.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await sleep(500);
+    const y1 = await q.eval('window.scrollY');
+    const room = await q.eval('document.documentElement.scrollHeight - innerHeight');
+    await S.check('fwmav3d.touch-scroll', 'Phone (390 px): a vertical swipe on the 3D view scrolls the page (the view does not capture it)', () =>
+      ok(room > 60 && y1 - y0 > 40, `scrollY ${y0} -> ${y1} (page can scroll ${room} px)`));
+    await q.close();
+  }
 }
 
 await browser.close();

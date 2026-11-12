@@ -238,6 +238,25 @@ function resolveLocal(path) {
     ({ ok: true, detail: `${comments.length} comments${comments.length ? ': ' + [...new Set(comments.map((c) => c.split(': ').slice(1).join(': ')))].slice(0, 8).join(' | ') : ''}`, data: comments }));
 }
 
+// ------------------------------------------------------------- 3D vehicle block gate (fwmav_3d in _config.yml)
+{
+  const on = /^fwmav_3d:\s*true\b/m.test(readFileSync(join(REPO, '_config.yml'), 'utf8'));
+  const assets = files.filter((f) => /[\\/]assets[\\/]fwmav3d[\\/]/.test(f)).map(rel);
+  const mentions = Object.entries(html).filter(([, h]) => /fwmav3d|three\.module|GLTFLoader|\.glb\b/i.test(h)).map(([r]) => pageUrl(r));
+  const preview = html['/preview-3d/index.html'];
+  const noindex = !!preview && /<meta name="?robots"? content="?noindex/i.test(preview);
+  const sitemap = existsSync(join(SITE, 'sitemap.xml')) ? readFileSync(join(SITE, 'sitemap.xml'), 'utf8') : '';
+  if (on) {
+    await S.check('fwmav3d.release', '3D vehicle block: must be off for a public build until the lab agrees to show the CAD model', () =>
+      ({ manual: true, detail: `fwmav_3d: true (local preview): ${assets.length} files under /assets/fwmav3d/, used on: ${mentions.join(', ') || 'no page'}. Set fwmav_3d: false before publishing.` }));
+    await S.check('fwmav3d.preview-hidden', 'The local preview page /preview-3d/ is not in the sitemap and asks search engines not to index it', () =>
+      ok(preview && noindex && !/preview-3d/.test(sitemap), `page built: ${!!preview}; noindex: ${noindex}; in sitemap.xml: ${/preview-3d/.test(sitemap)}`));
+  } else {
+    await S.check('fwmav3d.release', '3D vehicle block is off: no model, no three.js, no preview page and no reference to them anywhere in the build', () =>
+      ok(!assets.length && !mentions.length && !preview && !/preview-3d|fwmav3d/.test(sitemap), `files under /assets/fwmav3d/: ${assets.length}; pages that mention it: ${mentions.join(', ') || 'none'}; preview page built: ${!!preview}`));
+  }
+}
+
 // ------------------------------------------------------------- browser checks: alt, headings, contrast, wording
 const srv = await serve(SITE);
 const browser = await launch();
