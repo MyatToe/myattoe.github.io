@@ -4,6 +4,10 @@
   GoatCounter: in its settings tick "Allow adding visitor counts on your website", otherwise the count stays "–".
   Security: the count is read with fetch() from the site's own GoatCounter subdomain (allowed in the CSP connect-src)
   and written with textContent; the map script comes from clustrmaps.com (allowed in script-src / img-src).
+  Hidden until data arrives: the section and each part start with the "hidden" attribute. A part is shown only
+  when its counter answers (a count above 0, or an image / widget that really loads). With an ad blocker, a
+  blocking DNS, no JavaScript or a new site with no views yet, the visitor sees nothing instead of "0" or a broken image.
+  The inline scripts need no manual CSP change: _plugins/csp_inline_hashes.rb hashes them at build time.
 {% endcomment %}
 {% assign v = site.visitors %}
 {% assign gc = v.goatcounter_code | default: '' | strip %}
@@ -23,11 +27,22 @@
   .visitors-flags img { display: block; max-width: 100%; height: auto; border-radius: 0.5rem; }
   .visitors-map { width: 260px; max-width: 100%; border-radius: 0.6rem; overflow: hidden; }
 </style>
-<section class="visitors mt-5" aria-label="Visitors">
+<section class="visitors mt-5" aria-label="Visitors" hidden>
+  <script>
+    (function () {
+      var sec = document.currentScript && document.currentScript.parentNode; if (!sec) return;
+      /* "load" does not bubble, so listen in the capture phase: fires for the map image and for the widget scripts. */
+      sec.addEventListener('load', function (e) {
+        var t = e.target, part = t.closest ? t.closest('[data-visitors-part]') : null;
+        if (!part || (t.tagName === 'IMG' && !t.naturalWidth)) return;
+        part.hidden = false; sec.hidden = false;
+      }, true);
+    })();
+  </script>
   <h2>visitors</h2>
   <div class="visitors-row">
     {% if gc != '' %}
-      <div class="visitors-count" data-gc="{{ gc }}">
+      <div class="visitors-count" data-gc="{{ gc }}" data-visitors-part hidden>
         <span class="visitors-num" aria-live="polite">–</span>
         <span class="visitors-lbl">total page views</span>
       </div>
@@ -37,23 +52,28 @@
           var code = box.getAttribute('data-gc'); if (!/^[a-z0-9-]+$/.test(code)) return;
           fetch('https://' + code + '.goatcounter.com/counter/TOTAL.json')
             .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (d) { if (d && d.count) box.querySelector('.visitors-num').textContent = String(d.count).replace(/[^0-9,\s]/g, ''); })
+            .then(function (d) {
+              var txt = d && d.count ? String(d.count).replace(/[^0-9,\s]/g, '') : '';
+              if (!(parseInt(txt.replace(/[^0-9]/g, ''), 10) > 0)) return; /* no answer or 0 views: stay hidden */
+              box.querySelector('.visitors-num').textContent = txt;
+              box.hidden = false; box.closest('section').hidden = false;
+            })
             .catch(function () {});
         })();
       </script>
     {% endif %}
     {% if fc != '' %}
-      <div class="visitors-flags">
-        <a href="https://info.flagcounter.com/{{ fc | uri_escape }}" target="_blank" rel="external nofollow noopener noreferrer"><img src="https://{{ fs | uri_escape }}.flagcounter.com/map/{{ fc | uri_escape }}/size_s/txt_1F4E79/border_D6DEE8/pageviews_1/viewers_0/flags_0/" alt="Map of visitor locations (Flag Counter)" loading="lazy"></a>
+      <div class="visitors-flags" data-visitors-part hidden>
+        <a href="https://info.flagcounter.com/{{ fc | uri_escape }}" target="_blank" rel="external nofollow noopener noreferrer"><img src="https://{{ fs | uri_escape }}.flagcounter.com/map/{{ fc | uri_escape }}/size_s/txt_1F4E79/border_D6DEE8/pageviews_1/viewers_0/flags_0/" alt="Map of visitor locations (Flag Counter)"></a>
       </div>
     {% endif %}
     {% if cm != '' %}
-      <div class="visitors-map">
+      <div class="visitors-map" data-visitors-part hidden>
         <script type="text/javascript" id="clustrmaps" src="https://clustrmaps.com/map_v2.js?d={{ cm }}&cl=ffffff&w=260&t=n"></script>
       </div>
     {% endif %}
     {% if rv != '' %}
-      <div class="visitors-globe">
+      <div class="visitors-globe" data-visitors-part hidden>
         <script type="text/javascript" src="https://rf.revolvermaps.com/0/0/8.js?i={{ rv }}&amp;m=0&amp;c=1f4e79&amp;cr1=8ab4e0&amp;f=arial&amp;l=33" async></script>
         <p class="small text-muted">Live: current visitors</p>
       </div>

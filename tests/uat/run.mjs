@@ -295,9 +295,9 @@ if (vsrv) {
   const p = await newPage({}, BLOCK_VARIANT);
   await open(p, vsrv.url + '/');
   const r = await p.eval(`(() => { const s = document.querySelector('section.visitors'); return { box: !!s, heading: s?.querySelector('h2')?.textContent.trim(), label: s?.getAttribute('aria-label'),
-    note: s?.innerText.includes('No personal data'), scripts: [...document.scripts].map(x => x.src).filter(x => /goatcounter|zgo\\.at|clustrmaps|revolvermaps/.test(x)).map(x => new URL(x).host) }; })()`);
-  await S.check('visitors.render', 'Visitors box (variant build, dummy ids): section, heading, privacy note and the 3 counter scripts render; requests blocked', () =>
-    ok(r.box && r.heading && r.note && r.scripts.length === 3, `box ${r.box}, heading "${r.heading}", privacy note ${r.note}, scripts: ${r.scripts.join(', ')}; counter requests blocked: ${p.log.failed.filter((f) => f.blocked || /BLOCKED/.test(f.error || '')).length + p.blockedHits.length}, reached a server: ${p.log.responses.filter((x) => /goatcounter|zgo\.at|clustrmaps|revolvermaps/.test(x.url)).length}`));
+    note: s?.textContent.includes('No personal data'), hidden: s ? getComputedStyle(s).display === 'none' : null, scripts: [...document.scripts].map(x => x.src).filter(x => /goatcounter|zgo\\.at|clustrmaps|revolvermaps/.test(x)).map(x => new URL(x).host) }; })()`);
+  await S.check('visitors.render', 'Visitors box (variant build, dummy ids): section, heading, privacy note and the 3 counter scripts are in the page; the box stays hidden while the counter requests are blocked (no "0 views", no broken image)', () =>
+    ok(r.box && r.heading && r.note && r.scripts.length === 3 && r.hidden === true, `box ${r.box}, hidden ${r.hidden}, heading "${r.heading}", privacy note ${r.note}, scripts: ${r.scripts.join(', ')}; counter requests blocked: ${p.log.failed.filter((f) => f.blocked || /BLOCKED/.test(f.error || '')).length + p.blockedHits.length}, reached a server: ${p.log.responses.filter((x) => /goatcounter|zgo\.at|clustrmaps|revolvermaps/.test(x.url)).length}`));
   await p.close();
 }
 
