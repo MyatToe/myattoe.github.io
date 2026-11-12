@@ -76,7 +76,29 @@ html:not([data-theme="dark"]) .highlight .ni { color: #355c7d; }
 html[data-theme="dark"] { --global-text-color-light: #a0a0a0; }   /* 7.0:1 on #1c1c1d (was 4.4:1) */
 html body h2.bibliography.bibliography, html body h2.category.category { color: var(--global-text-color-light); }
 
-/* Phone menu: the theme's navbar is 5% see-through, so page text showed through the open menu. Solid on phones. */
+/* Top menu: fixed at the top (navbar_fixed in _config.yml). The theme makes it 5% see-through, so page text
+   showed through it and through the open phone menu. Solid in light and dark, at every width. */
+.navbar { opacity: 1; }
+
+/* Phones: every control in the top menu is at least 44 px high and wide (finger size). */
 @media (max-width: 575.98px) {
-  .navbar { opacity: 1; }
+  .navbar .navbar-brand { line-height: 44px; padding-top: 0; padding-bottom: 0; }
+  .navbar .navbar-toggler { min-width: 44px; min-height: 44px; }
+  .navbar .navbar-nav .nav-link { display: flex; align-items: center; min-width: 44px; min-height: 44px; padding-top: 0; padding-bottom: 0; }
+  .navbar #search-toggle, .navbar #light-toggle { min-width: 44px; min-height: 44px; }
+  body.fixed-top-nav { padding-top: 61px; } /* the menu bar is now 61 px high here (theme: 57 px) */
 }
+
+/* Links to a place in the page (#id) stop just below the fixed menu, not under it. The theme did this for
+   headings only (66 px margin); now one offset for every target, so the heading margin is made small. */
+html { scroll-padding-top: 4.25rem; }
+body :is(h1, h2, h3, h4, h5, h6) { scroll-margin-top: 0.5rem; }
+
+/* Stand-in font while Roboto loads (Google Fonts uses font-display: swap). These faces are the visitor's own
+   Arial, scaled per weight to the width of Roboto, so lines do not re-wrap and the page does not jump when
+   Roboto arrives. Nothing is downloaded. */
+@font-face { font-family: "Roboto Fallback"; font-weight: 300; src: local("Arial"), local("Helvetica"), local("Liberation Sans"); size-adjust: 98.1%; ascent-override: 94%; descent-override: 25%; line-gap-override: 0%; }
+@font-face { font-family: "Roboto Fallback"; font-weight: 400; src: local("Arial"), local("Helvetica"), local("Liberation Sans"); size-adjust: 99.7%; ascent-override: 93%; descent-override: 24.5%; line-gap-override: 0%; }
+@font-face { font-family: "Roboto Fallback"; font-weight: 500; src: local("Arial"), local("Helvetica"), local("Liberation Sans"); size-adjust: 100.7%; ascent-override: 92%; descent-override: 24%; line-gap-override: 0%; }
+@font-face { font-family: "Roboto Fallback"; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Liberation Sans Bold"); size-adjust: 94.2%; ascent-override: 98.5%; descent-override: 26%; line-gap-override: 0%; }
+body { font-family: Roboto, "Roboto Fallback", sans-serif; }
