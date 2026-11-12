@@ -32,6 +32,9 @@
 @use "teachings";
 @use "typograms";
 
+// Local: home top and project cards (_sass/_home_projects.scss)
+@use "home_projects";
+
 /* ---------------------------------------------------------------------------
    Site colour override (professional navy palette).
    Copied from al_folio_core 1.0.15 assets/css/main.scss; only this block is new.

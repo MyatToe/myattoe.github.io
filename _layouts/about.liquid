@@ -3,43 +3,61 @@ layout: default
 ---
 {%- comment -%} Copied from al_folio_core 1.0.15 _layouts/about.liquid (MIT licence). Only change: the profile photo's alt text comes from profile.image_alt in the page front matter (the gem uses the file name, "prof_pic.jpg"). After a theme upgrade, diff against the gem file and re-apply. {%- endcomment -%}
 <div class="post">
-  <header class="post-header">
-    <h1 class="post-title">
-      {% if site.title == 'blank' %}
-        <span class="font-weight-bold">{{ site.first_name }}</span> {{ site.middle_name }}
-        {{ site.last_name }}
-      {% else %}
-        {{ site.title }}
+  {%- comment -%} Home top (local change): name, one line, two links on the left; photo and hover drawing on the right.
+  Text comes from the front matter of _pages/about.md (subtitle, hero, profile). Styles: _sass/_home_projects.scss. {%- endcomment -%}
+  <header class="post-header hero">
+    <div class="hero-text">
+      <p class="desc hero-eyebrow">{{ page.subtitle }}</p>
+      <h1 class="post-title">
+        {% if site.title == 'blank' %}
+          <span class="font-weight-bold">{{ site.first_name }}</span> {{ site.middle_name }}
+          {{ site.last_name }}
+        {% else %}
+          {{ site.title }}
+        {% endif %}
+      </h1>
+      {% if page.hero.lead %}
+        <p class="hero-lead">{{ page.hero.lead }}</p>
       {% endif %}
-    </h1>
-    <p class="desc">{{ page.subtitle }}</p>
+      {% if page.hero.primary or page.hero.secondary %}
+        <div class="hero-actions">
+          {% if page.hero.primary %}
+            <a class="hero-btn" href="{{ page.hero.primary.url | relative_url }}">{{ page.hero.primary.label }}</a>
+          {% endif %}
+          {% if page.hero.secondary %}
+            <a class="hero-link" href="{{ page.hero.secondary.url | relative_url }}">{{ page.hero.secondary.label }}</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="hero-media">
+      {% if page.profile %}
+        <div class="profile">
+          {% if page.profile.image %}
+            {% assign profile_image_path = page.profile.image | prepend: 'assets/img/' %}
+            {% if page.profile.image_circular %}
+              {% assign profile_image_class = 'img-fluid rounded-circle' %}
+            {% else %}
+              {% assign profile_image_class = 'img-fluid rounded' %}
+            {% endif %}
+            {% assign profile_image_alt = page.profile.image_alt | default: page.profile.image %}
+            {% capture sizes %}(min-width: 768px) 340px, (min-width: 576px) 50vw, 46vw{% endcapture %}
+            {%
+              include figure.liquid loading="eager" path=profile_image_path class=profile_image_class sizes=sizes alt=profile_image_alt
+              cache_bust=true
+            %}
+          {% endif %}
+        </div>
+      {% endif %}
+      {% include home_hover_drawing.liquid %}
+      {% if page.profile.more_info %}
+        <div class="more-info hero-caption">{{ page.profile.more_info }}</div>
+      {% endif %}
+    </div>
   </header>
 
   <article>
-    {% if page.profile %}
-      <div class="profile float-{% if page.profile.align == 'left' %}left{% else %}right{% endif %}">
-        {% if page.profile.image %}
-          {% assign profile_image_path = page.profile.image | prepend: 'assets/img/' %}
-          {% if page.profile.image_circular %}
-            {% assign profile_image_class = 'img-fluid z-depth-1 rounded-circle' %}
-          {% else %}
-            {% assign profile_image_class = 'img-fluid z-depth-1
-      rounded' %}
-          {% endif %}
-          {% assign profile_image_alt = page.profile.image_alt | default: page.profile.image %}
-          {% capture sizes %}(min-width: {{ site.max_width }}) {{ site.max_width | minus: 30 | times: 0.3}}px, (min-width: 576px)
-      30vw, 95vw"{% endcapture %}
-          {%
-            include figure.liquid loading="eager" path=profile_image_path class=profile_image_class sizes=sizes alt=profile_image_alt
-            cache_bust=true
-          %}
-        {% endif %}
-        {% if page.profile.more_info %}
-          <div class="more-info">{{ page.profile.more_info }}</div>
-        {% endif %}
-      </div>
-    {% endif %}
-
     <div class="clearfix">{{ content }}</div>
 
     <!-- News -->
