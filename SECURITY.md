@@ -28,6 +28,14 @@ Out of scope: the third-party services themselves (GitHub Pages, jsDelivr, Googl
 - The contact form posts directly to Web3Forms with a public, send-only access key, a honeypot field and client-side length limits; nothing is stored on this site.
 - The 3D vehicle block loads only files stored in this repository (three.js and a mesh decoder, version-pinned with SHA-256 hashes below); it needs no change to the Content-Security-Policy.
 
+## Links to the 3D page and the flying game (`fwmav_pages`)
+
+Home and the flapping-wing project page can link to two separate static pages on the same host, the 3D page and the illustrative flying game (`_includes/fwmav_pages_links.liquid`). Both pages show the lab's CAD model.
+
+- **`fwmav_pages.enabled: false` is required for a public build until the lab has agreed to show the CAD model and the two pages are really hosted.** With `false` the include prints nothing; `_plugins/fwmav_pages_gate.rb` treats everything except a plain `true` as `false` and stops the build if `base` is not a folder path on this host (no host name, no `..`).
+- The links are plain `<a href>` links in the same tab: no script, no new host, so the Content-Security-Policy is unchanged.
+- The production suite checks the links while the switch is on (`fwmav-pages.links`, with a manual reminder `fwmav-pages.release`) and checks a build with both switches off (`public-build.clean`): no such link, no model, no three.js.
+
 ## 3D vehicle block (`assets/fwmav3d/`)
 
 The block (`_includes/fwmav3d.liquid`) shows a 3D model of the vehicle. It is switched by `fwmav_3d` in `_config.yml`.

@@ -34,6 +34,9 @@ node tests/uat/run.mjs
 node tests/prod/run.mjs
 ```
 
+The links to the 3D page and the flying game are behind `fwmav_pages` in `_config.yml`; README.md ("3D page and
+flying game") says how to preview the website together with those two pages under one local address.
+
 A change is done when the tests pass and you have looked at the changed page at phone and desktop width, in
 light and dark.
 
