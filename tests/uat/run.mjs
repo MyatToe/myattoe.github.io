@@ -3,7 +3,7 @@
 // siteDir: argument, else SITE_DIR env, else <repo>/_site_test (build it first: node tests/build.mjs).
 // The contact-form and visitors-box markup checks use <siteDir>_variant (dummy keys, see tests/build.mjs);
 // if it is missing those checks are reported as manual.
-// Safety: every request to Web3Forms (and, in the variant, to the visitor-counter services) is blocked in the
+// Safety: every request to Web3Forms and Flag Counter (and, in the variant, to the other visitor-counter services) is blocked in the
 // browser with Fetch interception + Network.setBlockedURLs, and the form is never submitted.
 // Output: tests/uat/results.json and screenshots in tests/uat/shots/.
 import { existsSync, readFileSync, mkdirSync } from 'node:fs';
@@ -29,7 +29,7 @@ const PAGES = [
   ['cv', '/cv/'], ['blog-post', '/blog/2026/why-flapping-wings-are-hard-to-control/'], ['repositories', '/repositories/'],
   ['contact', '/contact/'], ['404', '/this-page-does-not-exist/'],
 ];
-const BLOCK = ['*web3forms.com*'];
+const BLOCK = ['*web3forms.com*', '*flagcounter.com*']; // Flag Counter: the map image is a real page-view counter, so tests must not load it
 const BLOCK_VARIANT = [...BLOCK, '*goatcounter.com*', '*gc.zgo.at*', '*clustrmaps.com*', '*revolvermaps.com*'];
 
 const S = suite('uat', HERE);
@@ -88,7 +88,7 @@ const third = [];
       ok(!c.failed1.length, `${c.failed1.length} same-site failures${c.failed1.length ? ': ' + short(c.failed1) : ''}; third-party hosts: ${c.thirdHosts.join(', ') || 'none'}; third-party failures: ${c.failed3.length}`, { third: c.failed3 }));
     for (const f of c.failed3) third.push({ page: path, url: f.url, error: f.error || f.status, blocked: f.blocked });
     for (const e of c.thirdErr) third.push({ page: path, url: e.url, error: e.text });
-    if (p.blockedHits.length) third.push(...p.blockedHits.map((u) => ({ page: path, url: u, error: 'blocked by test (Web3Forms)' })));
+    if (p.blockedHits.length) third.push(...p.blockedHits.map((u) => ({ page: path, url: u, error: 'blocked by test (Web3Forms / Flag Counter)' })));
   }
   await S.check('page.third-party', 'Third-party request failures (report only; e.g. blocked offline or by the site)', () =>
     ({ ok: true, detail: third.length ? `${third.length}: ` + short(third.map((t) => `${t.page} ${t.url} ${t.error}`), 6) : 'none', data: third }));

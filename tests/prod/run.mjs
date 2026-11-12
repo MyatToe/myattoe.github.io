@@ -245,7 +245,7 @@ M.chrome = browser.version; M.node = process.version;
 const pages = M.pages.filter((p) => p !== '/404.html').concat(['/404.html']);
 const altBad = [], headBad = [], contrastRows = { light: [], dark: [] }, texts = {};
 const p = await browser.newPage({ width: 1366, height: 900 });
-try { await p.send('Network.setBlockedURLs', { urls: ['*web3forms.com*'] }); } catch { /* ignore */ }
+try { await p.send('Network.setBlockedURLs', { urls: ['*web3forms.com*', '*flagcounter.com*'] }); } catch { /* ignore */ }
 for (const mode of ['light', 'dark']) {
   await p.goto(srv.url + '/'); await p.eval(`localStorage.setItem('theme', '${mode}')`);
   for (const path of pages) {
