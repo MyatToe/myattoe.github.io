@@ -11,7 +11,7 @@
 .fwmav3d__canvas:focus-visible { outline: 2px solid var(--global-theme-color, #1f4e79); }
 .fwmav3d__caption { margin-top: 0.25rem; text-align: center; font-size: 0.9rem; color: var(--global-text-color, #333); opacity: 0.85; }
 /* "(drag to rotate)" is shown only with the live view; its space is always kept, so the caption does not move */
-.fwmav3d__hint { visibility: hidden; }
+.fwmav3d__hint { visibility: hidden; color: inherit; } /* inherit: the theme colours every span, the hint follows the caption */
 .fwmav3d.is-live .fwmav3d__hint { visibility: visible; }
 /* dark page: a soft light behind the dark carbon frame, so its outline stays readable */
 html[data-theme="dark"] .fwmav3d__stage { background: radial-gradient(closest-side, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1) 55%, rgba(255, 255, 255, 0)); }
