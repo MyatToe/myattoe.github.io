@@ -434,6 +434,54 @@ if (HAS_3D) {
   }
 }
 
+// ------------------------------------------------------------- where the vehicle picture is shown: home, /projects/ card, project page
+// fwmav_3d: true  -> home and the project page show the live 3D block, the project card a still picture of the 3D model
+// fwmav_3d: false -> the drawing everywhere (inline SVG on home, the SVG thumbnail on the card), no 3D file requested
+{
+  const settled = (p) => p.waitFor(`(() => { const s = document.querySelector('.fwmav3d')?.dataset.state; return s === 'live' || s === 'poster' ? s : null; })()`, 30000);
+  const count = (p) => p.eval(`(() => { const f = document.querySelector('.fwmav3d'), c = f && f.querySelector('canvas'), r = c && c.getBoundingClientRect();
+    return { blocks: document.querySelectorAll('.fwmav3d').length, canvases: document.querySelectorAll('.fwmav3d canvas').length, canvas: r ? Math.round(r.width) + 'x' + Math.round(r.height) : 'none', shown: !!c && getComputedStyle(c).opacity === '1' && r.width > 100 && r.height > 50,
+      caption: f ? f.querySelector('figcaption').innerText.trim() : '', drawing: document.querySelectorAll('figure.fwmav-hero svg').length, oldCaption: /hover \\(illustration\\)/.test(document.body.innerText), sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth }; })()`);
+  const card = (p) => p.eval(`(() => { const i = document.querySelector('a[href$="/projects/1_fwmav_hover/"] .card img'); if (!i) return null; const r = i.getBoundingClientRect();
+    return { src: i.currentSrc || i.src, alt: i.alt, loaded: i.complete && i.naturalWidth > 0, natural: i.naturalWidth + 'x' + i.naturalHeight, ratio: r.height ? +(r.width / r.height).toFixed(2) : 0 }; })()`);
+  const p = await newPage();
+  await p.media([{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'no-preference' }]);
+  if (HAS_3D) {
+    for (const [id, path, what] of [['fwmav3d.home', '/', 'Home'], ['fwmav3d.project-page', '/projects/1_fwmav_hover/', 'Flapping-wing project page']]) {
+      p.resetLog(); await p.goto(srv.url + path);
+      const state = await settled(p); await sleep(1200);
+      const c = classify(p.log), n = await count(p);
+      const foreign = p.log.requests.filter((r) => /fwmav3d|three|gltf|glb|meshopt/i.test(r.url) && !isLocal(r.url));
+      const clean = !c.firstErr.length && !c.exceptions.length && !c.csp.length && !c.failed1.length && !foreign.length;
+      await S.check(id, `${what}: the 3D block is shown instead of the drawing (one block, the canvas appears, the block's caption, the drawing and its caption are gone), 0 console errors, 0 exceptions, 0 CSP violations, 0 failed requests`, () =>
+        state === 'poster' && n.blocks === 1 && !n.drawing && !n.oldCaption && clean
+          ? { manual: true, detail: 'this test browser has no WebGL, so the block stayed on the poster (1 block, no drawing, 0 errors); check the live view by hand in a normal browser' }
+          : ok(state === 'live' && n.blocks === 1 && n.canvases === 1 && n.shown && !n.drawing && !n.oldCaption && /^3D model of the flapping-wing vehicle/.test(n.caption) && !n.sideways && clean,
+            `state "${state}"; blocks ${n.blocks}, canvas ${n.canvas} (shown ${n.shown}); drawings ${n.drawing}; drawing caption ${n.oldCaption}; caption "${n.caption}"; sideways scroll ${n.sideways}; ${c.firstErr.length} errors, ${c.exceptions.length} exceptions, ${c.csp.length} CSP, ${c.failed1.length} failed, ${foreign.length} off-site 3D requests${c.firstErr.length || c.exceptions.length || c.csp.length ? ': ' + short([...c.exceptions, ...c.firstErr, ...c.csp.map((x) => x.text || JSON.stringify(x.details).slice(0, 200))]) : ''}`));
+    }
+    await open(p, srv.url + '/projects/');
+    const k = await card(p), n = await count(p);
+    await S.check('fwmav3d.card', '/projects/: the flapping-wing card shows a still picture of the 3D model (loaded, 8:5, alt text) and no live view', () =>
+      ok(k && /\/assets\/fwmav3d\/card-800\.webp/.test(k.src) && k.loaded && k.natural === '800x500' && Math.abs(k.ratio - 1.6) < 0.03 && /^3D model of the flapping-wing vehicle/.test(k.alt) && !n.blocks,
+        k ? `src ${new URL(k.src).pathname}, ${k.natural}, loaded ${k.loaded}, shown ${k.ratio}:1, alt "${k.alt}", live blocks on the page ${n.blocks}` : 'card picture not found'));
+  } else {
+    const HEAVY = /fwmav3d|three\.module|GLTFLoader|meshopt|\.glb/;
+    await open(p, srv.url + '/');
+    const n = await count(p), got = p.log.requests.filter((r) => HEAVY.test(r.url));
+    await S.check('home.drawing', 'Home (3D block off): the animated drawing with its caption is shown, no 3D block and no 3D file is requested', () =>
+      ok(n.drawing === 1 && n.oldCaption && !n.blocks && !got.length, `drawings ${n.drawing}; drawing caption ${n.oldCaption}; 3D blocks ${n.blocks}; 3D requests ${got.length}`));
+    await open(p, srv.url + '/projects/');
+    const k = await card(p), got2 = p.log.requests.filter((r) => HEAVY.test(r.url));
+    await S.check('projects.card-drawing', '/projects/ (3D block off): the flapping-wing card shows the drawing, no 3D file is requested', () =>
+      ok(k && /fwmav-hover\.svg/.test(k.src) && k.loaded && /^Drawing of/.test(k.alt) && !got2.length, k ? `src ${new URL(k.src).pathname}, loaded ${k.loaded}, alt "${k.alt}", 3D requests ${got2.length}` : 'card picture not found'));
+    await open(p, srv.url + '/projects/1_fwmav_hover/');
+    const m = await count(p), got3 = p.log.requests.filter((r) => HEAVY.test(r.url));
+    await S.check('project-page.no-3d', 'Flapping-wing project page (3D block off): no 3D block and no 3D file is requested', () =>
+      ok(!m.blocks && !got3.length, `3D blocks ${m.blocks}; 3D requests ${got3.length}`));
+  }
+  await p.close();
+}
+
 await browser.close();
 await srv.close(); if (vsrv) await vsrv.close();
 const sum = S.finish();

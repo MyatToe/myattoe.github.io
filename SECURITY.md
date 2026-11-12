@@ -34,6 +34,7 @@ The block (`_includes/fwmav3d.liquid`) shows a 3D model of the vehicle. It is sw
 
 - **`fwmav_3d: false` is required for a public build until the lab has agreed to show the CAD model.** With `false`, the include prints nothing and `_plugins/fwmav3d_gate.rb` removes the whole `assets/fwmav3d/` folder and the preview page `/preview-3d/` from the built site. The production test suite reports `fwmav3d.release` as a manual item while the switch is `true`, and checks that nothing is left in the build when it is `false`.
 - The switch only controls the built site. The model file is still in this repository, so it becomes public when the repository does.
+- Where it is used while the switch is `true`: the home page (`_pages/about.md`) and the flapping-wing project page show the live block, and the project card shows a still picture (`card-800.webp`). With `false` these places show the drawing (inline SVG on home, `assets/img/projects/fwmav-hover.svg` on the card) and the project page has no picture at the top.
 - The preview page is not in the menu or the sitemap and carries `noindex, nofollow`.
 
 ### Content-Security-Policy
@@ -72,6 +73,7 @@ Both libraries are MIT-licensed; the licence files are in the two folders.
 
 - `fwmav.glb` (SHA-256 `61623ada4a9dbabf5d4ab32a017f5d74edd3c10d22386342cc52fa19466a5984`) is an optimised copy of the owner's model, made with glTF-Transform 4.5.1: dedup, weld, simplify (error 0.0002, part names and pivots kept), prune, meshopt compression (level medium). It contains geometry and material names only: no textures, no external references, no file paths.
 - `poster-*.avif` / `poster-*.webp` are renders of the same model, written without metadata.
+- `card-800.webp` (800 x 500) is a still render of the same model on the navy tile of the other project thumbnails, written without metadata. The project card on `/projects/` uses it (`img_3d` in `_projects/1_fwmav_hover.md`, read by `_includes/projects.liquid`).
 
 ### Updating
 
