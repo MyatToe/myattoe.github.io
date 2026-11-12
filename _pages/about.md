@@ -34,6 +34,8 @@ latest_posts:
   The animation stops when the visitor asks for reduced motion.
 -->
 <style>
+  /* The photo is square (600 x 600): reserve its space before it loads, so the text below does not jump. */
+  .profile img { aspect-ratio: 1 / 1; }
   .fwmav-hero { display: flex; flex-direction: column; align-items: center; margin: 0.5rem 0 1.5rem; color: var(--global-text-color, #333); }
   .fwmav-hero svg { width: 100%; max-width: 300px; height: auto; overflow: visible; }
   .fwmav-hero .accent { fill: var(--global-theme-color, #2c6cb0); }
