@@ -3,6 +3,7 @@ layout: page
 title: FWMAV hover control and system identification
 description: Embedded flight control for flapping-wing micro air vehicles, including the KUBeetle collaboration (2025–present, CSRL)
 img: assets/img/projects/fwmav-hover.svg
+img_alt: Drawing of a flapping-wing micro air vehicle in hover
 importance: 1
 category: current
 related_publications: false

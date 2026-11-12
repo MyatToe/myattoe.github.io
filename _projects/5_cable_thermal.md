@@ -3,6 +3,7 @@ layout: page
 title: Flat cable design (external collaboration)
 description: External collaboration with Prof. KeeHyun Shin and TOBA Co., Ltd. – heat transfer and design of flat cables
 img: assets/img/projects/cable-thermal.svg
+img_alt: Drawing of flat-cable and coaxial-cable cross-sections with heat flow
 importance: 5
 category: other
 related_publications: false

@@ -8,6 +8,7 @@ subtitle: PhD Candidate, Aerospace Information Engineering · <a href='https://w
 profile:
   align: right
   image: prof_pic.jpg
+  image_alt: Portrait photo of Myat Toe
   image_circular: false
   more_info: >
     <p>Control System Research Lab (CSRL)</p>

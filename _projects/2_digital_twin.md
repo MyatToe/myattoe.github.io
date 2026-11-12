@@ -3,6 +3,7 @@ layout: page
 title: Aircraft digital twin for flight control and simulation
 description: Linking real flight controllers with simulation and 3D visualisation (2022–2025, Konkuk University)
 img: assets/img/projects/digital-twin.svg
+img_alt: Drawing of a drone and its digital twin exchanging data
 importance: 2
 category: earlier
 related_publications: false

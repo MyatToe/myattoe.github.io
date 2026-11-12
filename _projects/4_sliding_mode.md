@@ -3,6 +3,7 @@ layout: page
 title: Sliding-mode control for non-minimum-phase systems
 description: M.Tech research at IIT Bombay (2016–2018)
 img: assets/img/projects/sliding-mode.svg
+img_alt: Drawing of a phase plane with a sliding surface and a state moving to the origin
 importance: 4
 category: earlier
 related_publications: false

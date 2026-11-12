@@ -3,6 +3,7 @@ layout: page
 title: UAM tiltrotor flight dynamics, control and testing
 description: Tiltrotor modelling, flight control, simulation, flight testing and systems engineering for urban air mobility (2022–2025, Konkuk University)
 img: assets/img/projects/uam-tiltrotor.svg
+img_alt: Drawing of a tiltrotor UAM aircraft tilting its rotors from hover to cruise
 importance: 1
 category: earlier
 related_publications: false

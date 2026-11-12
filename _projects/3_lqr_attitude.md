@@ -3,6 +3,7 @@ layout: page
 title: LQR attitude controller and flight tests
 description: Flight controller development and real-flight benchmarking (2022–2025, Konkuk University)
 img: assets/img/projects/lqr-attitude.svg
+img_alt: Drawing of a quadcopter with spinning propellers and a step response
 importance: 3
 category: earlier
 related_publications: false
