@@ -8,7 +8,7 @@
     "location": { "city": "Seoul", "countryCode": "KR" },
     "profiles": [
       { "network": "GitHub", "username": "MyatToe", "url": "https://github.com/MyatToe" },
-      { "network": "LinkedIn", "username": "myattoekedln", "url": "https://www.linkedin.com/in/myattoekedln" },
+      { "network": "LinkedIn", "username": "myattoe", "url": "https://www.linkedin.com/in/myattoe" },
       { "network": "ORCID", "username": "0000-0002-2882-3151", "url": "https://orcid.org/0000-0002-2882-3151" }
     ]
   }
