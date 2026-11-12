@@ -1,8 +1,10 @@
 // Builds the site the way the deploy workflow does (JEKYLL_ENV=production) into a test folder, plus a
 // "variant" build with tests/fixtures/_config.variant.yml (dummy contact-form key and visitor ids) used only by
-// the UAT checks of the contact form and visitors box. Neither folder is deployed.
+// the UAT checks of the contact form and visitors box, and a "public" build with tests/fixtures/_config.public.yml
+// (3D vehicle block off, links to the 3D page and the game off) used by the production suite to check that the
+// configuration for publishing leaves nothing of them in the site. None of the folders is deployed.
 //   node tests/build.mjs [siteDir]      (default: SITE_DIR env, else <repo>/_site_test)
-// The variant goes to <siteDir>_variant. Needs Ruby + bundle on PATH (C:/Ruby33-x64/bin is added automatically).
+// The variant goes to <siteDir>_variant, the public build to <siteDir>_public; NO_VARIANT=1 skips both. Needs Ruby + bundle on PATH (C:/Ruby33-x64/bin is added automatically).
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join, dirname, resolve, delimiter } from 'node:path';
@@ -20,5 +22,8 @@ const run = (dest, configs) => {
   if (r.status !== 0) { console.error('build failed'); process.exit(r.status || 1); }
 };
 run(site, ['_config.yml']);
-if (!process.env.NO_VARIANT) run(site + '_variant', ['_config.yml', 'tests/fixtures/_config.variant.yml']);
-console.log(`done: ${site}${process.env.NO_VARIANT ? '' : ' and ' + site + '_variant'}`);
+if (!process.env.NO_VARIANT) {
+  run(site + '_variant', ['_config.yml', 'tests/fixtures/_config.variant.yml']);
+  run(site + '_public', ['_config.yml', 'tests/fixtures/_config.public.yml']);
+}
+console.log(`done: ${site}${process.env.NO_VARIANT ? '' : ', ' + site + '_variant and ' + site + '_public'}`);

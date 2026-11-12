@@ -482,6 +482,46 @@ if (HAS_3D) {
   await p.close();
 }
 
+// ------------------------------------------------------------- links to the 3D page and the flying game (fwmav_pages in _config.yml)
+// enabled: true  -> home (under the vehicle tile) and the flapping-wing project page (under the 3D view) show two plain links
+// enabled: false -> neither page has them. FWMAV_PAGES=true|false says how the tested build was made when it did not use _config.yml alone.
+{
+  const blk = /^fwmav_pages:[ \t]*\r?\n((?:[ \t]+.*\r?\n?)+)/m.exec(readFileSync(join(REPO, '_config.yml'), 'utf8'))?.[1] || '';
+  const base = (/^[ \t]+base:[ \t]*["']?([^\s"'#]+)/m.exec(blk)?.[1] || '/fwmav').replace(/\/+$/, '');
+  const on = process.env.FWMAV_PAGES ? process.env.FWMAV_PAGES === 'true' : /^[ \t]+enabled:[ \t]*true[ \t]*(#.*)?\r?$/m.test(blk);
+  const read = (p) => p.eval(`(() => { const row = document.querySelector('.fwmav-pages'); const tile = document.querySelector('.hero-vehicle .fwmav3d__stage, .hero-vehicle .hero-slot, .fwmav3d.project-3d .fwmav3d__stage');
+    const box = (e) => { const r = e.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top + scrollY), w: Math.round(r.width), h: Math.round(r.height), b: Math.round(r.bottom + scrollY), r: Math.round(r.right) }; };
+    return { rows: document.querySelectorAll('.fwmav-pages').length, anywhere: [...document.querySelectorAll('a[href]')].filter((a) => a.getAttribute('href').startsWith(${JSON.stringify(base + '/')})).length,
+      links: row ? [...row.querySelectorAll('a')].map((a) => ({ href: a.getAttribute('href'), text: a.textContent.trim(), target: a.getAttribute('target'), rel: a.getAttribute('rel'), shown: a.getClientRects().length > 0 && getComputedStyle(a).visibility === 'visible', arrow: getComputedStyle(a, '::after').content, ...box(a) })) : [],
+      tile: tile ? box(tile) : null, primary: document.querySelectorAll('.hero .hero-btn').length, width: innerWidth, sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth }; })()`);
+  const SIZES = [[390, 844, true], [768, 1024, false], [1440, 900, false]];
+  for (const [id, path, what] of [['fwmav-pages.home', '/', 'Home'], ['fwmav-pages.project-page', '/projects/1_fwmav_hover/', 'Flapping-wing project page']]) {
+    const rows = [];
+    for (const [w, h, mobile] of SIZES) for (const scheme of ['light', 'dark']) {
+      const p = await newPage({ width: w, height: h, mobile });
+      await p.media([{ name: 'prefers-color-scheme', value: scheme }]);
+      await open(p, srv.url + path, 1200);
+      const r = await read(p), c = classify(p.log);
+      if (on && r.links.length) { const y = Math.max(0, r.links[0].y - Math.round(h / 2)); await p.eval(`scrollTo(0, ${y})`); await sleep(250); await p.screenshot(join(SHOTS, `${id.replace('.', '-')}-${w}-${scheme}.png`)); }
+      await p.close();
+      rows.push({ w, scheme, ...r, errors: c.firstErr.length + c.exceptions.length, csp: c.csp.length });
+    }
+    if (on) {
+      await S.check(id, `${what}: one row with the two links "3D page" and "Flying game (illustrative)" to ${base}/scroll/ and ${base}/game/, shown below the vehicle view, same tab, with an arrow, at least 44 px high, inside the page at 390 / 768 / 1440 px in light and dark; the top block keeps one primary button; 0 console errors, 0 CSP violations`, () => {
+        const bad = rows.filter((r) => !(r.rows === 1 && r.anywhere === 2 && r.links.length === 2 && r.links[0].href === base + '/scroll/' && r.links[1].href === base + '/game/' && r.links[0].text === '3D page' && r.links[1].text === 'Flying game (illustrative)' &&
+          r.links.every((l) => l.shown && !l.target && !l.rel && l.h >= 44 && l.x >= 0 && l.r <= r.width && /→/.test(l.arrow)) && (r.tile ? r.links.every((l) => l.y >= r.tile.b - 1) : path !== '/') &&(path !== '/' || r.primary === 1) && !r.sideways && !r.errors && !r.csp));
+        const s = rows.find((r) => r.w === 390 && r.scheme === 'light');
+        return ok(!bad.length, `${rows.length} views; 390 px: ${s.links.map((l) => `"${l.text}" ${l.w}×${l.h} at y ${l.y}`).join(', ')}, vehicle view ends at y ${s.tile?.b}; primary buttons in the top block ${s.primary}; failing views: ${bad.map((r) => `${r.w}/${r.scheme} (rows ${r.rows}, links ${r.links.map((l) => `${l.href} ${l.w}×${l.h} shown ${l.shown} arrow ${l.arrow}`).join(' | ')}, tile ${JSON.stringify(r.tile)}, sideways ${r.sideways}, errors ${r.errors}, CSP ${r.csp})`).join('; ') || 'none'}`);
+      });
+    } else {
+      await S.check(id, `${what} (links off): no link to the 3D page or the game and no link row`, () => {
+        const bad = rows.filter((r) => r.rows || r.anywhere);
+        return ok(!bad.length, `${rows.length} views; rows ${rows[0].rows}; links below ${base}/: ${rows[0].anywhere}`);
+      });
+    }
+  }
+}
+
 await browser.close();
 await srv.close(); if (vsrv) await vsrv.close();
 const sum = S.finish();

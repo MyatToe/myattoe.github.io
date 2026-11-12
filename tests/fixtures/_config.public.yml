@@ -1,0 +1,6 @@
+# Test-only overlay (never deployed): the two switches as they must be for a public build while the lab has
+# not agreed to show the CAD model. tests/build.mjs builds it into <siteDir>_public and the production suite
+# checks that this build has no 3D model, no three.js and no link to the 3D page or the flying game.
+fwmav_3d: false
+fwmav_pages:
+  enabled: false

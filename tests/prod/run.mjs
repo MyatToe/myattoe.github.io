@@ -35,6 +35,18 @@ const noScripts = (h) => h.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ').r
 const tags = (h, name) => [...noScripts(h).matchAll(new RegExp(`<${name}\\b((?:[^>"']|"[^"]*"|'[^']*')*)>`, 'gi'))].map((m) => m[1]);
 const attr = (a, n) => { const m = new RegExp(`(?:^|\\s)${n}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>"']+))`, 'i').exec(a); return m ? entity(m[1] ?? m[2] ?? m[3]) : null; };
 
+// Links to the 3D page and the flying game (`fwmav_pages` in _config.yml): two pages on the same host that are not part
+// of this build. FWMAV_PAGES=true|false says how the tested build was made when it did not use _config.yml alone.
+const PAGES = (() => {
+  const blk = /^fwmav_pages:[ \t]*\r?\n((?:[ \t]+.*\r?\n?)+)/m.exec(readFileSync(join(REPO, '_config.yml'), 'utf8'))?.[1] || '';
+  const base = (/^[ \t]+base:[ \t]*["']?([^\s"'#]+)/m.exec(blk)?.[1] || '/fwmav').replace(/\/+$/, '');
+  const on = process.env.FWMAV_PAGES ? process.env.FWMAV_PAGES === 'true' : /^[ \t]+enabled:[ \t]*true[ \t]*(#.*)?\r?$/m.test(blk);
+  return { on, base, targets: [`${base}/scroll/`, `${base}/game/`] };
+})();
+// what a built page says about the two pages: the link rows and every href below the base folder
+const pagesLinks = (h) => ({ rows: (h.match(/<nav[^>]*class="?fwmav-pages\b/g) || []).length,
+  links: tags(h, 'a').map((a) => ({ href: attr(a, 'href') || '', target: attr(a, 'target'), rel: attr(a, 'rel') })).filter((a) => a.href === PAGES.base || a.href.startsWith(PAGES.base + '/')) });
+
 // ------------------------------------------------------------- internal links + anchors
 const idsOf = {};
 const ids = (r) => (idsOf[r] ??= new Set([...noScripts(html[r]).matchAll(/\s(?:id|name)\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>"']+))/gi)].map((m) => entity(m[1] ?? m[2] ?? m[3]))));
@@ -48,7 +60,7 @@ function resolveLocal(path) {
   return null;
 }
 {
-  let internal = 0, anchors = 0, external = 0; const broken = [], badAnchors = [], extHosts = new Map(), httpLinks = new Set();
+  let internal = 0, anchors = 0, external = 0, outside = 0; const broken = [], badAnchors = [], extHosts = new Map(), httpLinks = new Set();
   for (const [r, h] of Object.entries(html)) {
     const base = ORIGIN + pageUrl(r);
     const refs = [];
@@ -63,6 +75,8 @@ function resolveLocal(path) {
         if (/^https?:$/.test(u.protocol)) { external++; extHosts.set(u.host, (extHosts.get(u.host) || 0) + 1); if (u.protocol === 'http:') httpLinks.add(u.href); }
         continue;
       }
+      // the 3D page and the game live next to this build on the same host: only their two addresses are accepted (checked in `fwmav-pages.links`)
+      if (PAGES.on && tag === 'a' && PAGES.targets.includes(u.pathname) && !u.search && !u.hash) { outside++; continue; }
       internal++;
       const target = resolveLocal(u.pathname);
       if (!target) { broken.push(`${pageUrl(r)} -> ${v}`); continue; }
@@ -75,7 +89,7 @@ function resolveLocal(path) {
   }
   M.links = { internal, anchors, external, externalHosts: Object.fromEntries([...extHosts].sort((a, b) => b[1] - a[1])), httpLinks: [...httpLinks] };
   await S.check('links.internal', 'Every same-site href/src/srcset in every HTML page resolves to a file in the build', () =>
-    ok(!broken.length, `${internal} same-site references on ${htmlFiles.length} pages; ${broken.length} broken${broken.length ? ': ' + [...new Set(broken)].slice(0, 8).join(' || ') : ''}`, { broken }));
+    ok(!broken.length, `${internal} same-site references on ${htmlFiles.length} pages${outside ? ` (plus ${outside} links to the 3D page and the game, which are not in this build)` : ''}; ${broken.length} broken${broken.length ? ': ' + [...new Set(broken)].slice(0, 8).join(' || ') : ''}`, { broken }));
   await S.check('links.anchors', 'Every #fragment points to an existing id on the target page', () =>
     ok(!badAnchors.length, `${anchors} fragment links; ${badAnchors.length} missing${badAnchors.length ? ': ' + [...new Set(badAnchors)].slice(0, 8).join(' || ') : ''}`, { badAnchors }));
   await S.check('links.external.http', 'External links that use plain http:// (report only)', () =>
@@ -271,6 +285,42 @@ function resolveLocal(path) {
     await S.check('fwmav3d.release', '3D vehicle block is off: no model, no three.js, no preview page and no reference to them anywhere in the build', () =>
       ok(!assets.length && !mentions.length && !preview && !/preview-3d|fwmav3d/.test(sitemap), `files under /assets/fwmav3d/: ${assets.length}; pages that mention it: ${mentions.join(', ') || 'none'}; preview page built: ${!!preview}`));
   }
+}
+
+// ------------------------------------------------------------- links to the 3D page and the flying game (fwmav_pages in _config.yml)
+{
+  const WHERE = ['/index.html', '/projects/1_fwmav_hover/index.html'];
+  const NAMES = [[PAGES.targets[0], '3D page'], [PAGES.targets[1], 'Flying game (illustrative)']];
+  const found = Object.fromEntries(Object.entries(html).map(([r, h]) => [r, pagesLinks(h)]));
+  const withAny = Object.entries(found).filter(([, f]) => f.rows || f.links.length).map(([r]) => r);
+  const textOf = (h, href) => { const m = new RegExp(`<a\\b[^>]*href="?${href.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}"?[^>]*>([^<]*)</a>`).exec(h); return m ? entity(m[1]).trim() : null; };
+  if (PAGES.on) {
+    await S.check('fwmav-pages.links', `Links on: home and the flapping-wing project page each have one row with the two links (${PAGES.targets.join(', ')}), named "3D page" and "Flying game (illustrative)", same tab; no other page links there`, () => {
+      const rows = WHERE.map((r) => { const f = found[r] || { rows: 0, links: [] };
+        const names = NAMES.map(([href, name]) => textOf(html[r] || '', href) === name);
+        return { r, good: f.rows === 1 && f.links.length === 2 && f.links.map((l) => l.href).join() === PAGES.targets.join() && f.links.every((l) => !l.target && !l.rel) && names.every(Boolean),
+          say: `${pageUrl(r)}: ${f.rows} row, links ${f.links.map((l) => l.href).join(' ') || 'none'}, names ok ${names.every(Boolean)}` }; });
+      const others = withAny.filter((r) => !WHERE.includes(r)).map(pageUrl);
+      return ok(rows.every((x) => x.good) && !others.length, `${rows.map((x) => x.say).join('; ')}; other pages with such links: ${others.join(', ') || 'none'}`);
+    });
+    await S.check('fwmav-pages.release', 'Links to the 3D page and the game: must be off for a public build until the lab agrees and the two pages are hosted', () =>
+      ({ manual: true, detail: `fwmav_pages.enabled: true, base ${PAGES.base} (local preview): ${withAny.map(pageUrl).join(', ') || 'no page'} link to ${PAGES.targets.join(' and ')}. Set fwmav_pages.enabled: false before publishing, unless both pages are really public there.` }));
+  } else {
+    await S.check('fwmav-pages.links', 'Links off: no page of the build has the link row or any link to the 3D page or the game', () =>
+      ok(!withAny.length && !Object.values(html).some((h) => /fwmav-pages/.test(h)), `pages with the row or a link below ${PAGES.base}/: ${withAny.map(pageUrl).join(', ') || 'none'}`));
+  }
+  // The public configuration (tests/fixtures/_config.public.yml: fwmav_3d false, fwmav_pages off) is built by tests/build.mjs into <siteDir>_public.
+  const PUB = SITE + '_public';
+  await S.check('public-build.clean', 'Build with both switches off (the configuration for publishing): no link to the 3D page or the game, no 3D model, no three.js, the drawing on home', () => {
+    if (!existsSync(join(PUB, 'index.html'))) return { manual: true, detail: `no build at ${PUB} (node tests/build.mjs makes it); check by hand that a build with fwmav_3d: false and fwmav_pages.enabled: false has no such link or file` };
+    const pf = walk(PUB), ph = pf.filter((f) => f.endsWith('.html')).map((f) => [relative(PUB, f).split('\\').join('/'), readFileSync(f, 'utf8')]);
+    const linked = ph.filter(([, h]) => { const f = pagesLinks(h); return f.rows || f.links.length || /fwmav-pages/.test(h); }).map(([r]) => r);
+    const model = pf.filter((f) => /[\\/]assets[\\/]fwmav3d[\\/]/.test(f)).length, mention = ph.filter(([, h]) => /fwmav3d|three\.module|GLTFLoader|\.glb\b/i.test(h)).map(([r]) => r);
+    const homeP = ph.find(([r]) => r === 'index.html')?.[1] || '', projP = ph.find(([r]) => r === 'projects/1_fwmav_hover/index.html')?.[1] || '';
+    const drawing = /<figure[^>]*class="?fwmav-hero\b[\s\S]*?<svg/.test(homeP), other = pf.filter((f) => /\.(css|js|xml|json|txt)$/.test(f) && PAGES.targets.some((t) => readFileSync(f, 'utf8').includes(t))).map((f) => relative(PUB, f));
+    return ok(ph.length > 10 && !linked.length && !model && !mention.length && drawing && !!projP && !other.length,
+      `${ph.length} pages; with a link or the row: ${linked.join(', ') || 'none'}; files under /assets/fwmav3d/: ${model}; pages that mention the 3D files: ${mention.join(', ') || 'none'}; home shows the drawing: ${drawing}; other files (css, js, xml, json, txt) naming ${PAGES.targets.join(' or ')}: ${other.join(', ') || 'none'}`);
+  });
 }
 
 // ------------------------------------------------------------- browser checks: alt, headings, contrast, wording
