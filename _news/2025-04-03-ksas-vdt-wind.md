@@ -1,5 +1,6 @@
 ---
 layout: post
+title: Presentation at the KSAS 2025 Spring Conference
 date: 2025-04-03
 inline: true
 related_posts: false

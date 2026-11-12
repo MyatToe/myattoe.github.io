@@ -1,5 +1,6 @@
 ---
 layout: post
+title: Presentation at the KSAS 2023 Fall Conference
 date: 2023-11-15
 inline: true
 related_posts: false

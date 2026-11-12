@@ -1,5 +1,6 @@
 ---
 layout: post
+title: Presentation at the SASE 2024 Fall Conference
 date: 2024-10-17
 inline: true
 related_posts: false

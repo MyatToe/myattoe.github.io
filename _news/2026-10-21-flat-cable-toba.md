@@ -1,5 +1,6 @@
 ---
 layout: post
+title: Flat-cable design collaboration
 date: 2026-10-21
 inline: true
 related_posts: false
