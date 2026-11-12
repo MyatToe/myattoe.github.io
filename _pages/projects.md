@@ -17,6 +17,7 @@ horizontal: false
   .projects .card img { transition: transform 0.35s ease, filter 0.35s ease; filter: saturate(0.85); }
   .projects .card:hover img, .projects a:focus .card img { transform: scale(1.04); filter: saturate(1.1); }
   .projects .card { overflow: hidden; }
+  {% if site.fwmav_3d %}.projects .card img[height] { height: auto; } /* the still picture of the 3D model has width/height attributes: keep its shape */{% endif %}
   @media (prefers-reduced-motion: reduce) {
     .projects .card img { transition: none; }
     .projects .card:hover img, .projects a:focus .card img { transform: none; }

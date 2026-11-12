@@ -1,2 +1,5 @@
 # Force LF line endings, needed for Docker to work on Windows
 *.sh text eol=lf
+# Vendored libraries of the 3D vehicle block: keep the bytes exactly as published (SHA-256 in SECURITY.md)
+assets/fwmav3d/three-0.160.0/** -text
+assets/fwmav3d/meshoptimizer-1.3.0/** -text

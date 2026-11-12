@@ -703,6 +703,15 @@ jsonresume:
   - references
 
 # -----------------------------------------------------------------------------
+# 3D vehicle block (_includes/fwmav3d.liquid, files in assets/fwmav3d/)
+# -----------------------------------------------------------------------------
+# true  = local preview: the block and the page /preview-3d/ are built.
+# false = REQUIRED FOR A PUBLIC BUILD until the lab has given permission to show the CAD model.
+#         With false the include prints nothing and _plugins/fwmav3d_gate.rb keeps the model, three.js and
+#         the preview page out of the built site. (The files are still in this repository: see SECURITY.md.)
+fwmav_3d: true
+
+# -----------------------------------------------------------------------------
 # Visitors and contact form (both OFF until the codes below are filled in)
 # -----------------------------------------------------------------------------
 visitors:

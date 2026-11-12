@@ -238,6 +238,41 @@ function resolveLocal(path) {
     ({ ok: true, detail: `${comments.length} comments${comments.length ? ': ' + [...new Set(comments.map((c) => c.split(': ').slice(1).join(': ')))].slice(0, 8).join(' | ') : ''}`, data: comments }));
 }
 
+// ------------------------------------------------------------- 3D vehicle block gate (fwmav_3d in _config.yml)
+{
+  // FWMAV_3D=true|false says how the tested build was made when it did not use _config.yml alone (e.g. an extra --config file)
+  const on = process.env.FWMAV_3D ? process.env.FWMAV_3D === 'true' : /^fwmav_3d:\s*true\b/m.test(readFileSync(join(REPO, '_config.yml'), 'utf8'));
+  const assets = files.filter((f) => /[\\/]assets[\\/]fwmav3d[\\/]/.test(f)).map(rel);
+  const mentions = Object.entries(html).filter(([, h]) => /fwmav3d|three\.module|GLTFLoader|\.glb\b/i.test(h)).map(([r]) => pageUrl(r));
+  const preview = html['/preview-3d/index.html'];
+  const noindex = !!preview && /<meta name="?robots"? content="?noindex/i.test(preview);
+  const sitemap = existsSync(join(SITE, 'sitemap.xml')) ? readFileSync(join(SITE, 'sitemap.xml'), 'utf8') : '';
+  // the places that show the vehicle: home, the /projects/ card, the project page (3D on) or the drawing (3D off)
+  const home = html['/index.html'] || '', cards = html['/projects/index.html'] || '', proj = html['/projects/1_fwmav_hover/index.html'] || '';
+  const blocks = (h) => (h.match(/<figure[^>]*class="?fwmav3d\b/g) || []).length;
+  const drawing = /<figure[^>]*class="?fwmav-hero\b[\s\S]*?<svg/.test(home), oldCaption = /hover \(illustration\)/.test(home);
+  const many = Object.entries(html).filter(([, h]) => blocks(h) > 1).map(([r]) => pageUrl(r));
+  const cardPic = /card-800\.webp/.test(cards) ? 'still picture of the 3D model' : /fwmav-hover\.svg/.test(cards) ? 'drawing' : 'none';
+  if (on) {
+    await S.check('fwmav3d.places', '3D on: home and the flapping-wing project page show the 3D block (one live view per page at most), no drawing is left on home, the project card uses the still picture of the model with its alt text', () =>
+      ok(blocks(home) === 1 && !drawing && !oldCaption && blocks(proj) === 1 && !many.length && cardPic.startsWith('still') && !/fwmav-hover\.svg/.test(cards) && /alt="?3D model of the flapping-wing vehicle: a carbon frame with two membrane wings/.test(cards) && assets.some((f) => /card-800\.webp$/.test(f)),
+        `home: ${blocks(home)} block, drawing ${drawing}, drawing caption ${oldCaption}; project page: ${blocks(proj)} block; pages with more than one block: ${many.join(', ') || 'none'}; card picture: ${cardPic}`));
+  } else {
+    await S.check('fwmav3d.places', '3D off: home shows the drawing with its caption and the project card shows the drawing thumbnail, as before', () =>
+      ok(drawing && oldCaption && !blocks(home) && !blocks(proj) && cardPic === 'drawing',
+        `home: drawing ${drawing}, drawing caption ${oldCaption}, ${blocks(home)} 3D block; project page: ${blocks(proj)} 3D block; card picture: ${cardPic}`));
+  }
+  if (on) {
+    await S.check('fwmav3d.release', '3D vehicle block: must be off for a public build until the lab agrees to show the CAD model', () =>
+      ({ manual: true, detail: `fwmav_3d: true (local preview): ${assets.length} files under /assets/fwmav3d/, used on: ${mentions.join(', ') || 'no page'}. Set fwmav_3d: false before publishing.` }));
+    await S.check('fwmav3d.preview-hidden', 'The local preview page /preview-3d/ is not in the sitemap and asks search engines not to index it', () =>
+      ok(preview && noindex && !/preview-3d/.test(sitemap), `page built: ${!!preview}; noindex: ${noindex}; in sitemap.xml: ${/preview-3d/.test(sitemap)}`));
+  } else {
+    await S.check('fwmav3d.release', '3D vehicle block is off: no model, no three.js, no preview page and no reference to them anywhere in the build', () =>
+      ok(!assets.length && !mentions.length && !preview && !/preview-3d|fwmav3d/.test(sitemap), `files under /assets/fwmav3d/: ${assets.length}; pages that mention it: ${mentions.join(', ') || 'none'}; preview page built: ${!!preview}`));
+  }
+}
+
 // ------------------------------------------------------------- browser checks: alt, headings, contrast, wording
 const srv = await serve(SITE);
 const browser = await launch();

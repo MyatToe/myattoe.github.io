@@ -4,10 +4,18 @@ title: FWMAV hover control and system identification
 description: Embedded flight control for flapping-wing micro air vehicles, including the KUBeetle collaboration (2025–present, CSRL)
 img: assets/img/projects/fwmav-hover.svg
 img_alt: Drawing of a flapping-wing micro air vehicle in hover
+# While `fwmav_3d: true` in _config.yml the card shows this still picture of the 3D model instead of the drawing above.
+img_3d: assets/fwmav3d/card-800.webp
+img_3d_alt: "3D model of the flapping-wing vehicle: a carbon frame with two membrane wings"
 importance: 1
 category: current
 related_publications: false
 ---
+
+{% if site.fwmav_3d %}
+<style>.fwmav3d.project-3d { --fwmav3d-max-width: 640px; margin-bottom: 1.25rem; }</style>
+{% include fwmav3d.liquid class="project-3d" sizes="(min-width: 700px) 640px, 95vw" %}
+{% endif %}
 
 **Lab:** Control System Research Lab (CSRL), Konkuk University · **Advisor:** [Prof. Taesam Kang](https://sciprofiles.com/profile/2037377) · **Co-supervisor:** [Prof. Jungkeun Park](https://aeroeng.konkuk.ac.kr/aeroeng/11837/subview.do) · **Period:** 2025–present
 

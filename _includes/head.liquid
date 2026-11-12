@@ -27,6 +27,10 @@
   content="default-src 'none'; base-uri 'self'; object-src 'none'; form-action 'self' https://api.web3forms.com; script-src 'self' https://cdn.jsdelivr.net https://gc.zgo.at https://clustrmaps.com https://*.clustrmaps.com https://rf.revolvermaps.com __CSP_INLINE_HASHES__; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; img-src 'self' data: https://*.flagcounter.com https://cdn.jsdelivr.net https://github-stats-extended.vercel.app https://*.goatcounter.com https://clustrmaps.com https://*.clustrmaps.com https://rf.revolvermaps.com https://*.revolvermaps.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; connect-src 'self' https://api.web3forms.com https://*.goatcounter.com https://clustrmaps.com https://*.clustrmaps.com https://rf.revolvermaps.com; media-src 'self'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; upgrade-insecure-requests"
 >
 <meta name="referrer" content="strict-origin-when-cross-origin">
+{% if page.noindex %}
+  {% comment %} Local preview pages (noindex: true in the front matter) are kept out of search engines {% endcomment %}
+  <meta name="robots" content="noindex, nofollow">
+{% endif %}
 <style>
   :root {
     --max-content-width: {{ site.max_width | default: '930px' }};

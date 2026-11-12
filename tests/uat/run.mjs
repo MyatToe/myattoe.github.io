@@ -29,6 +29,9 @@ const PAGES = [
   ['cv', '/cv/'], ['blog-post', '/blog/2026/why-flapping-wings-are-hard-to-control/'], ['repositories', '/repositories/'],
   ['contact', '/contact/'], ['404', '/this-page-does-not-exist/'],
 ];
+// The local preview of the 3D vehicle block exists only while `fwmav_3d: true` in _config.yml
+const HAS_3D = existsSync(join(SITE, 'preview-3d', 'index.html'));
+if (HAS_3D) PAGES.push(['preview-3d', '/preview-3d/']);
 const BLOCK = ['*web3forms.com*', '*flagcounter.com*']; // Flag Counter: the map image is a real page-view counter, so tests must not load it
 const BLOCK_VARIANT = [...BLOCK, '*goatcounter.com*', '*gc.zgo.at*', '*clustrmaps.com*', '*revolvermaps.com*'];
 
@@ -331,6 +334,151 @@ if (vsrv) {
   await p.screenshot(join(SHOTS, 'mobile-home-menu-open.png'));
   await S.check('mobile.navbar', 'Mobile: navbar collapses behind a toggle button and opens on tap', () =>
     ok(n0.toggler && !n0.menuVisible && n1.menuVisible && n1.expanded === 'true' && n1.links >= 5, `toggler visible ${n0.toggler}; collapsed menu visible ${n0.menuVisible}; after tap: visible ${n1.menuVisible}, aria-expanded ${n1.expanded}, ${n1.links} links`));
+  await p.close();
+}
+
+// ------------------------------------------------------------- 3D vehicle block (/preview-3d/, only while fwmav_3d: true)
+if (HAS_3D) {
+  const URL3D = srv.url + '/preview-3d/';
+  const HEAVY = /three\.module|GLTFLoader|BufferGeometryUtils|RoomEnvironment|meshopt|scene\.js|\.glb/;   // everything except the poster and the starter
+  const settled = (p) => p.waitFor(`(() => { const s = document.querySelector('.fwmav3d')?.dataset.state; return s === 'live' || s === 'poster' ? s : null; })()`, 30000);
+  const stageBox = (p) => p.eval(`(() => { const r = document.querySelector('.fwmav3d__stage').getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; })()`);
+  const shot = async (p) => (await p.send('Page.captureScreenshot', { format: 'png', clip: { ...(await stageBox(p)), scale: 1 } })).data;
+  const noGL = { manual: true, detail: 'this test browser has no WebGL, so the block stayed on the poster; check by hand in a normal browser' };
+
+  // --- normal visit: live view, clean console, everything from this site
+  const p = await newPage();
+  await p.media([{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'no-preference' }]);
+  p.resetLog(); await p.goto(URL3D);
+  const box0 = await stageBox(p);
+  const state = await settled(p);
+  await sleep(1200);
+  const c = classify(p.log);
+  const heavy = p.log.responses.filter((r) => HEAVY.test(r.url));
+  const foreign = p.log.requests.filter((r) => /fwmav3d|three|gltf|glb|meshopt/i.test(r.url) && !isLocal(r.url));
+  const box1 = await stageBox(p);
+  await p.screenshot(join(SHOTS, 'desktop-preview-3d-live.png'), { captureBeyondViewport: false });
+  await S.check('fwmav3d.clean', '/preview-3d/ after the 3D view has loaded: 0 console errors, 0 exceptions, 0 CSP violations, 0 failed requests, every 3D file from this site', () =>
+    ok(state && !c.firstErr.length && !c.exceptions.length && !c.csp.length && !c.failed1.length && !foreign.length,
+      `state "${state}"; ${c.firstErr.length} errors, ${c.exceptions.length} exceptions, ${c.csp.length} CSP, ${c.failed1.length} failed, ${foreign.length} off-site 3D requests; 3D files: ${heavy.length}, ${Math.round(heavy.reduce((n, r) => n + (r.encoded || 0), 0) / 1024)} kB${c.firstErr.length || c.exceptions.length || c.csp.length ? ': ' + short([...c.exceptions, ...c.firstErr, ...c.csp.map((x) => x.text || JSON.stringify(x.details).slice(0, 200))]) : ''}`));
+  await S.check('fwmav3d.no-shift', 'The block keeps its size from the first paint to the live view (poster has width/height, nothing moves)', () =>
+    ok(Math.abs(box0.height - box1.height) < 1 && Math.abs(box0.y - box1.y) < 1 && box0.height > 50, `stage ${Math.round(box0.width)}x${Math.round(box0.height)} at y ${Math.round(box0.y)} -> ${Math.round(box1.width)}x${Math.round(box1.height)} at y ${Math.round(box1.y)}`));
+  if (state === 'live') {
+    const a = await shot(p); await sleep(250); const b = await shot(p);
+    await S.check('fwmav3d.motion', 'The wings move (two pictures of the live view, 0.25 s apart, differ)', () => ok(a !== b, a !== b ? 'frames differ' : 'frames identical'));
+    const acc = await p.eval(`(() => { const c = document.querySelector('.fwmav3d canvas'), i = document.querySelector('.fwmav3d__poster'), f = document.querySelector('.fwmav3d');
+      c.focus(); return { role: c.getAttribute('role'), label: c.getAttribute('aria-label'), tab: c.tabIndex, focused: document.activeElement === c, alt: i.getAttribute('alt'), caption: f.querySelector('figcaption').innerText.trim() }; })()`);
+    await p.key('Tab', 'Tab', 9); await sleep(150);
+    const left = await p.eval(`document.activeElement !== document.querySelector('.fwmav3d canvas')`);
+    await S.check('fwmav3d.a11y', 'Live view has a text alternative and a caption, can be reached with the keyboard and Tab leaves it again', () =>
+      ok(acc.role === 'img' && acc.label && acc.label.length > 20 && acc.alt && acc.tab === 0 && acc.focused && left && /drag to rotate/.test(acc.caption),
+        `role=${acc.role}, aria-label "${acc.label}", poster alt "${acc.alt}", focusable ${acc.focused}, Tab leaves the canvas ${left}, caption "${acc.caption}"`));
+  } else {
+    await S.check('fwmav3d.motion', 'The wings move', () => noGL);
+    await S.check('fwmav3d.a11y', 'Live view: text alternative, keyboard', () => noGL);
+  }
+  await p.close();
+
+  // --- reduced motion: still picture, but a drag still turns the model
+  {
+    const q = await newPage();
+    await q.media([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+    await open(q, URL3D, 0);
+    const st = await settled(q); await sleep(800);
+    if (st === 'live') {
+      const a = await shot(q); await sleep(400); const b = await shot(q);
+      const bx = await stageBox(q), y = bx.y + bx.height / 2, x = bx.x + bx.width / 2;
+      await q.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+      await q.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
+      for (let i = 1; i <= 6; i++) await q.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x + i * 25, y, button: 'left', buttons: 1 });
+      await q.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x + 150, y, button: 'left', clickCount: 1 });
+      await sleep(400);
+      const d = await shot(q);
+      await S.check('fwmav3d.reduced-motion', 'prefers-reduced-motion: no flapping and no turning (two pictures 0.4 s apart are identical), a drag still turns the model', () =>
+        ok(a === b && d !== b, `still: ${a === b}; changed by the drag: ${d !== b}`));
+    } else await S.check('fwmav3d.reduced-motion', 'prefers-reduced-motion: still picture, still draggable', () => noGL);
+    await q.close();
+  }
+
+  // --- Save-Data: poster only, the 3D code and the model are never requested
+  {
+    const q = await newPage();
+    await q.send('Page.addScriptToEvaluateOnNewDocument', { source: `Object.defineProperty(navigator, 'connection', { configurable: true, get: () => ({ saveData: true, effectiveType: '4g' }) });` });
+    await open(q, URL3D, 0);
+    const st = await settled(q); await sleep(1500);
+    const r = await q.eval(`(() => { const f = document.querySelector('.fwmav3d'), i = f.querySelector('.fwmav3d__poster'); return { canvas: !!f.querySelector('canvas'), poster: i.complete && i.naturalWidth > 0 && getComputedStyle(i).opacity === '1' }; })()`);
+    const got = q.log.requests.filter((x) => HEAVY.test(x.url));
+    await S.check('fwmav3d.save-data', 'Save-Data: the poster stays, no canvas, and three.js / the model are not requested', () =>
+      ok(st === 'poster' && r.poster && !r.canvas && !got.length, `state "${st}", poster shown ${r.poster}, canvas ${r.canvas}, heavy requests ${got.length}`));
+    await q.close();
+  }
+
+  // --- phone: a vertical swipe that starts on the 3D view scrolls the page
+  {
+    const q = await newPage();
+    await q.viewport(390, 420, true, 2);
+    await open(q, URL3D, 0);
+    await settled(q); await sleep(600);
+    const bx = await stageBox(q);
+    const y0 = await q.eval('window.scrollY');
+    const tx = Math.round(bx.x + bx.width / 2), ty = Math.round(bx.y + bx.height / 2);
+    await q.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: tx, y: ty }] });
+    for (let i = 1; i <= 10; i++) { await q.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: tx, y: ty - i * 12 }] }); await sleep(16); }
+    await q.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await sleep(500);
+    const y1 = await q.eval('window.scrollY');
+    const room = await q.eval('document.documentElement.scrollHeight - innerHeight');
+    await S.check('fwmav3d.touch-scroll', 'Phone (390 px): a vertical swipe on the 3D view scrolls the page (the view does not capture it)', () =>
+      ok(room > 60 && y1 - y0 > 40, `scrollY ${y0} -> ${y1} (page can scroll ${room} px)`));
+    await q.close();
+  }
+}
+
+// ------------------------------------------------------------- where the vehicle picture is shown: home, /projects/ card, project page
+// fwmav_3d: true  -> home and the project page show the live 3D block, the project card a still picture of the 3D model
+// fwmav_3d: false -> the drawing everywhere (inline SVG on home, the SVG thumbnail on the card), no 3D file requested
+{
+  const settled = (p) => p.waitFor(`(() => { const s = document.querySelector('.fwmav3d')?.dataset.state; return s === 'live' || s === 'poster' ? s : null; })()`, 30000);
+  const count = (p) => p.eval(`(() => { const f = document.querySelector('.fwmav3d'), c = f && f.querySelector('canvas'), r = c && c.getBoundingClientRect();
+    return { blocks: document.querySelectorAll('.fwmav3d').length, canvases: document.querySelectorAll('.fwmav3d canvas').length, canvas: r ? Math.round(r.width) + 'x' + Math.round(r.height) : 'none', shown: !!c && getComputedStyle(c).opacity === '1' && r.width > 100 && r.height > 50,
+      caption: f ? f.querySelector('figcaption').innerText.trim() : '', drawing: document.querySelectorAll('figure.fwmav-hero svg').length, oldCaption: /hover \\(illustration\\)/.test(document.body.innerText), sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth }; })()`);
+  const card = (p) => p.eval(`(() => { const i = document.querySelector('a[href$="/projects/1_fwmav_hover/"] .card img'); if (!i) return null; const r = i.getBoundingClientRect();
+    return { src: i.currentSrc || i.src, alt: i.alt, loaded: i.complete && i.naturalWidth > 0, natural: i.naturalWidth + 'x' + i.naturalHeight, ratio: r.height ? +(r.width / r.height).toFixed(2) : 0 }; })()`);
+  const p = await newPage();
+  await p.media([{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'no-preference' }]);
+  if (HAS_3D) {
+    for (const [id, path, what] of [['fwmav3d.home', '/', 'Home'], ['fwmav3d.project-page', '/projects/1_fwmav_hover/', 'Flapping-wing project page']]) {
+      p.resetLog(); await p.goto(srv.url + path);
+      const state = await settled(p); await sleep(1200);
+      const c = classify(p.log), n = await count(p);
+      const foreign = p.log.requests.filter((r) => /fwmav3d|three|gltf|glb|meshopt/i.test(r.url) && !isLocal(r.url));
+      const clean = !c.firstErr.length && !c.exceptions.length && !c.csp.length && !c.failed1.length && !foreign.length;
+      await S.check(id, `${what}: the 3D block is shown instead of the drawing (one block, the canvas appears, the block's caption, the drawing and its caption are gone), 0 console errors, 0 exceptions, 0 CSP violations, 0 failed requests`, () =>
+        state === 'poster' && n.blocks === 1 && !n.drawing && !n.oldCaption && clean
+          ? { manual: true, detail: 'this test browser has no WebGL, so the block stayed on the poster (1 block, no drawing, 0 errors); check the live view by hand in a normal browser' }
+          : ok(state === 'live' && n.blocks === 1 && n.canvases === 1 && n.shown && !n.drawing && !n.oldCaption && /^3D model of the flapping-wing vehicle/.test(n.caption) && !n.sideways && clean,
+            `state "${state}"; blocks ${n.blocks}, canvas ${n.canvas} (shown ${n.shown}); drawings ${n.drawing}; drawing caption ${n.oldCaption}; caption "${n.caption}"; sideways scroll ${n.sideways}; ${c.firstErr.length} errors, ${c.exceptions.length} exceptions, ${c.csp.length} CSP, ${c.failed1.length} failed, ${foreign.length} off-site 3D requests${c.firstErr.length || c.exceptions.length || c.csp.length ? ': ' + short([...c.exceptions, ...c.firstErr, ...c.csp.map((x) => x.text || JSON.stringify(x.details).slice(0, 200))]) : ''}`));
+    }
+    await open(p, srv.url + '/projects/');
+    const k = await card(p), n = await count(p);
+    await S.check('fwmav3d.card', '/projects/: the flapping-wing card shows a still picture of the 3D model (loaded, 8:5, alt text) and no live view', () =>
+      ok(k && /\/assets\/fwmav3d\/card-800\.webp/.test(k.src) && k.loaded && k.natural === '800x500' && Math.abs(k.ratio - 1.6) < 0.03 && /^3D model of the flapping-wing vehicle/.test(k.alt) && !n.blocks,
+        k ? `src ${new URL(k.src).pathname}, ${k.natural}, loaded ${k.loaded}, shown ${k.ratio}:1, alt "${k.alt}", live blocks on the page ${n.blocks}` : 'card picture not found'));
+  } else {
+    const HEAVY = /fwmav3d|three\.module|GLTFLoader|meshopt|\.glb/;
+    await open(p, srv.url + '/');
+    const n = await count(p), got = p.log.requests.filter((r) => HEAVY.test(r.url));
+    await S.check('home.drawing', 'Home (3D block off): the animated drawing with its caption is shown, no 3D block and no 3D file is requested', () =>
+      ok(n.drawing === 1 && n.oldCaption && !n.blocks && !got.length, `drawings ${n.drawing}; drawing caption ${n.oldCaption}; 3D blocks ${n.blocks}; 3D requests ${got.length}`));
+    await open(p, srv.url + '/projects/');
+    const k = await card(p), got2 = p.log.requests.filter((r) => HEAVY.test(r.url));
+    await S.check('projects.card-drawing', '/projects/ (3D block off): the flapping-wing card shows the drawing, no 3D file is requested', () =>
+      ok(k && /fwmav-hover\.svg/.test(k.src) && k.loaded && /^Drawing of/.test(k.alt) && !got2.length, k ? `src ${new URL(k.src).pathname}, loaded ${k.loaded}, alt "${k.alt}", 3D requests ${got2.length}` : 'card picture not found'));
+    await open(p, srv.url + '/projects/1_fwmav_hover/');
+    const m = await count(p), got3 = p.log.requests.filter((r) => HEAVY.test(r.url));
+    await S.check('project-page.no-3d', 'Flapping-wing project page (3D block off): no 3D block and no 3D file is requested', () =>
+      ok(!m.blocks && !got3.length, `3D blocks ${m.blocks}; 3D requests ${got3.length}`));
+  }
   await p.close();
 }
 
