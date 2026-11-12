@@ -1,16 +1,27 @@
-{%- comment -%} Copied from al_folio_core 1.0.15 _includes/projects.liquid (MIT licence). Only change: the thumbnail's alt text comes from img_alt in the project front matter, or else the project title (the gem uses "project thumbnail" for every card). After a theme upgrade, diff against the gem file and re-apply. {%- endcomment -%}
+{%- comment -%} Copied from al_folio_core 1.0.15 _includes/projects.liquid (MIT licence). Only change: the thumbnail's alt text comes from img_alt in the project front matter, or else the project title (the gem uses "project thumbnail" for every card); and a project with img_3d in its front matter shows that still picture of the 3D model while `fwmav_3d: true` in _config.yml (800 x 500, same 8:5 shape as the drawings). After a theme upgrade, diff against the gem file and re-apply. {%- endcomment -%}
+{% assign project_img = project.img %}
 {% assign project_img_alt = project.img_alt | default: project.title %}
+{% assign project_img_w = nil %}
+{% assign project_img_h = nil %}
+{% if site.fwmav_3d and project.img_3d %}
+  {% assign project_img = project.img_3d %}
+  {% assign project_img_alt = project.img_3d_alt | default: project_img_alt %}
+  {% assign project_img_w = 800 %}
+  {% assign project_img_h = 500 %}
+{% endif %}
 <div class="col">
   <a href="{% if project.redirect %}{{ project.redirect }}{% else %}{{ project.url | relative_url }}{% endif %}">
     <div class="card h-100 hoverable">
-      {% if project.img %}
+      {% if project_img %}
         {%
           include figure.liquid
           loading="eager"
-          path=project.img
+          path=project_img
           sizes = "250px"
           alt=project_img_alt
           class="card-img-top"
+          width=project_img_w
+          height=project_img_h
         %}
       {% endif %}
       <div class="card-body">
