@@ -1,0 +1,52 @@
+{% comment %}
+  3D view of the flapping-wing vehicle. Usage:  {% include fwmav3d.liquid %}
+  Optional: caption="..." (text under the view), class="..." (extra class on the figure).
+
+  Outputs nothing unless `fwmav_3d: true` in _config.yml (see the note there before a public build).
+
+  What the page loads up front: the poster image (AVIF, or WebP in older browsers; fixed width/height, so
+  nothing moves when it arrives), the inline CSS below and the small starter script. three.js and the model
+  are fetched later by the starter, only when the block is near the viewport and the browser is idle. The
+  poster stays when the visitor asked for reduced data, when WebGL is missing, or when JavaScript is off.
+
+  Security: every file comes from this site (assets/fwmav3d/, versions and hashes in SECURITY.md); no inline
+  script, no eval, no WebAssembly, so the Content-Security-Policy in head.liquid is unchanged.
+{% endcomment %}
+{%- if site.fwmav_3d -%}
+{%- assign fwmav3d_caption = include.caption | default: '3D model of the flapping-wing vehicle' -%}
+{%- unless fwmav3d_css_done -%}
+{%- assign fwmav3d_css_done = true %}
+<style>
+{% include fwmav3d.css -%}
+</style>
+<script type="module" src="{{ '/assets/fwmav3d/fwmav3d.js' | relative_url | bust_file_cache }}"></script>
+{%- endunless %}
+<figure
+  class="fwmav3d{% if include.class %} {{ include.class }}{% endif %}"
+  data-label="Interactive 3D model of the flapping-wing vehicle. Use the left and right arrow keys to turn it."
+>
+  <div class="fwmav3d__stage">
+    <picture>
+      <source
+        type="image/avif"
+        srcset="{{ '/assets/fwmav3d/poster-640.avif' | relative_url }} 640w, {{ '/assets/fwmav3d/poster-960.avif' | relative_url }} 960w, {{ '/assets/fwmav3d/poster-1280.avif' | relative_url }} 1280w"
+        sizes="(min-width: 960px) 900px, 100vw"
+      >
+      <img
+        class="fwmav3d__poster"
+        src="{{ '/assets/fwmav3d/poster-960.webp' | relative_url }}"
+        srcset="{{ '/assets/fwmav3d/poster-640.webp' | relative_url }} 640w, {{ '/assets/fwmav3d/poster-960.webp' | relative_url }} 960w, {{ '/assets/fwmav3d/poster-1280.webp' | relative_url }} 1280w"
+        sizes="(min-width: 960px) 900px, 100vw"
+        width="1280"
+        height="640"
+        alt="3D model of the flapping-wing vehicle: a carbon frame with two membrane wings"
+        decoding="async"
+      >
+    </picture>
+  </div>
+  <figcaption class="fwmav3d__caption">
+    {{- fwmav3d_caption -}}
+    <span class="fwmav3d__hint"> (drag to rotate)</span>
+  </figcaption>
+</figure>
+{% endif -%}

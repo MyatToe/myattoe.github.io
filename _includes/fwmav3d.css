@@ -1,0 +1,18 @@
+/* 3D vehicle block (_includes/fwmav3d.liquid). The stage keeps a fixed shape, so the page does not move when
+   the poster or the live view arrives. Change the shape with --fwmav3d-aspect on the figure or a parent. */
+.fwmav3d { margin: 0 auto 1.5rem; width: 100%; max-width: var(--fwmav3d-max-width, 900px); color: var(--global-text-color, #333); }
+.fwmav3d__stage { position: relative; width: 100%; aspect-ratio: var(--fwmav3d-aspect, 2 / 1); }
+.fwmav3d__poster, .fwmav3d__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fwmav3d__poster { object-fit: contain; transition: opacity 0.3s ease; }
+.fwmav3d__canvas { opacity: 0; transition: opacity 0.3s ease; cursor: grab; touch-action: pan-y; outline-offset: 2px; }
+.fwmav3d.is-live .fwmav3d__canvas { opacity: 1; }
+.fwmav3d.is-live .fwmav3d__poster { opacity: 0; }
+.fwmav3d.is-dragging .fwmav3d__canvas { cursor: grabbing; }
+.fwmav3d__canvas:focus-visible { outline: 2px solid var(--global-theme-color, #1f4e79); }
+.fwmav3d__caption { margin-top: 0.25rem; text-align: center; font-size: 0.9rem; color: var(--global-text-color, #333); opacity: 0.85; }
+/* "(drag to rotate)" is shown only with the live view; its space is always kept, so the caption does not move */
+.fwmav3d__hint { visibility: hidden; }
+.fwmav3d.is-live .fwmav3d__hint { visibility: visible; }
+/* dark page: a soft light behind the dark carbon frame, so its outline stays readable */
+html[data-theme="dark"] .fwmav3d__stage { background: radial-gradient(closest-side, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1) 55%, rgba(255, 255, 255, 0)); }
+@media (prefers-reduced-motion: reduce) { .fwmav3d__poster, .fwmav3d__canvas { transition: none; } }
