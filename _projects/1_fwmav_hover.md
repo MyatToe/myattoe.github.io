@@ -16,6 +16,7 @@ related_publications: false
 <style>.fwmav3d.project-3d { --fwmav3d-max-width: 640px; margin-bottom: 1.25rem; }</style>
 {% include fwmav3d.liquid class="project-3d" sizes="(min-width: 700px) 640px, 95vw" %}
 {% endif %}
+{% include fwmav_pages_links.liquid label="See more" class="project-more" %}
 
 **Lab:** Control System Research Lab (CSRL), Konkuk University · **Advisor:** [Prof. Taesam Kang](https://sciprofiles.com/profile/2037377) · **Co-supervisor:** [Prof. Jungkeun Park](https://aeroeng.konkuk.ac.kr/aeroeng/11837/subview.do) · **Period:** 2025–present
 

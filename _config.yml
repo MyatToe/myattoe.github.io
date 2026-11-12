@@ -241,6 +241,8 @@ exclude:
   - TEST_REPORT.md
   - _site_test/
   - _site_test_variant/
+  - _site_test_public/
+  - _site_combined/
 keep_files:
   - CNAME
   - .nojekyll
@@ -710,6 +712,21 @@ jsonresume:
 #         With false the include prints nothing and _plugins/fwmav3d_gate.rb keeps the model, three.js and
 #         the preview page out of the built site. (The files are still in this repository: see SECURITY.md.)
 fwmav_3d: true
+
+# -----------------------------------------------------------------------------
+# Links to the 3D page and the flying game (_includes/fwmav_pages_links.liquid)
+# -----------------------------------------------------------------------------
+# The 3D page and the illustrative flying game are separate static pages. They are not in this repository;
+# they are expected in a sub-folder of the same host: <base>/scroll/ and <base>/game/.
+# enabled: true  = local preview: home and the flapping-wing project page link to them.
+# enabled: false = REQUIRED FOR A PUBLIC BUILD until the lab has given permission to show the CAD model and
+#                  the two pages are really hosted under <base>. With false no link to them is built.
+#                  (_plugins/fwmav_pages_gate.rb: anything other than a plain `true` counts as false.)
+# base: the folder of the two pages on the host, starting with "/" and without a slash at the end.
+#       This is the one place on the website side; the pages' own way back is lib/site.js in their repository.
+fwmav_pages:
+  enabled: true
+  base: /fwmav
 
 # -----------------------------------------------------------------------------
 # Visitors and contact form (both OFF until the codes below are filled in)

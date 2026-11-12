@@ -1,0 +1,20 @@
+{%- comment -%}
+  Two plain links to the 3D page and the illustrative flying game. Usage:
+    {% include fwmav_pages_links.liquid %}                      (home: under the vehicle tile)
+    {% include fwmav_pages_links.liquid label="See more" %}     (a short word in front of the links)
+  Optional: class="..." (extra class on the row).
+
+  Outputs nothing unless `fwmav_pages.enabled: true` in _config.yml (see the note there before a public
+  build; _plugins/fwmav_pages_gate.rb makes the switch strict and checks `base`).
+
+  The two pages are separate static pages on the same host, in the folder `fwmav_pages.base`. Plain links,
+  same tab, no script, so the Content-Security-Policy is unchanged. The wording is the same wherever these
+  pages are named: "3D page" and "Flying game (illustrative)". Styles: _sass/_home_projects.scss (.fwmav-pages).
+{%- endcomment -%}
+{%- if site.fwmav_pages.enabled == true -%}
+<nav class="fwmav-pages{% if include.class %} {{ include.class }}{% endif %}" aria-label="3D page and flying game">
+  {%- if include.label %}<span class="fwmav-pages__label">{{ include.label }}</span>{% endif -%}
+  <a class="fwmav-pages__link" href="{{ site.fwmav_pages.base }}/scroll/">3D page</a>
+  <a class="fwmav-pages__link" href="{{ site.fwmav_pages.base }}/game/">Flying game (illustrative)</a>
+</nav>
+{%- endif -%}

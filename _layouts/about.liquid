@@ -56,11 +56,15 @@ layout: default
           {% endif %}
         </div>
       {% endif %}
-      {% if site.fwmav_3d %}
-        {% include fwmav3d.liquid class="hero-3d" sizes="(min-width: 992px) 520px, 55vw" %}
-      {% else %}
-        {% include home_hover_drawing.liquid %}
-      {% endif %}
+      {%- comment -%} The vehicle tile and, under it, the two links to the 3D page and the flying game (only while `fwmav_pages.enabled: true` in _config.yml). {%- endcomment -%}
+      <div class="hero-vehicle">
+        {% if site.fwmav_3d %}
+          {% include fwmav3d.liquid class="hero-3d" sizes="(min-width: 992px) 520px, 55vw" %}
+        {% else %}
+          {% include home_hover_drawing.liquid %}
+        {% endif %}
+        {% include fwmav_pages_links.liquid class="hero-more" %}
+      </div>
     </div>
   </header>
 

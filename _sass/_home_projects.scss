@@ -237,6 +237,55 @@ html[data-theme="dark"] .hero .hero-3d .fwmav3d__stage {
 
 .hero .hero-3d .fwmav3d__caption { opacity: 1; }
 
+/* Links to the 3D page and the flying game (_includes/fwmav_pages_links.liquid, built only while
+   `fwmav_pages.enabled: true`). Small text links with the same arrow as the other "more" links: on home under
+   the vehicle tile, on the flapping-wing project page under the 3D view. Each link is a 44 px tap target. */
+.fwmav-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--ds-space-4);
+  margin: 0;
+  font-size: var(--ds-small);
+  line-height: 1.3;
+}
+
+.fwmav-pages .fwmav-pages__label { color: var(--global-text-color-light); }
+
+.fwmav-pages .fwmav-pages__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem; /* 44 px */
+  font-weight: 500;
+  color: var(--global-text-color);
+  text-decoration: none;
+}
+
+.fwmav-pages .fwmav-pages__link::after {
+  content: "\2192"; /* arrow, decoration only */
+  margin-left: 0.4em;
+}
+
+.fwmav-pages .fwmav-pages__link:hover,
+.fwmav-pages .fwmav-pages__link:focus-visible {
+  color: var(--global-theme-color);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.fwmav-pages .fwmav-pages__link:focus-visible {
+  outline: 3px solid var(--global-theme-color);
+  outline-offset: 3px;
+}
+
+.fwmav-pages.project-more {
+  justify-content: center;
+  max-width: 640px;
+  margin: -0.75rem auto 1.25rem;
+}
+
+.hero .hero-vehicle { min-width: 0; }
+
 .fwmav-hero svg { display: block; width: 100%; height: 100%; max-width: 340px; overflow: visible; }
 .fwmav-hero .accent { fill: var(--global-theme-color); }
 .fwmav-hero .cutout { fill: var(--ds-surface); }
