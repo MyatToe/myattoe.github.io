@@ -46,7 +46,7 @@
       {% capture entry_body %}
         {% if entry.url %}
           <h3 class="cv-entry-title title font-weight-bold">
-            <a href="{{ entry.url }}" target="_blank">{{ entry.name }}</a>
+            <a href="{{ entry.url }}" target="_blank" rel="noopener noreferrer">{{ entry.name }}</a>
           </h3>
         {% else %}
           <h3 class="cv-entry-title title font-weight-bold">{{ entry.name }}</h3>

@@ -11,8 +11,9 @@ contact_note: >
 description: >- # ">-" folds newlines and drops the trailing one (the theme puts this text inside a JSON-LD string, where a raw newline is invalid)
   PhD candidate in Aerospace Information Engineering at Konkuk University — flight control, system identification and flapping-wing micro air vehicles.
 footer_text: >
-  Powered by <a href="https://jekyllrb.com/" target="_blank">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio">al-folio</a> theme.
-  Hosted by <a href="https://pages.github.com/" target="_blank">GitHub Pages</a>.
+  Powered by <a href="https://jekyllrb.com/" target="_blank" rel="noopener noreferrer">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="noopener noreferrer">al-folio</a> theme.
+  Hosted by <a href="https://pages.github.com/" target="_blank" rel="noopener noreferrer">GitHub Pages</a>.
+  <a href="/privacy/">Privacy</a>.
 keywords: flight control, system identification, flapping-wing micro air vehicle, FWMAV, sliding mode control, LQR, flight dynamics simulation, digital twin
 lang: en # the language of your site (for example: en, fr, cn, ru, etc.)
 timezone: Asia/Seoul # dates of posts and news are read in Korean time

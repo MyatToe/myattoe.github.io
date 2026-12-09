@@ -22,9 +22,15 @@
   - frame-ancestors, report-uri and sandbox are ignored in <meta> CSP; see EDITING_GUIDE.md "Security & privacy".
 {% endcomment %}
 <!-- Security: Content Security Policy (site override, see comment above) -->
+{% comment %} Least privilege: a visitor-widget host is allowed only while its id is set in _config.yml (visitors.*) {% endcomment %}
+{% assign csp_v = site.visitors %}
+{% assign csp_gc = csp_v.goatcounter_code | default: '' | strip %}{% assign csp_cm = csp_v.clustrmaps_id | default: '' | strip %}{% assign csp_rv = csp_v.revolvermaps_id | default: '' | strip %}
+{% capture csp_script %}{% if csp_gc != '' %} https://gc.zgo.at{% endif %}{% if csp_cm != '' %} https://clustrmaps.com https://*.clustrmaps.com{% endif %}{% if csp_rv != '' %} https://rf.revolvermaps.com{% endif %}{% endcapture %}
+{% capture csp_img %}{% if csp_gc != '' %} https://*.goatcounter.com{% endif %}{% if csp_cm != '' %} https://clustrmaps.com https://*.clustrmaps.com{% endif %}{% if csp_rv != '' %} https://rf.revolvermaps.com https://*.revolvermaps.com{% endif %}{% endcapture %}
+{% capture csp_connect %}{% if csp_gc != '' %} https://*.goatcounter.com{% endif %}{% if csp_cm != '' %} https://clustrmaps.com https://*.clustrmaps.com{% endif %}{% if csp_rv != '' %} https://rf.revolvermaps.com{% endif %}{% endcapture %}
 <meta
   http-equiv="Content-Security-Policy"
-  content="default-src 'none'; base-uri 'self'; object-src 'none'; form-action 'self' https://api.web3forms.com; script-src 'self' https://cdn.jsdelivr.net https://gc.zgo.at https://clustrmaps.com https://*.clustrmaps.com https://rf.revolvermaps.com __CSP_INLINE_HASHES__; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; img-src 'self' data: https://*.flagcounter.com https://cdn.jsdelivr.net https://github-stats-extended.vercel.app https://*.goatcounter.com https://clustrmaps.com https://*.clustrmaps.com https://rf.revolvermaps.com https://*.revolvermaps.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; connect-src 'self' https://api.web3forms.com https://*.goatcounter.com https://clustrmaps.com https://*.clustrmaps.com https://rf.revolvermaps.com; media-src 'self'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; upgrade-insecure-requests"
+  content="default-src 'none'; base-uri 'self'; object-src 'none'; form-action 'self' https://api.web3forms.com; script-src 'self' https://cdn.jsdelivr.net{{ csp_script }} __CSP_INLINE_HASHES__; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; img-src 'self' data: https://*.flagcounter.com https://cdn.jsdelivr.net https://github-stats-extended.vercel.app{{ csp_img }}; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; connect-src 'self' https://api.web3forms.com{{ csp_connect }}; media-src 'self'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; upgrade-insecure-requests"
 >
 <meta name="referrer" content="strict-origin-when-cross-origin">
 {% if page.noindex %}

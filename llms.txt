@@ -1,6 +1,6 @@
 # Myat Toe
 
-> PhD candidate in Aerospace Information Engineering at Konkuk University (Seoul), Control System Research Lab (CSRL), advisor Prof. Taesam Kang. Research: flight control and system identification of flapping-wing micro air vehicles (motor-directly-driven FWMAV with extension springs, about 20 g); earlier UAM tiltrotor flight dynamics, flight control, flight dynamics simulation, vehicle digital twins; M.Tech in Systems and Control Engineering (IIT Bombay), sliding-mode control.
+> PhD candidate in Aerospace Information Engineering at Konkuk University (Seoul), Control System Research Lab (CSRL), advisor Prof. Taesam Kang. Research: flight control and system identification of flapping-wing micro air vehicles (motor-directly-driven FWMAV with extension springs, about 22 g); earlier UAM tiltrotor flight dynamics, flight control, flight dynamics simulation, vehicle digital twins; M.Tech in Systems and Control Engineering (IIT Bombay), sliding-mode control.
 
 ## Pages
 - [About](https://myattoe.github.io/): biography and research interests

@@ -439,9 +439,9 @@ for (const mode of ['light', 'dark']) {
   const kp2 = find(/KP2-?c/g);
   await S.check('wording.11-8kg', 'Flight-test aircraft is the 11.8 kg KP2-c (11.8 kg present; no other kg figure)', () =>
     ok(kg.length && !kgOther.length, `"11.8 kg" ${kg.length - kgOther.length}x; KP2-c ${kp2.length}x; other kg values: ${kgOther.map((h) => `${h.path} "${h.match}"`).join(', ') || 'none'}`));
-  const gOther = grams.filter((h) => !/\b(20|100)\s?g$/.test(h.match.trim()));
-  await S.check('wording.20g', 'FWMAV mass stated as about 20 g (MAVs < 100 g); no other gram figures', () =>
-    ok(find(/about 20\s?g\b/gi).length && !gOther.length, `"about 20 g" ${find(/about 20\s?g\b/gi).length}x; other gram values: ${gOther.map((h) => `${h.path} "${h.ctx}"`).slice(0, 4).join(' || ') || 'none'}`));
+  const gOther = grams.filter((h) => !/\b(22|100)\s?g$/.test(h.match.trim()));
+  await S.check('wording.22g', 'FWMAV mass stated as about 22 g (measured 22.3 g; MAVs < 100 g); no other gram figures', () =>
+    ok(find(/about 22\s?g\b/gi).length && !gOther.length, `"about 22 g" ${find(/about 22\s?g\b/gi).length}x; other gram values: ${gOther.map((h) => `${h.path} "${h.ctx}"`).slice(0, 4).join(' || ') || 'none'}`));
   // facts from the git history that should be visible
   const has = (re, field = 'all') => corpus.filter((c) => re.test(c[field])).map((c) => c.path);
   const facts = [
