@@ -22,7 +22,7 @@ Insects hover with remarkable precision. Reproducing this with a flapping-wing m
 
 **6. Weight budget and custom avionics.** Every gram counts: the total mass must stay below the cycle-averaged lift, with margin left for control. Off-the-shelf flight controllers are too heavy, so the avionics are built on a **custom lightweight flight-control circuit board** that integrates the microcontroller, the IMU, the motor drivers and the radio receiver. A lighter board leaves more **thrust margin** for control, but it limits sensor quality, computing power and electrical noise isolation.
 
-**7. Real-time embedded implementation.** Sensor sampling, state estimation and control must run on the microcontroller at a fixed loop rate within a tight power budget. The sampling must also be fast enough relative to the wingbeat frequency to avoid **aliasing**. Battery voltage sag further changes the flapping frequency and the available thrust.
+**7. Real-time embedded implementation.** Sensor sampling, state estimation and control must run on the microcontroller at a fixed loop rate within a tight power budget. The sampling must also be fast enough relative to the wingbeat frequency to avoid **aliasing**. Battery voltage sag further reduces the stroke amplitude and the available thrust (in crank-driven designs it also changes the flapping frequency).
 
 In future posts I will discuss cycle-averaged modelling, system identification and flight-test methods at a general level.
 
