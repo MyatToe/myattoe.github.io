@@ -726,7 +726,7 @@ fwmav_3d: true
 # base: the folder of the two pages on the host, starting with "/" and without a slash at the end.
 #       This is the one place on the website side; the pages' own way back is lib/site.js in their repository.
 fwmav_pages:
-  enabled: true
+  enabled: false
   base: /fwmav
 
 # -----------------------------------------------------------------------------
