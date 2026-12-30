@@ -28,8 +28,8 @@ Micro air vehicles (MAVs) typically weigh less than 100 g. Our vehicle is a **mo
 - **Control design:** LQR / LQI and PD controllers for attitude and hover.
 - **Force and moment measurement:** six-axis force/torque sensor (load cell) tests to measure thrust and control moments.
 - **Mechanism tests:** tests of a yaw-bias mechanism.
-- **Flight tests:** string flight tests and hand-release flight tests.
-- **System identification:** a framework that builds dynamic models from flight and force/torque-sensor data.
+- **Tests:** string-tethered tests and hand-release tests.
+- **System identification:** a framework that builds dynamic models from tethered-test and force/torque-sensor data.
 
 **NRF Basic Research Laboratory**
 
