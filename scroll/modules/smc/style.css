@@ -206,8 +206,9 @@
   .m-smc .smc-grid[data-active="3"] .smc-card:nth-child(3) .smc-enlarge, .m-smc .smc-grid[data-active="3"] .smc-card:nth-child(3) .smc-cap { display: none; }
   .m-smc .smc-card.is-active h3 { font-size: 0.82rem; padding-right: 5.6rem; }   /* room for the Enlarge button */
   .m-smc .smc-card.is-active .smc-cap { font-size: 0.64rem; }
-  .m-smc .smc-blk text { font-size: 0.66rem; }
-  .m-smc .smc-lbl { font-size: 0.62rem; }
+  .m-smc .smc-blk text { font-size: 0.74rem; }
+  .m-smc .smc-lbl { font-size: 0.72rem; }
+  .m-smc .smc-kicker { padding-right: 5.4rem; }   /* room for the page's Menu button (top right) */
   .m-smc .smc-card.is-active .smc-eq { grid-template-columns: 1fr; gap: 0.15rem; }
   .m-smc .smc-card.is-active .smc-eq .smc-eq-m { font-size: 0.95rem; }
   .m-smc.smc-zoom { padding: 0; }

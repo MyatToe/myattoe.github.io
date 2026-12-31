@@ -58,7 +58,7 @@
 @media (max-width: 767px) {
   .m-kubeetle .kb-wrap { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 1.2vh; padding: 1.5vh 3vw 3.5vh; }
   .m-kubeetle .kb-photo { flex: 0 0 auto; max-width: none; }
-  .m-kubeetle .kb-photo img { max-height: 26vh; aspect-ratio: 16 / 9; }
+  .m-kubeetle .kb-photo img { max-height: 20vh; aspect-ratio: 16 / 9; }   /* more room for the text panel */
   .m-kubeetle .kb-photo figcaption { font-size: 0.62rem; margin-top: 0.3rem; }
   .m-kubeetle .kb-panels { width: 100%; flex: 1 1 auto; min-height: 0; }
   .m-kubeetle .kb-panel, .m-kubeetle .kb-panel[data-s="0"] { position: absolute; top: 0; bottom: 0; transform: none; max-height: none; padding: 0.8rem 0.9rem; }

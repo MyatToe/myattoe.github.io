@@ -235,6 +235,7 @@
   .m-eom .eom-fig { order: 0; flex: 0 0 auto; padding: 0.5rem 0.4rem 0.4rem; display: block; }
   .m-eom .eom-svg { position: static; overflow-x: auto; overflow-y: hidden; padding-top: 2.2rem; }
   .m-eom .eom-svg svg { position: static; width: 100%; min-width: 27rem; height: auto; }   /* >= 12 px labels at 390 px (scrolls inside the card) */
+  .m-eom .eom-caplong { display: none; }   /* phones: keep only the "Illustrative" note; the colour key is in the diagram */
   .m-eom .eom-enlarge { top: 0.4rem; left: 0.5rem; }   /* left: the page's theme toggle sits top-right on phones */
   .m-eom figcaption { font-size: 0.62rem; margin-top: 0.3rem; padding: 0 0.3rem; }
   .m-eom .eom-src { display: none; }

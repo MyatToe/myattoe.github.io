@@ -130,7 +130,7 @@
   .m-vdt .vdt-wrap { padding: 0.8rem 0.8rem 0.6rem; gap: 0.4rem; max-height: 98vh; }
   .m-vdt .vdt-lead { display: none; }
   .m-vdt .vdt-kicker { display: none; }
-  .m-vdt .vdt-h2 { font-size: 1.1rem; margin-bottom: 0; }
+  .m-vdt .vdt-h2 { font-size: 1.1rem; margin-bottom: 0; padding-right: 5.4rem; min-height: 2.4rem; }   /* room for the page's Menu button (top right) */
   .m-vdt .vdt-enlarge { top: 0; right: 0; }
   .m-vdt .vdt-svg svg { inset: 2.3rem 0 0 0; height: calc(100% - 2.3rem); }
   .m-vdt.vdt-zoom { padding: 0; }
