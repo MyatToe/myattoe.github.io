@@ -45,6 +45,9 @@ test('fwmav_pages gate: only a plain `enabled: true` turns the links on', () => 
   for (const [i, out] of gate(off).entries()) assert.deepEqual(out, { enabled: false }, off[i]);
   assert.deepEqual(gate(['fwmav_pages: {enabled: true, base: /fwmav}', 'fwmav_pages: {enabled: true, base: "/fwmav/"}', 'fwmav_pages: {enabled: true, base: /labs/fwmav-3d}']),
     [{ enabled: true, base: '/fwmav' }, { enabled: true, base: '/fwmav' }, { enabled: true, base: '/labs/fwmav-3d' }]);
+  // root: true (exactly) = the pages are at the root of the host: links become /scroll/ and /game/; it does not switch anything on by itself
+  assert.deepEqual(gate(['fwmav_pages: {enabled: true, root: true}', 'fwmav_pages: {enabled: true, root: true, base: "https://example.org"}', 'fwmav_pages: {enabled: false, root: true}', 'fwmav_pages: {root: true}']),
+    [{ enabled: true, base: '' }, { enabled: true, base: '' }, { enabled: false }, { enabled: false }]);
 });
 
 test('fwmav_pages gate: a base that is not a folder on this host stops the build', () => {

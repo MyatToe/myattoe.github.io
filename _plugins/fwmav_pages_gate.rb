@@ -27,6 +27,13 @@ module FwmavPagesGate
       return
     end
 
+    # `root: true` (exactly): the two pages sit at the root of this host (/scroll/, /game/), as on the public
+    # host since 2026-12-31 (set in _config.deploy.yml). `base` is then not used.
+    if site.config[KEY]["root"] == true
+      site.config[KEY] = { "enabled" => true, "base" => "" }
+      return
+    end
+
     base = site.config[KEY]["base"].to_s.sub(%r{/+\z}, "")
     unless base.match?(BASE_RE) && !base.split("/").include?("..")
       raise Jekyll::Errors::FatalException,

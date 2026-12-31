@@ -2,8 +2,14 @@
 # On the public host the 3D scroll page is the front page (/) and this Jekyll site sits under /site/.
 # Local previews and the test suites keep using _config.yml alone (site at /).
 baseurl: "/site"
-# Same text as in _config.yml; only the Privacy link carries the /site prefix (this text is not passed through Liquid).
+# Same text as in _config.yml, but the Privacy link carries the /site prefix and a link to the front page is added
+# (this text is not passed through Liquid).
 footer_text: >
   Powered by <a href="https://jekyllrb.com/" target="_blank" rel="noopener noreferrer">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="noopener noreferrer">al-folio</a> theme.
   Hosted by <a href="https://pages.github.com/" target="_blank" rel="noopener noreferrer">GitHub Pages</a>.
-  <a href="/site/privacy/">Privacy</a>.
+  <a href="/site/privacy/">Privacy</a>. <a href="/">3D front page</a>.
+# Links back to the 3D scroll page and the game, which sit at the root of the host (/scroll/, /game/): the big entry
+# on the home page and the small row on the flapping-wing project page (_plugins/fwmav_pages_gate.rb, `root: true`).
+fwmav_pages:
+  enabled: true
+  root: true
