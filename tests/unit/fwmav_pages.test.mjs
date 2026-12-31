@@ -89,7 +89,10 @@ test('fwmav_pages: the include is used on home and the flapping-wing project pag
   assert.match(read('_layouts/about.liquid'), /\{% include fwmav_scroll_entry\.liquid %\}/);
   assert.doesNotMatch(read('_layouts/about.liquid'), /include fwmav_pages_links/, 'home has the big entry, not the small row as well');
   assert.match(read('_projects/1_fwmav_hover.md'), /\{% include fwmav_pages_links\.liquid label="See more" class="project-more" %\}/);
-  for (const f of ['_includes/header.liquid', '_data/socials.yml', '_pages/projects.md', '_pages/about.md']) if (existsSync(join(REPO, f))) assert.doesNotMatch(read(f), /fwmav_pages/, f);
+  for (const f of ['_data/socials.yml', '_pages/projects.md', '_pages/about.md']) if (existsSync(join(REPO, f))) assert.doesNotMatch(read(f), /fwmav_pages/, f);
+  // top menu (owner, 2026-12-31): one "3D page" item, only inside the same switch, plain same-tab link
+  if (existsSync(join(REPO, '_includes/header.liquid'))) { const h = read('_includes/header.liquid'); const m = [...h.matchAll(/\{% if site\.fwmav_pages\.enabled == true %\}\s*<li class="nav-item nav-item-3d">\s*<a class="nav-link" href="\{\{ site\.fwmav_pages\.base \}\}\/scroll\/">3D page<\/a>\s*<\/li>\s*\{% endif %\}/g)];
+    assert.equal(m.length, 1, 'one menu item, inside the switch'); assert.equal((h.match(/fwmav_pages\.base/g) || []).length, 1, 'no other link to the 3D page in the header'); }
   const cfg = read('_config.yml'), at = cfg.indexOf('\nfwmav_pages:');
   assert.ok(at > 0, 'fwmav_pages block in _config.yml');
   assert.match(cfg.slice(at - 1400, at), /REQUIRED FOR A PUBLIC BUILD/, 'warning comment above the block');
