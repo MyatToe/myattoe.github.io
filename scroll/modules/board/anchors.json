@@ -1,0 +1,135 @@
+{
+ "unit": "cm",
+ "frame": "board GLB frame (Y up, F.Cu = +y)",
+ "anchors": {
+  "mcu": {
+   "pos": [
+    0.1,
+    -0.14,
+    -0.09
+   ],
+   "side": "bottom",
+   "refs": [
+    "STM2"
+   ]
+  },
+  "imu": {
+   "pos": [
+    0.0,
+    0.175,
+    0.0
+   ],
+   "side": "top",
+   "refs": [
+    "U3"
+   ]
+  },
+  "driver_left": {
+   "pos": [
+    -1.5663,
+    0.23,
+    -0.102
+   ],
+   "side": "top",
+   "refs": [
+    "U1"
+   ]
+  },
+  "driver_right": {
+   "pos": [
+    1.5762,
+    0.23,
+    -0.161
+   ],
+   "side": "top",
+   "refs": [
+    "U2"
+   ]
+  },
+  "memory": {
+   "pos": [
+    0.61,
+    0.19,
+    -0.645
+   ],
+   "side": "top",
+   "refs": [
+    "U4"
+   ]
+  },
+  "regulator": {
+   "pos": [
+    0.8963,
+    0.19,
+    0.465
+   ],
+   "side": "top",
+   "refs": [
+    "REG1"
+   ]
+  },
+  "receiver": {
+   "pos": [
+    -0.771,
+    0.08,
+    -0.9125
+   ],
+   "side": "top",
+   "refs": [
+    "1PIN1",
+    "1PIN2",
+    "J7",
+    "J8"
+   ]
+  },
+  "swd": {
+   "pos": [
+    -0.31,
+    0.08,
+    -1.005
+   ],
+   "side": "top",
+   "refs": [
+    "J1"
+   ]
+  },
+  "battery": {
+   "pos": [
+    0.01,
+    0.08,
+    0.985
+   ],
+   "side": "top",
+   "refs": [
+    "2pin1"
+   ]
+  },
+  "motor_left": {
+   "pos": [
+    -2.055,
+    0.08,
+    0.0
+   ],
+   "side": "top",
+   "refs": [
+    "2PINL1"
+   ]
+  },
+  "motor_right": {
+   "pos": [
+    2.055,
+    0.08,
+    -0.13
+   ],
+   "side": "top",
+   "refs": [
+    "2PINR1"
+   ]
+  }
+ },
+ "outline_cm": [
+  4.305,
+  0.16,
+  2.2
+ ]
+}

@@ -1,0 +1,281 @@
+/* Module "eom" — all selectors scoped under .m-eom. Relative units only.
+   v9 layout: a compact text strip on top (title column + step chips + the active step's equations / explanation)
+   and the control block diagram filling the rest of the viewport; an "Enlarge" dialog shows it full-screen. */
+.m-eom {
+  --eom-panel: rgba(20, 20, 24, 0.55);
+  --eom-panel-solid: rgba(24, 25, 29, 0.96);
+  --eom-border: rgba(138, 180, 224, 0.22);
+  --eom-text: #f1f3f5;
+  --eom-muted: #c4c9d0;
+  --eom-accent: #8ab4e0;
+  --eom-warm: #e0a458;
+  --eom-block-fill: rgba(138, 180, 224, 0.12);
+  --eom-block-stroke: #8ab4e0;
+  --eom-block-text: #f1f3f5;
+  --eom-edge: #c9d3dd;
+  --eom-packet: #ffffff;
+  --eom-hl-fill: rgba(224, 164, 88, 0.2);
+  --eom-btn-bg: rgba(138, 180, 224, 0.14);
+  --eom-btn-text: #f1f3f5;
+  --eom-chip: rgba(255, 255, 255, 0.05);
+  /* diagram bands: 1 command (warm) · 2 electrical (steel) · 3 mechanical/aero (green) · 4 sensing/feedback (violet, dashed) */
+  --eom-b1: #e0a458; --eom-b2: #8ab4e0; --eom-b3: #8fcaa1; --eom-b4: #b8a6dc;
+  --eom-b1f: rgba(224, 164, 88, 0.16); --eom-b2f: rgba(138, 180, 224, 0.16); --eom-b3f: rgba(143, 202, 161, 0.16); --eom-b4f: rgba(184, 166, 220, 0.16);
+  --eom-band-alpha: 0.42;
+  position: relative; width: 100%; height: 100%; min-height: 100vh; overflow: hidden;
+  color: var(--eom-text);
+  font: 400 1rem/1.5 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+/* studio + light: light frosted panel, navy fills */
+.m-eom[data-bg="studio"][data-theme="light"] {
+  --eom-panel: rgba(255, 255, 255, 0.82);
+  --eom-panel-solid: rgba(250, 251, 253, 0.98);
+  --eom-border: rgba(31, 78, 121, 0.16);
+  --eom-text: #1a1a1a;
+  --eom-muted: #5b6470;
+  --eom-accent: #1f4e79;
+  --eom-warm: #b9792c;
+  --eom-block-fill: #1f4e79;
+  --eom-block-stroke: #1f4e79;
+  --eom-block-text: #ffffff;
+  --eom-edge: #1f4e79;
+  --eom-packet: #e0a458;
+  --eom-hl-fill: #e0a458;
+  --eom-btn-bg: rgba(31, 78, 121, 0.1);
+  --eom-btn-text: #1f4e79;
+  --eom-chip: rgba(31, 78, 121, 0.05);
+  --eom-block-text: #1a1a1a;
+  --eom-b1: #b9792c; --eom-b2: #1f4e79; --eom-b3: #2f7d4f; --eom-b4: #6a4fa3;
+  --eom-b1f: rgba(224, 164, 88, 0.3); --eom-b2f: rgba(138, 180, 224, 0.34); --eom-b3f: rgba(143, 202, 161, 0.34); --eom-b4f: rgba(184, 166, 220, 0.34);
+  --eom-band-alpha: 0.5;
+}
+.m-eom[data-bg="studio"][data-theme="dark"] {
+  --eom-panel: rgba(32, 33, 35, 0.8);
+  --eom-panel-solid: rgba(30, 31, 34, 0.97);
+  --eom-border: rgba(138, 180, 224, 0.18);
+}
+
+.m-eom *, .m-eom *::before, .m-eom *::after { box-sizing: border-box; }
+.m-eom a { color: var(--eom-accent); }
+
+.m-eom .eom-wrap {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: stretch;
+  gap: 1.4vh; padding: 2vh 2.5vw;
+}
+.m-eom .eom-panel, .m-eom .eom-fig {
+  background: var(--eom-panel); border: 1px solid var(--eom-border); border-radius: 1rem;
+  backdrop-filter: blur(0.625rem); -webkit-backdrop-filter: blur(0.625rem);
+}
+
+/* ---- text strip ---- */
+.m-eom .eom-panel {
+  flex: 0 0 auto; display: grid; grid-template-columns: minmax(15rem, 23rem) minmax(0, 1fr); gap: 0.4rem 1.6rem;
+  padding: 0.85rem 1.3rem 0.8rem; max-height: 46vh; overflow: hidden;
+}
+.m-eom .eom-headcol { min-width: 0; }
+.m-eom .eom-kicker { margin: 0 0 0.25rem; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--eom-accent); }
+.m-eom .eom-h2 { margin: 0 0 0.4rem; font-size: clamp(1.15rem, 1.6vw, 1.5rem); line-height: 1.15; font-weight: 700; }
+.m-eom .eom-intro { margin: 0 0 0.45rem; font-size: 0.84rem; line-height: 1.4; color: var(--eom-muted); }
+.m-eom .eom-progress { margin: 0; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--eom-muted); }
+
+/* steps: the <li> are display:contents so their heads form one chip row and the active body sits below it */
+.m-eom .eom-steps { list-style: none; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.35rem 0.45rem; }
+.m-eom .eom-step { display: contents; }
+.m-eom .eom-head {
+  order: 0; display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.2rem 0.6rem 0.2rem 0.3rem;
+  border: 1px solid var(--eom-border); border-radius: 2rem; background: var(--eom-chip); transition: opacity 0.35s, border-color 0.35s;
+}
+.m-eom .eom-step.todo .eom-head { opacity: 0.5; }
+.m-eom .eom-step.active .eom-head { border-color: var(--eom-accent); }
+.m-eom .eom-num {
+  flex: none; width: 1.3rem; height: 1.3rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.7rem; font-weight: 700; color: #14161a; background: var(--eom-accent);
+}
+.m-eom .eom-step.done .eom-num, .m-eom .eom-step.todo .eom-num { background: transparent; color: var(--eom-accent); border: 1px solid var(--eom-accent); }
+.m-eom .eom-title { font-weight: 500; font-size: 0.8rem; line-height: 1.2; color: var(--eom-muted); white-space: nowrap; }
+.m-eom .eom-step.active .eom-title { font-weight: 700; color: var(--eom-accent); }
+.m-eom .eom-body {
+  order: 1; flex: 1 0 100%; min-width: 0; overflow: hidden; max-height: 0; opacity: 0;
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 1.4rem; align-items: start;
+  transition: max-height 0.45s ease, opacity 0.35s ease;
+}
+.m-eom .eom-step.active .eom-body { max-height: 36vh; opacity: 1; }
+.m-eom .eom-eqs { padding: 0.1rem 0 0; min-width: 0; }
+.m-eom .eom-eq { display: none; overflow-x: auto; overflow-y: hidden; font-size: 0.98rem; scrollbar-width: none; }
+.m-eom .eom-eq::-webkit-scrollbar { display: none; }
+.m-eom .eom-eq.shown { display: block; animation: eom-in 0.4s ease both; }
+.m-eom .eom-eq .katex-display { margin: 0.22rem 0; }
+.m-eom .eom-eq .katex-display > .katex { text-align: left; }
+.m-eom .eom-eq .katex { color: var(--eom-text); }
+.m-eom .eom-eq code { font-size: 0.8rem; color: var(--eom-muted); white-space: pre-wrap; }
+.m-eom .tt { transition: color 0.3s, background-color 0.3s; border-radius: 0.2rem; padding: 0 0.1em; }
+.m-eom .tt.hl { color: var(--eom-warm); background: rgba(224, 164, 88, 0.14); box-shadow: 0 0 0 0.12em rgba(224, 164, 88, 0.14); }
+.m-eom[data-bg="studio"][data-theme="light"] .tt.hl { background: rgba(224, 164, 88, 0.25); box-shadow: 0 0 0 0.12em rgba(224, 164, 88, 0.25); }
+.m-eom .eom-expl { margin: 0.3rem 0 0.1rem; font-size: 0.86rem; line-height: 1.42; color: var(--eom-text); }
+.m-eom .eom-expl.swap { animation: eom-in 0.35s ease both; }
+@keyframes eom-in { from { opacity: 0; transform: translateY(0.3rem); } to { opacity: 1; transform: none; } }
+
+/* ---- figure: fills the remaining height; the SVG fits its box (preserveAspectRatio meet) ---- */
+.m-eom .eom-fig { position: relative; flex: 1 1 auto; min-height: 0; margin: 0; padding: 0.8rem 1rem 0.6rem; display: flex; flex-direction: column; }
+.m-eom .eom-svg { position: relative; flex: 1 1 auto; min-height: 0; cursor: zoom-in; }
+.m-eom .eom-svg svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; font-family: inherit; }
+.m-eom figcaption { flex: 0 0 auto; margin: 0.45rem 0 0; font-size: 0.72rem; line-height: 1.35; color: var(--eom-muted); }
+.m-eom figcaption b { color: var(--eom-warm); font-weight: 500; }
+.m-eom .eom-capmain { display: block; }
+.m-eom .eom-src { display: block; margin-top: 0.15rem; font-size: 0.66rem; opacity: 0.9; }
+.m-eom .eom-enlarge {
+  position: absolute; z-index: 2; left: 0.8rem; top: 0.6rem; min-height: 2.1rem; padding: 0.3rem 0.75rem;
+  border: 1px solid var(--eom-border); border-radius: 2rem; background: var(--eom-btn-bg); color: var(--eom-btn-text);
+  font: 500 0.76rem/1 Roboto, system-ui, sans-serif; letter-spacing: 0.02em; cursor: pointer; transition: background 0.2s, border-color 0.2s;
+}
+.m-eom .eom-enlarge span { font-size: 0.95rem; vertical-align: -0.05em; }
+.m-eom .eom-enlarge:hover { border-color: var(--eom-accent); }
+.m-eom .eom-enlarge:focus-visible, .m-eom .eom-zoom-close:focus-visible, .m-eom .eom-zoom-stage:focus-visible { outline: 0.15rem solid var(--eom-accent); outline-offset: 0.15rem; }
+
+/* ---- diagram ---- */
+.m-eom .eom-edge { fill: none; stroke: var(--eom-edge); stroke-width: 1.8; transition: opacity 0.3s; }
+.m-eom .eom-edge.dashed { stroke-dasharray: 5 4; opacity: 0.85; }
+.m-eom .eom-arrowhead { fill: var(--eom-edge); }
+.m-eom .eom-edge.b1, .m-eom .eom-edge.b2 { stroke: var(--eom-edge); }
+.m-eom .eom-edge.b3 { stroke: var(--eom-b3); }
+.m-eom .eom-edge.b4 { stroke: var(--eom-b4); }
+.m-eom .eom-arrowhead.b3 { fill: var(--eom-b3); }
+.m-eom .eom-arrowhead.b4 { fill: var(--eom-b4); }
+.m-eom .eom-band { stroke: none; opacity: var(--eom-band-alpha); }
+.m-eom .eom-band.b1 { fill: var(--eom-b1f); } .m-eom .eom-band.b2 { fill: var(--eom-b2f); } .m-eom .eom-band.b3 { fill: var(--eom-b3f); } .m-eom .eom-band.b4 { fill: var(--eom-b4f); }
+.m-eom .eom-bandlbl { fill: var(--eom-muted); font-weight: 500; letter-spacing: 0.1em; opacity: 0.9; }
+.m-eom .eom-group { fill: none; stroke: var(--eom-accent); stroke-width: 1.4; stroke-dasharray: 7 5; opacity: 0.8; }
+.m-eom .eom-grouplbl { fill: var(--eom-accent); font-weight: 500; letter-spacing: 0.1em; }
+.m-eom .eom-edge.thin { stroke-width: 1.1; opacity: 0.85; }
+.m-eom .eom-sumx { fill: none; stroke: var(--eom-block-text); stroke-width: 1.3; opacity: 0.9; }
+.m-eom .eom-block text.eom-sign { fill: var(--eom-text); font-weight: 700; }
+.m-eom .eom-block.b1 rect, .m-eom .eom-block.b1 circle { fill: var(--eom-b1f); stroke: var(--eom-b1); }
+.m-eom .eom-block.b2 rect { fill: var(--eom-b2f); stroke: var(--eom-b2); }
+.m-eom .eom-block.b3 rect { fill: var(--eom-b3f); stroke: var(--eom-b3); }
+.m-eom .eom-block.b4 rect { fill: var(--eom-b4f); stroke: var(--eom-b4); }
+.m-eom .eom-sw.b1 { fill: var(--eom-b1f); stroke: var(--eom-b1); } .m-eom .eom-sw.b2 { fill: var(--eom-b2f); stroke: var(--eom-b2); } .m-eom .eom-sw.b3 { fill: var(--eom-b3f); stroke: var(--eom-b3); }
+.m-eom .eom-sw.hl { fill: var(--eom-hl-fill); stroke: var(--eom-warm); stroke-width: 1.6; }
+.m-eom path.eom-sw { stroke-width: 2.2; }
+.m-eom .eom-lg { fill: var(--eom-muted); }
+.m-eom .eom-elabel { fill: var(--eom-muted); font-style: italic; }
+.m-eom .eom-block rect, .m-eom .eom-block circle { fill: var(--eom-block-fill); stroke: var(--eom-block-stroke); stroke-width: 1.4; transition: fill 0.3s, stroke 0.3s, stroke-width 0.3s; }
+.m-eom .eom-block text { fill: var(--eom-block-text); }
+.m-eom .eom-block text.eom-l1 { font-weight: 500; }
+.m-eom .eom-block text.eom-l2 { opacity: 0.85; }
+.m-eom .eom-block { transition: opacity 0.3s; }
+.m-eom svg.focus .eom-block:not(.on) { opacity: 0.62; }
+.m-eom .eom-block.on rect, .m-eom .eom-block.on circle, .m-eom .eom-block.b1.on rect, .m-eom .eom-block.b2.on rect, .m-eom .eom-block.b3.on rect, .m-eom .eom-block.b4.on rect { fill: var(--eom-hl-fill); stroke: var(--eom-warm); stroke-width: 2.6; }
+.m-eom[data-bg="studio"][data-theme="light"] .eom-block.on text { fill: #14161a; }
+.m-eom .eom-packet { fill: var(--eom-packet); stroke: none; filter: drop-shadow(0 0 0.15rem rgba(255, 255, 255, 0.6)); }
+.m-eom[data-bg="studio"][data-theme="light"] .eom-packet { filter: none; }
+.m-eom .eom-packet.slow { opacity: 0.8; }
+
+/* ---- full-screen dialog (appended to <body> while open; see zoom.js) ---- */
+.m-eom.eom-zoom {
+  position: fixed; inset: 0; z-index: 1000; width: auto; height: auto; min-height: 0; overflow: hidden;
+  display: flex; align-items: stretch; justify-content: center; padding: 4vh 4vw;
+  background: rgba(8, 10, 14, 0.38); -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15);
+}
+.m-eom .eom-zoom-card {
+  flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; border-radius: 1rem;
+  background: var(--eom-panel-solid); border: 1px solid var(--eom-border); box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.45);
+}
+.m-eom .eom-zoom-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 0.8rem 0.5rem 1.2rem; border-bottom: 1px solid var(--eom-border); }
+.m-eom .eom-zoom-title { font-size: 0.95rem; font-weight: 500; color: var(--eom-accent); }
+.m-eom .eom-zoom-close {
+  min-height: 2.75rem; min-width: 2.75rem; padding: 0.4rem 0.9rem; border: 1px solid var(--eom-border); border-radius: 2rem;
+  background: var(--eom-btn-bg); color: var(--eom-btn-text); font: 500 0.85rem/1 Roboto, system-ui, sans-serif; cursor: pointer;
+}
+.m-eom .eom-zoom-close:hover { border-color: var(--eom-accent); }
+.m-eom .eom-zoom-stage {
+  position: relative; flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y pinch-zoom;
+  padding: 1rem 1.2rem; display: flex;
+}
+.m-eom .eom-zoom-stage svg { flex: 1 1 auto; width: 100%; height: 100%; display: block; overflow: visible; font-family: inherit; }
+.m-eom .eom-zoom-hint { margin: 0; padding: 0.35rem 1.2rem 0.6rem; font-size: 0.68rem; color: var(--eom-muted); }
+
+/* ---- reduced motion: no transitions, no animation; packets are static ---- */
+.m-eom.reduced .eom-step, .m-eom.reduced .eom-head, .m-eom.reduced .eom-body, .m-eom.reduced .tt, .m-eom.reduced .eom-edge, .m-eom.reduced .eom-block, .m-eom.reduced .eom-block rect { transition: none; }
+.m-eom.reduced .eom-eq.shown, .m-eom.reduced .eom-expl.swap, .m-eom.reduced.eom-zoom { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .m-eom .eom-step, .m-eom .eom-head, .m-eom .eom-body, .m-eom .tt, .m-eom .eom-edge, .m-eom .eom-block, .m-eom .eom-block rect { transition: none; }
+  .m-eom .eom-eq.shown, .m-eom .eom-expl.swap, .m-eom.eom-zoom { animation: none; }
+}
+
+/* ---- short desktop viewports (laptops): trim the strip so the diagram keeps its share ---- */
+@media (min-width: 768px) and (max-height: 820px) {
+  .m-eom .eom-wrap { gap: 1vh; padding: 1.4vh 2vw; }
+  .m-eom .eom-panel { padding: 0.6rem 1.1rem 0.55rem; }
+  .m-eom .eom-intro { display: none; }
+  .m-eom .eom-h2 { font-size: 1.15rem; margin-bottom: 0.3rem; }
+  .m-eom .eom-eq .katex-display { margin: 0.12rem 0; }
+  .m-eom .eom-src { display: none; }
+}
+
+/* ---- desktop and tablet: keep the step chips below the page's fixed buttons (top right) ---- */
+@media (min-width: 768px) { .m-eom .eom-wrap { padding-top: 3.3rem; } }
+
+/* ---- mid widths: equations and explanation stack ---- */
+@media (max-width: 1150px) {
+  .m-eom .eom-panel { grid-template-columns: minmax(13rem, 18rem) minmax(0, 1fr); }
+  .m-eom .eom-body { grid-template-columns: minmax(0, 1fr); }
+  .m-eom .eom-intro { display: none; }
+}
+
+/* ---- tablets upright: the stacked equations and text get more of the tall screen (the longest step was cut) ---- */
+@media (min-width: 768px) and (max-width: 1150px) and (min-height: 900px) {
+  .m-eom .eom-panel { max-height: 56vh; }
+  .m-eom .eom-step.active .eom-body { max-height: 46vh; }
+}
+
+/* ---- narrow (phone): diagram on top, one step at a time below ---- */
+@media (max-width: 767px) {
+  .m-eom .eom-wrap { gap: 1.2vh; padding: 1.2vh 2vw; }
+  .m-eom .eom-fig { order: 0; flex: 0 0 auto; padding: 0.5rem 0.4rem 0.4rem; display: block; }
+  .m-eom .eom-svg { position: static; overflow-x: auto; overflow-y: hidden; padding-top: 2.2rem; }
+  .m-eom .eom-svg svg { position: static; width: 100%; min-width: 27rem; height: auto; }   /* >= 12 px labels at 390 px (scrolls inside the card) */
+  .m-eom .eom-enlarge { top: 0.4rem; left: 0.5rem; }   /* left: the page's theme toggle sits top-right on phones */
+  .m-eom figcaption { font-size: 0.62rem; margin-top: 0.3rem; padding: 0 0.3rem; }
+  .m-eom .eom-src { display: none; }
+  /* the step text can be longer than the space under the diagram: it scrolls inside the card (index.js resets it per step) */
+  .m-eom .eom-panel { order: 1; display: block; max-height: none; flex: 0 1 auto; min-height: 0; overflow: hidden auto; scrollbar-width: thin; padding: 0.7rem 0.85rem 0.6rem; }
+  .m-eom .eom-step.active .eom-body { max-height: none; }
+  .m-eom .eom-h2 { font-size: 1.05rem; margin-bottom: 0.2rem; }
+  .m-eom .eom-intro { display: block; font-size: 0.76rem; margin-bottom: 0.3rem; }
+  .m-eom .eom-panel.started .eom-intro, .m-eom .eom-panel.started .eom-kicker { display: none; }
+  .m-eom .eom-steps { display: block; }
+  .m-eom .eom-step { display: block; }
+  .m-eom .eom-step.done, .m-eom .eom-step.todo { display: none; }
+  .m-eom .eom-head { border: 0; background: none; padding: 0.15rem 0 0; }
+  .m-eom .eom-step.active .eom-title { white-space: normal; font-size: 0.9rem; }
+  .m-eom .eom-body { display: block; }
+  .m-eom .eom-eq { font-size: 0.84rem; }
+  .m-eom .eom-eq .katex-display { margin: 0.2rem 0; }
+  .m-eom .eom-expl { font-size: 0.78rem; margin-top: 0.25rem; }
+  .m-eom.eom-zoom { padding: 0; }
+  .m-eom .eom-zoom-card { border-radius: 0; border: 0; }
+  .m-eom .eom-zoom-stage { padding: 0.8rem 0.6rem; }
+  .m-eom .eom-zoom-stage svg { flex: none; width: 36rem; max-width: none; height: auto; margin: auto; }
+}
+
+/* blurred backdrop: lighter tint on studio light so the frosted page stays readable behind the card */
+.m-eom.eom-zoom[data-bg="studio"][data-theme="light"] { background: rgba(226, 232, 240, 0.4); }
+
+/* Phones (<= 480 px): captions, credits, "Source:" lines and other fine print at least 11.5 px (UAT mobile.text) */
+@media (max-width: 480px) {
+  html .m-eom .eom-capmain,
+  html .m-eom .eom-capmain b,
+  html .m-eom .eom-progress { font-size: clamp(11.5px, 2.95vw, 12.5px); }
+}
+
+/* Phones: hint that the diagram scrolls sideways (shown while its right end is hidden; set by panHint() in index.js) */
+.m-eom .eom-swipe { display: none; }
+@media (max-width: 767px) {
+  .m-eom .eom-fig.eom-can-pan .eom-swipe {
+    display: block; position: absolute; top: 0.55rem; left: 50%; transform: translateX(-50%); z-index: 2;   /* between Enlarge and the page's toggles */ pointer-events: none;
+    padding: 0.15rem 0.55rem; border-radius: 1rem; font-size: 0.75rem; letter-spacing: 0.02em;
+    color: var(--eom-text); background: var(--eom-panel, rgba(20, 20, 24, 0.55)); border: 1px solid var(--eom-border, rgba(138, 180, 224, 0.25));
+  }
+  .m-eom .eom-fig.eom-can-pan .eom-svg { -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); mask-image: linear-gradient(to right, #000 82%, transparent); }
+}

@@ -1,0 +1,88 @@
+/* Module "kubeetle": all selectors scoped under .m-kubeetle. Static photo + cross-fading text steps. Relative units only. */
+.m-kubeetle {
+  --kb-panel: rgba(20, 20, 24, 0.55); --kb-border: rgba(138, 180, 224, 0.22); --kb-text: #f1f3f5; --kb-muted: #c4c9d0;
+  --kb-accent: #8ab4e0; --kb-warm: #e0a458;
+  position: relative; width: 100%; height: 100%; min-height: 100vh; overflow: hidden;
+  color: var(--kb-text); font: 400 1rem/1.5 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.m-kubeetle[data-bg="studio"][data-theme="light"] {
+  --kb-panel: rgba(255, 255, 255, 0.82); --kb-border: rgba(31, 78, 121, 0.16); --kb-text: #1a1a1a; --kb-muted: #5b6470; --kb-accent: #1f4e79;
+}
+.m-kubeetle[data-bg="studio"][data-theme="dark"] { --kb-panel: rgba(32, 33, 35, 0.8); --kb-border: rgba(138, 180, 224, 0.18); }
+.m-kubeetle *, .m-kubeetle *::before, .m-kubeetle *::after { box-sizing: border-box; }
+.m-kubeetle a { color: var(--kb-accent); }
+
+.m-kubeetle .kb-wrap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 2vw; padding: 3vh 4vw; }
+/* the photo: static, rounded, never recoloured; object-fit keeps a centred crop when the box is narrower than 1112:524 */
+.m-kubeetle .kb-photo { flex: 1 1 auto; min-width: 0; max-width: 58rem; margin: 0; }
+.m-kubeetle .kb-photo img {
+  display: block; width: 100%; height: auto; max-height: 72vh; object-fit: cover; object-position: center;
+  border-radius: 1rem; border: 1px solid var(--kb-border); background: #000;
+}
+.m-kubeetle .kb-photo figcaption { margin: 0.5rem 0.2rem 0; font-size: 0.72rem; line-height: 1.35; color: var(--kb-muted); }
+.m-kubeetle[data-bg="mars"] .kb-photo figcaption { color: #f4e6d6; text-shadow: 0 0 0.4rem rgba(0, 0, 0, 0.45); }
+
+.m-kubeetle .kb-panels { position: relative; flex: 0 0 auto; width: min(36vw, 30rem); min-height: 0; }
+.m-kubeetle .kb-panel {
+  position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%);
+  max-height: 86vh; overflow: auto; opacity: 0; visibility: hidden;
+  padding: 1.4rem 1.6rem; border-radius: 1rem;
+  background: var(--kb-panel); border: 1px solid var(--kb-border);
+  backdrop-filter: blur(0.625rem); -webkit-backdrop-filter: blur(0.625rem);
+  color: var(--kb-text);
+}
+.m-kubeetle .kb-panel[data-s="0"] { position: relative; top: auto; transform: none; }   /* gives the column its height */
+.m-kubeetle .kb-kicker { margin: 0 0 0.3rem; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--kb-accent); }
+.m-kubeetle h2 { margin: 0 0 0.7rem; font-size: clamp(1.25rem, 1.9vw, 1.7rem); line-height: 1.18; font-weight: 700; color: var(--kb-text); }
+.m-kubeetle .kb-lead { margin: 0 0 0.6rem; font-size: 0.95rem; line-height: 1.45; color: var(--kb-text); border-left: 0.2rem solid var(--kb-accent); padding-left: 0.7rem; }
+.m-kubeetle ul { margin: 0; padding-left: 1.1rem; font-size: 0.88rem; line-height: 1.45; }
+.m-kubeetle li { margin: 0 0 0.45rem; }
+.m-kubeetle li::marker { color: var(--kb-accent); }
+.m-kubeetle li b { font-weight: 500; color: var(--kb-accent); }
+.m-kubeetle .kb-src { margin: 0.7rem 0 0; padding-top: 0.5rem; border-top: 1px solid var(--kb-border); font-size: 0.68rem; line-height: 1.4; color: var(--kb-muted); }
+
+/* compact results table (year · robot · mass · result) */
+.m-kubeetle .kb-table { width: 100%; margin: 0.5rem 0 0; border-collapse: collapse; font-size: 0.78rem; line-height: 1.35; }
+.m-kubeetle .kb-table th { text-align: left; font-weight: 500; font-size: 0.66rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--kb-accent); padding: 0 0.4rem 0.25rem 0; border-bottom: 1px solid var(--kb-border); }
+.m-kubeetle .kb-table td { vertical-align: top; padding: 0.3rem 0.4rem 0.3rem 0; border-bottom: 1px solid var(--kb-border); color: var(--kb-text); }
+.m-kubeetle .kb-table td:nth-child(1), .m-kubeetle .kb-table td:nth-child(3) { white-space: nowrap; color: var(--kb-muted); }
+.m-kubeetle .kb-table td:nth-child(2) { white-space: nowrap; font-weight: 500; }
+.m-kubeetle .kb-table tr:last-child td { border-bottom: 0; }
+
+/* step dots (which of the five text steps is shown) */
+.m-kubeetle .kb-dots { position: absolute; left: 50%; bottom: 1.4vh; transform: translateX(-50%); margin: 0; padding: 0; list-style: none; display: flex; gap: 0.4rem; }
+.m-kubeetle .kb-dots li { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--kb-border); }
+.m-kubeetle .kb-dots li.on { background: var(--kb-accent); }
+
+@media (max-width: 767px) {
+  .m-kubeetle .kb-wrap { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 1.2vh; padding: 1.5vh 3vw 3.5vh; }
+  .m-kubeetle .kb-photo { flex: 0 0 auto; max-width: none; }
+  .m-kubeetle .kb-photo img { max-height: 26vh; aspect-ratio: 16 / 9; }
+  .m-kubeetle .kb-photo figcaption { font-size: 0.62rem; margin-top: 0.3rem; }
+  .m-kubeetle .kb-panels { width: 100%; flex: 1 1 auto; min-height: 0; }
+  .m-kubeetle .kb-panel, .m-kubeetle .kb-panel[data-s="0"] { position: absolute; top: 0; bottom: 0; transform: none; max-height: none; padding: 0.8rem 0.9rem; }
+  .m-kubeetle .kb-kicker { font-size: 0.64rem; }
+  .m-kubeetle h2 { font-size: 1.05rem; margin-bottom: 0.35rem; }
+  .m-kubeetle ul { font-size: 0.78rem; line-height: 1.4; }
+  .m-kubeetle li { margin-bottom: 0.25rem; }
+  .m-kubeetle .kb-lead { font-size: 0.84rem; }
+  .m-kubeetle .kb-src { font-size: 0.6rem; margin-top: 0.4rem; }
+  .m-kubeetle .kb-table { font-size: 0.66rem; }
+  .m-kubeetle .kb-table th { font-size: 0.58rem; }
+  .m-kubeetle .kb-table td { padding: 0.2rem 0.3rem 0.2rem 0; }
+  .m-kubeetle .kb-dots { bottom: 0.6vh; }
+}
+
+/* Phones (<= 480 px): captions, credits, "Source:" lines and other fine print at least 11.5 px (UAT mobile.text) */
+@media (max-width: 480px) {
+  html .m-kubeetle .kb-src,
+  html .m-kubeetle .kb-src a,
+  html .m-kubeetle .kb-src i,
+  html .m-kubeetle .kb-photo figcaption,
+  html .m-kubeetle .kb-table th,
+  html .m-kubeetle td,
+  html .m-kubeetle td a,
+  html .m-kubeetle td i,
+  html .m-kubeetle .kb-kicker { font-size: clamp(11.5px, 2.95vw, 12.5px); }
+}

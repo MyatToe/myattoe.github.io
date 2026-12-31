@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-DzU4okXvydSUrMUBNxSV2/iFSlCdnJ3r6chGHDXjLIs=' 'sha256-cQDF6iASS9QHtk76PlFUuvZ6VZxtFyUF4NfzQ5gWUOE='; style-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: data:; media-src 'none'; worker-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Myat Toe · Flapping-Wing Flight</title>
+<meta name="description" content="Myat Toe, PhD candidate at Konkuk University: a scroll-driven 3D research overview of flight control and system identification for flapping-wing micro air vehicles.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap">
+<!-- KaTeX (equations) is loaded once here; the modules reuse window.katex and this stylesheet -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous" data-katex data-eom-katex data-smc-katex>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="style.css">
+<!-- one stylesheet per scroll module (scroll/modules/<id>/style.css); the module code itself is loaded lazily -->
+<link rel="stylesheet" href="modules/intro/style.css">
+<link rel="stylesheet" href="modules/eom/style.css">
+<link rel="stylesheet" href="modules/kubeetle/style.css">
+<link rel="stylesheet" href="modules/uam/style.css">
+<link rel="stylesheet" href="modules/vdt/style.css">
+<link rel="stylesheet" href="modules/snn/style.css">
+<link rel="stylesheet" href="modules/smc/style.css">
+<link rel="stylesheet" href="modules/profile/style.css">
+<!-- text-only version (scroll/nogl.css): always on without JavaScript; main.js switches it on when WebGL is missing -->
+<link rel="stylesheet" href="nogl.css" media="not all" id="noglCss">
+<noscript><link rel="stylesheet" href="nogl.css"></noscript>
+<script>
+  // background mode before first paint (Mars default; ?bg=studio|mars; remembered choice)
+  (function () { var b = 'mars'; try { var q = new URLSearchParams(location.search).get('bg'); var v = q || localStorage.getItem('fwmav-bg'); if (v === 'studio' || v === 'mars') b = v; } catch (e) {} document.documentElement.dataset.bg = b; })();
+  // studio theme before first paint (?theme=light|dark; remembered choice; otherwise follows the system setting)
+  (function () { try { var t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('fwmav-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {} })();
+</script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+},
+  "integrity": {
+    "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.mjs": "sha384-7fmyl+/3I3Ui7bqCZncRrFsdDyWE2XV3w1RJEiXtHOiyP78x1Rk6YzcRO1I0Vohl",
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js": "sha384-61S/Nu32S3E5+n+KpCOTb2eRYps6fVKm+9Gz1QBvSePFthb46f063Aa/qe/lykFZ",
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js": "sha384-qlO/ZugKPxAQUAvTlQoo0QECzxJIJySZmCF/DHdb2Xn/hHndFwX/vfUAC9Hbk6LP",
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js": "sha384-ZGqh+dJjt6z9NHsWYYt+TPDFj8y+2If7naI6a6AkkyNZyH51CVS3HTWFh0njp4k6",
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js": "sha384-oxY9vSeh7Mrt5WmhN8xfWoDRnmoW9krEiRBY7vJKaK90jMUidM0fhbUwcblpBgTu",
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/RGBELoader.js": "sha384-df8Ij6+muzecLENB3U9Z40GSfTjNV/TbniF7LQdZiYn4nHS5Javsoo5xFTWG0EJE",
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js": "sha384-jHGXS4+FuVOBnZkNme2ury3Ccg5DWDLYK22xX/WGdZCZsjRM4J+3n6Qc4CXx1Hjf"
+} }
+</script>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="dim" aria-hidden="true"></div>
+
+<div id="labels" aria-hidden="true">
+  <svg id="leaders"></svg>
+  <div class="lbl" data-k="wings">Wings<small>same structure as Choi et al. (2025)</small></div>
+  <div class="lbl" data-k="cap">Cap</div>
+  <div class="lbl" data-k="springs">Extension springs</div>
+  <div class="lbl" data-k="wingcap">Wing caps</div>
+  <div class="lbl" data-k="gear">Pinion–spur gear reduction</div>
+  <div class="lbl" data-k="motors">DC motors</div>
+  <div class="lbl" data-k="frame">Carbon frame</div>
+  <div class="lbl" data-k="yaw">Yaw-bias mechanism</div>
+  <div class="lbl" data-k="board">Avionics bay<small>Integrated flight-control board</small></div>
+  <div class="lbl lbl-arc" data-k="arc">Stroke angle <small>±60°, illustrative</small></div>
+</div>
+
+<div id="loader" role="status"><span class="spin"></span>Loading 3D model <span id="pct">0%</span></div>
+<div id="progress" aria-hidden="true"><span></span></div>
+<p id="caption">Illustrative animation from CAD — not a physics simulation<span class="mars-only"> · Background: illustrative Mars environment; horizon imagery: NASA/JPL-Caltech/ASU/MSSS (public domain). Not endorsed by NASA.</span></p>
+<!-- Mission-control inset (Mars background, vehicle sections only): decorative, driven by scroll/mission.js.
+     Attitude stabilisation runs onboard; Earth only uplinks high-level commands. All values are illustrative. -->
+<div id="mc" aria-hidden="true">
+  <div class="mc-bar"><span class="mc-title">MISSION CONTROL · FWMAV-1</span><span class="mc-link"><i class="mc-dot"></i>LINK</span></div>
+  <div class="mc-top">
+    <canvas class="mc-adi" width="78" height="78"></canvas>
+    <div class="mc-cam"><canvas class="mc-pip" width="120" height="78"></canvas><span class="mc-camlbl">CAM 2 · CHASE</span></div>
+    <div class="mc-att">
+      <span class="mc-k">ROLL</span><span class="mc-v" data-mc="roll">+0.0°</span>
+      <span class="mc-k">PITCH</span><span class="mc-v" data-mc="pitch">+0.0°</span>
+      <span class="mc-k">ALT AGL</span><span class="mc-v" data-mc="alt">0.137 m</span>
+    </div>
+    <div class="mc-mrows">
+      <span>ATT CONTROL: ONBOARD</span>
+      <span>UPLINK: HOVER · WAYPOINT</span>
+      <span>DELAY 3–22 min 1-way</span>
+      <span><b class="mc-tag">ILLUSTRATIVE</b></span>
+    </div>
+  </div>
+  <div class="mc-rows">
+    <span class="mc-k">MODE</span><span class="mc-v">ATTITUDE HOLD · ONBOARD</span>
+    <span class="mc-k">STATE</span><span class="mc-v" data-mc="state">HOVER · CMD HOLD WP-1</span>
+    <span class="mc-k">WING</span><span class="mc-v mc-wb"><canvas class="mc-trace" width="150" height="14"></canvas><small>slowed</small></span>
+    <span class="mc-k">DELAY</span><span class="mc-v mc-amber">EARTH→MARS 3–22 min (one-way)</span>
+  </div>
+  <p class="mc-foot"><span>Onboard attitude control · Earth uplinks high-level commands</span><b>ILLUSTRATIVE</b></p>
+</div>
+<div id="viewctl">
+  <button id="menuBtn" type="button" aria-expanded="false" aria-controls="menu"><span aria-hidden="true">☰</span> <span class="mb-word">Menu</span><span id="menuCur" class="mb-cur"></span></button>
+  <button id="themeToggle" type="button" aria-label="Switch studio theme between light and dark"><span data-t="light">☀ Light</span> / <span data-t="dark">☾ Dark</span></button>
+  <button id="bgToggle" type="button" aria-label="Switch background between Mars and studio"><span data-v="mars">Mars</span> / <span data-v="studio">Studio</span></button>
+  <button id="festiveToggle" type="button" aria-pressed="false" aria-label="Christmas theme"><span aria-hidden="true">🎄</span> Christmas</button>
+</div>
+<!-- Where this page belongs: the way back to the website (href set from lib/site.js) and the name of this page.
+     Shown while the first section is on screen; the same link is always in the menu and at the end of the page. -->
+<p id="crumb"><a data-site="" href="/site/">← Website</a><span aria-hidden="true">·</span><span>3D page</span></p>
+<nav id="secnav" aria-label="Sections"><ol></ol></nav>
+<nav id="menu" aria-label="Page menu" hidden></nav>
+
+<!--
+  Page structure. Each <section class="sec"> is one scroll stop; its height is --h (in vh) and its content is pinned
+  (position: sticky) for one viewport while the section scrolls past.
+  - data-kind="vehicle": uses the shared 3D vehicle canvas. data-v="a,b" is the slice of the vehicle camera timeline
+    (0..1, see KEYS_DESKTOP in main.js) that this section plays; each .panel has data-a/data-b (its sub-range) and
+    data-nav (its title in the section navigator).
+  - data-kind="module": loads scroll/modules/<data-module>/index.js when it comes within one viewport.
+    --h should match meta.minHeightVh in that module (main.js logs a note if it does not).
+-->
+<main>
+  <p id="noglNote" hidden>This page shows an interactive 3D view that needs JavaScript and WebGL. They are not available in this browser, so only the text summary and the links are shown.</p>
+  <section class="sec" id="s-intro" data-group="Flapping-wing vehicle" data-kind="module" data-module="intro" data-title="From Seoul to Mars" style="--h: 550">
+    <div class="pin"><div class="host"></div></div>
+  </section>
+
+  <section class="sec" id="s-vehicle" data-group="Flapping-wing vehicle" data-kind="vehicle" data-v="0,0.60" style="--h: 580">
+    <div class="pin">
+      <div class="layer left"><div class="panel hero" data-a="0" data-b="0.15" data-nav="Start">
+        <h1>Myat Toe</h1>
+        <p class="sub">PhD Candidate · Aerospace Information Engineering · Konkuk University</p>
+        <p class="lead">Flight control, system identification and flapping-wing micro air vehicles</p>
+        <p class="hint"><span class="mouse" aria-hidden="true"></span>Scroll to look inside the vehicle</p>
+      </div></div>
+
+      <div class="layer right"><div class="panel" data-a="0.15" data-b="0.35" data-nav="Unsteady flight">
+        <p class="kicker">01 · Unsteady flight</p>
+        <h2>Hovering on flapping wings is hard</h2>
+        <ul>
+          <li><b>Unsteady aerodynamics:</b> lift and control forces change within every wing stroke.</li>
+          <li><b>Time-scale separation:</b> the wings beat many times per second, while the body moves much more slowly.</li>
+          <li><b>Open-loop instability:</b> without feedback control, the vehicle does not stay in hover.</li>
+        </ul>
+      </div></div>
+
+      <div class="layer left"><div class="panel narrow" data-a="0.35" data-b="0.60" data-nav="Inside the vehicle">
+        <p class="kicker">02 · Inside the vehicle</p>
+        <h2>Designed and built in the lab</h2>
+        <p class="intro">The platform is a motor-directly-driven flapping-wing micro air vehicle with extension springs (MDD-FWMAVES). The wing follows the structural design reported by Choi et al. (2025).</p>
+        <ul>
+          <li>Total mass of approximately 22 g, within the micro-air-vehicle class (typically below 100 g)</li>
+          <li>Custom lightweight flight-control board with integrated avionics</li>
+          <li>Embedded flight software executed on a microcontroller</li>
+          <li>Inertial measurement unit (IMU) for attitude estimation and feedback control</li>
+        </ul>
+        <p class="note">Each wing is actuated by an independent DC motor through a pinion–spur gear reduction. The extension springs and the wing form a resonant system; Choi et al. (2025) report a resonance near 20 Hz for their vehicle, and operating close to resonance reduces the actuator power requirement.</p>
+        <p class="cite">Vehicle design: <a href="https://doi.org/10.3390/biomimetics10100686">Choi et al., Biomimetics 2025</a></p>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s-eom" data-group="Flapping-wing vehicle" data-kind="module" data-module="eom" data-title="Modelling &amp; control" style="--h: 500">
+    <div class="pin"><div class="host"></div></div>
+  </section>
+
+  <section class="sec" id="s-closing" data-group="Flapping-wing vehicle" data-kind="vehicle" data-v="0.60,0.80" style="--h: 260">
+    <div class="pin">
+      <div class="layer right"><div class="panel" data-a="0.60" data-b="0.80" data-nav="Closing the loop">
+        <p class="kicker">04 · Closing the loop</p>
+        <h2>Hover control and system identification</h2>
+        <ul>
+          <li>Hover and attitude control with <b>LQR/LQI</b> and <b>PD</b> controllers</li>
+          <li>System identification from flight and six-axis force/torque sensor (load cell) data</li>
+          <li>Yaw-bias mechanism: a 23-tooth gear that shifts the mean stroke angle of one wing to trim the static yaw moment</li>
+          <li><b>KUBeetle:</b> flight controller design and flight testing with Prof. Hoon Cheol Park’s group</li>
+          <li>NRF Basic Research Laboratory: <b>Martian Atmospheric Flying Robot Laboratory</b> (Konkuk Univ. + Pusan National Univ.)</li>
+        </ul>
+        <p class="note">Control interests: LQR, sliding-mode, MPC and PID control.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s-kubeetle" data-group="Other projects" data-kind="module" data-module="kubeetle" data-title="KUBeetle" style="--h: 400">
+    <div class="pin"><div class="host"></div></div>
+  </section>
+
+  <section class="sec" id="s-uam" data-group="Other projects" data-kind="module" data-module="uam" data-title="UAM tiltrotor" style="--h: 260">
+    <div class="pin"><div class="host"></div></div>
+  </section>
+
+  <section class="sec" id="s-vdt" data-group="Other projects" data-kind="module" data-module="vdt" data-title="Vehicle digital twin" style="--h: 280">
+    <div class="pin"><div class="host"></div></div>
+  </section>
+
+  <section class="sec" id="s-snn" data-group="Methods" data-kind="module" data-module="snn" data-title="Spiking neural networks" style="--h: 350">
+    <div class="pin"><div class="host"></div></div>
+  </section>
+
+  <section class="sec" id="s-smc" data-group="Methods" data-kind="module" data-module="smc" data-title="Sliding-mode control" style="--h: 220">
+    <div class="pin"><div class="host"></div></div>
+  </section>
+
+  <section class="sec" id="s-profile" data-group="About me" data-kind="module" data-module="profile" data-title="Profile" style="--h: 160">
+    <div class="pin"><div class="host"></div></div>
+  </section>
+
+  <section class="sec" id="s-footer" data-group="About me" data-kind="vehicle" data-v="1,1" style="--h: 100">
+    <div class="pin">
+      <div class="layer center"><div class="panel cta" data-a="1" data-b="1" data-nav="Links">
+        <h2>See the full record</h2>
+        <nav class="buttons" aria-label="Main site">
+          <a class="btn" data-site="" href="/site/">← Website</a>
+          <a class="btn" data-site="publications/" href="/site/publications/">Publications</a>
+          <a class="btn" data-site="projects/" href="/site/projects/">Projects</a>
+          <a class="btn" data-site="cv/" href="/site/cv/">CV</a>
+          <a class="btn ghost" href="mailto:%6D%79%61%74%74%6F%77%39%32@%6B%6F%6E%6B%75%6B.%61%63.%6B%72">Email</a>
+        </nav>
+        <p class="fine">Vehicle CAD and flight-control board: Control System Research Lab (CSRL), Konkuk University. 3D views are illustrative animations, not physics simulations.</p>
+      </div></div>
+    </div>
+  </section>
+</main>
+
+<!-- sets the links to the website (a[data-site]) from the one base path in lib/site.js; runs also when the 3D view cannot start -->
+<script type="module" src="../lib/site.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

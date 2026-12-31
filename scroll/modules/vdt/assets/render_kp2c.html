@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KP2-c offline render (tool)</title>
+<meta name="robots" content="noindex, nofollow">
+<!--
+  Offline render tool for assets/kp2c_3d.webp (the 3D view in the "KP2-c scaled eVTOL" card of the vdt diagram).
+  Not loaded by the page at runtime. Serve the repo root over http and capture with a transparent background, e.g.
+  chrome --headless=new --use-angle=d3d11 --enable-gpu --ignore-gpu-blocklist --default-background-color=00000000
+         --window-size=1400,640 --virtual-time-budget=8000 --screenshot=kp2c_raw.png
+         "http://127.0.0.1:4070/scroll/modules/vdt/assets/render_kp2c.html"
+  then crop / resize / convert with tools/… (see NOTES.md). Reads ../../uam/assets/kp2c.glb (the project's own CAD).
+  Query: ?tilt=45 (nacelle tilt in degrees, 0 = hover, 90 = cruise), ?az=, ?el=, ?dist= (camera), ?ortho.
+-->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<style> html, body { margin: 0; background: transparent; } canvas { display: block; } #hud { position: fixed; left: 0; bottom: 0; font: 10px monospace; color: #888; } </style>
+</head>
+<body>
+<div id="hud"></div>
+<script type="module">
+  import * as THREE from 'three';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+  const q = new URLSearchParams(location.search);
+  const num = (k, d) => (q.has(k) ? parseFloat(q.get(k)) : d);
+  const W = innerWidth, H = innerHeight, DEG = Math.PI / 180;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.setClearColor(0x000000, 0);
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  document.body.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  // navy / steel palette (contract colours): light steel shell, navy carbon + motors, pale props
+  const mats = {
+    shell: new THREE.MeshPhysicalMaterial({ color: 0xb8c9db, roughness: 0.42, metalness: 0.05, clearcoat: 0.5, clearcoatRoughness: 0.3, side: THREE.DoubleSide }),
+    carbon: new THREE.MeshStandardMaterial({ color: 0x1f4e79, roughness: 0.5, metalness: 0.2 }),
+    motor: new THREE.MeshStandardMaterial({ color: 0x173a5a, roughness: 0.3, metalness: 0.7 }),
+    prop: new THREE.MeshStandardMaterial({ color: 0xe6ecf2, roughness: 0.55, metalness: 0.0 }),
+  };
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x6b7a8a, 1.6));
+  const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(3, 5, -2); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xdfe8f2, 0.9); fill.position.set(-3, 2, 3); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0x8ab4e0, 1.2); rim.position.set(-2, 1.5, -4); scene.add(rim);
+  const tilt = num('tilt', 45) * DEG, az = num('az', 38) * DEG, el = num('el', 28) * DEG, dist = num('dist', 4.2);
+  new GLTFLoader().load('../../uam/assets/kp2c.glb', (gltf) => {
+    const g = gltf.scene;
+    g.traverse((o) => {
+      if (!o.isMesh) return;
+      const k = o.name.split('_')[0];
+      o.material = k === 'body' ? mats.shell : k === 'prop' ? mats.prop : (k === 'motor' || k === 'mount') ? mats.motor : mats.carbon;
+      o.frustumCulled = false;
+    });
+    for (const k of ['FL', 'FR', 'RL', 'RR']) { const n = g.getObjectByName('nacelle_' + k); if (n) n.rotation.z = -tilt; }
+    scene.add(g);
+    const box = new THREE.Box3().setFromObject(g), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+    // 3/4 view from above, front-left: model x forward, y up, z starboard → camera at +x (front), -z (port)
+    const aspect = W / H;
+    let camera;
+    if (q.has('ortho')) { const h = Math.max(s.x, s.z) * 0.62; camera = new THREE.OrthographicCamera(-h * aspect, h * aspect, h, -h, 0.1, 50); }
+    else camera = new THREE.PerspectiveCamera(num('fov', 24), aspect, 0.1, 50);
+    camera.position.set(c.x + dist * Math.cos(el) * Math.cos(az), c.y + dist * Math.sin(el), c.z - dist * Math.cos(el) * Math.sin(az));
+    camera.lookAt(c.x, c.y + 0.02, c.z);
+    renderer.render(scene, camera);
+    document.getElementById('hud').textContent = `size ${s.x.toFixed(2)} ${s.y.toFixed(2)} ${s.z.toFixed(2)} tilt ${(tilt / DEG).toFixed(0)}`;
+    document.title = 'RENDERED';
+  }, undefined, (e) => { document.title = 'ERROR ' + e; });
+</script>
+</body>
+</html>

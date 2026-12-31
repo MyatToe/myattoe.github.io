@@ -1,0 +1,109 @@
+/* Module "board": all selectors scoped under .m-board */
+.m-board {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 60vh;
+  overflow: hidden;
+  font-family: Roboto, system-ui, sans-serif;
+  color: #f1f3f5;
+  --mb-accent: #8ab4e0;
+  --mb-panel: rgba(20, 20, 24, 0.55);
+  --mb-line: rgba(138, 180, 224, 0.85);
+}
+.m-board canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.m-board__labels,
+.m-board__leaders {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.m-board__leaders line {
+  stroke: var(--mb-line);
+  stroke-width: 1.2;
+}
+.m-board__leaders circle {
+  fill: var(--mb-line);
+}
+.m-board__lbl {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 34vw;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.6rem;
+  background: var(--mb-panel);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 0.82rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.25s;
+  will-change: transform;
+}
+.m-board__lbl b {
+  color: var(--mb-accent);
+  font-weight: 500;
+}
+.m-board__lbl.is-dim {
+  opacity: 0.35;
+}
+.m-board__caption {
+  position: absolute;
+  left: 1rem;
+  bottom: 0.8rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.55rem 0.9rem;
+  border-radius: 1rem;
+  background: var(--mb-panel);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  opacity: 0.9;
+}
+.m-board__caption b {
+  color: var(--mb-accent);
+  font-weight: 500;
+}
+.m-board__loader {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0.5rem 1rem;
+  border-radius: 1rem;
+  background: var(--mb-panel);
+  font-size: 0.9rem;
+  transition: opacity 0.4s;
+}
+.m-board__loader.done {
+  opacity: 0;
+}
+.m-board.theme-light {
+  color: #1b1f24;
+  --mb-panel: rgba(255, 255, 255, 0.72);
+  --mb-line: rgba(31, 78, 121, 0.85);
+  --mb-accent: #1f4e79;
+}
+@media (max-width: 600px) {
+  .m-board__lbl {
+    font-size: 0.72rem;
+    max-width: 44vw;
+    white-space: normal;
+  }
+  .m-board__caption {
+    font-size: 0.72rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-board__lbl {
+    transition: none;
+  }
+}

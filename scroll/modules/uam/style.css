@@ -1,0 +1,105 @@
+/* Module "uam" — all selectors scoped under .m-uam. Relative units only; no horizontal scroll; works at 390 px. */
+.m-uam {
+  --uam-panel: rgba(20, 20, 24, 0.55); --uam-border: rgba(138, 180, 224, 0.22); --uam-text: #f1f3f5; --uam-muted: #c4c9d0;
+  --uam-accent: #8ab4e0; --uam-navy: #1f4e79; --uam-warm: #e0a458; --uam-grey: #c9d3dd;
+  --uam-track: rgba(201, 211, 221, 0.18); --uam-hl: rgba(138, 180, 224, 0.1); --uam-libord: rgba(138, 180, 224, 0.25);
+  --uam-sky-top: #d9b48e; --uam-sky-bot: #c99568;
+  position: relative; width: 100%; height: 100vh; min-height: 100svh; overflow: hidden; overflow-x: clip;
+  color: var(--uam-text); font: 400 1rem/1.5 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: linear-gradient(180deg, var(--uam-sky-top) 0%, var(--uam-sky-bot) 62%, var(--uam-sky-bot) 100%);
+  -webkit-font-smoothing: antialiased;
+}
+.m-uam, .m-uam *, .m-uam *::before, .m-uam *::after { box-sizing: border-box; }
+/* studio + light: light frosted panels, dark text, navy accents (same as the page's other sections) */
+.m-uam[data-bg="studio"][data-theme="light"] {
+  --uam-sky-top: #ffffff; --uam-sky-bot: #f3f6fa;
+  --uam-panel: rgba(255, 255, 255, 0.8); --uam-border: rgba(31, 78, 121, 0.16); --uam-text: #1b1f24; --uam-muted: #5b6470;
+  --uam-accent: #1f4e79; --uam-warm: #b9792c;
+  --uam-track: rgba(31, 78, 121, 0.15); --uam-hl: rgba(31, 78, 121, 0.07); --uam-libord: rgba(31, 78, 121, 0.25);
+}
+.m-uam[data-bg="studio"][data-theme="dark"] { --uam-sky-top: #1c1c1d; --uam-sky-bot: #232527; --uam-panel: rgba(32, 33, 35, 0.8); --uam-border: rgba(138, 180, 224, 0.18); }
+
+.m-uam .gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.m-uam a { color: var(--uam-accent); text-decoration: none; }
+.m-uam a:hover { text-decoration: underline; }
+
+/* ---------- text panel ---------- */
+.m-uam .panel {
+  position: absolute; top: 50%; right: max(4vw, 3.6rem); transform: translateY(-50%);   /* clear of the page's section navigator */
+  width: min(36vw, 30rem); max-height: 92vh; overflow-y: auto; overscroll-behavior: contain;
+  padding: 1.2rem 1.4rem 1rem; border-radius: 1rem;
+  background: var(--uam-panel); border: 1px solid var(--uam-border);
+  backdrop-filter: blur(10px) saturate(1.1); -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  scrollbar-width: thin; scrollbar-color: rgba(138, 180, 224, 0.35) transparent;
+}
+.m-uam .kicker { margin: 0 0 0.35rem; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--uam-accent); }
+.m-uam h2 { margin: 0 0 0.5rem; font-size: clamp(1.15rem, 1.55vw, 1.4rem); line-height: 1.2; font-weight: 700; color: var(--uam-text); }
+.m-uam .intro { margin: 0 0 0.6rem; font-size: 0.88rem; line-height: 1.45; color: var(--uam-muted); }
+.m-uam .panel ul { margin: 0; padding-left: 0; list-style: none; }
+.m-uam .panel li { position: relative; margin: 0.22rem 0; padding: 0.24rem 0.6rem 0.24rem 0.8rem; font-size: 0.83rem; line-height: 1.42; border-left: 2px solid var(--uam-libord); border-radius: 0 0.4rem 0.4rem 0; transition: background 0.35s, border-color 0.35s; }
+.m-uam .panel li b { color: var(--uam-accent); font-weight: 500; }
+.m-uam .panel[data-phase="hover"] li[data-ph="hover"],
+.m-uam .panel[data-phase="transition"] li[data-ph="transition"],
+.m-uam .panel[data-phase="cruise"] li[data-ph="cruise"],
+.m-uam .panel[data-phase="crosswind"] li[data-ph="crosswind"] { border-left-color: var(--uam-warm); background: var(--uam-hl); }
+.m-uam .eq-line { margin: 0.7rem 0 0.2rem; font-size: 0.82rem; color: var(--uam-muted); }
+.m-uam .eq-k { color: var(--uam-accent); font-weight: 500; }
+.m-uam .eq { font-size: 0.95em; white-space: nowrap; }
+.m-uam .eq .katex { font-size: 1.05em; color: var(--uam-text); }
+
+.m-uam .inset { float: right; width: 8.5rem; max-width: 40%; margin: 0.45rem 0 0.3rem 0.8rem; }
+.m-uam .inset img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0.7rem; border: 1px solid var(--uam-border); }
+.m-uam .inset figcaption { margin: 0.3rem 0 0; font-size: 0.68rem; line-height: 1.3; color: var(--uam-muted); }
+.m-uam .papers-k { margin: 0.8rem 0 0.2rem; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--uam-accent); }
+.m-uam .papers li { font-size: 0.76rem; line-height: 1.38; border-left-color: var(--uam-libord); padding-left: 0.7rem; }
+.m-uam .src { clear: both; margin: 0.6rem 0 0; font-size: 0.66rem; line-height: 1.4; color: var(--uam-muted); }
+@media (max-height: 46rem) { .m-uam .intro { display: none; } }
+
+/* ---------- HUD chip (bottom-left) ---------- */
+.m-uam .hud {
+  position: absolute; left: 1.2rem; bottom: 1.2rem; width: 13rem; max-width: calc(100% - 2.4rem);
+  padding: 0.7rem 0.9rem 0.6rem; border-radius: 1rem; font-size: 0.74rem; line-height: 1.35;
+  background: var(--uam-panel); border: 1px solid var(--uam-border); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.m-uam .hud-row { display: flex; justify-content: space-between; gap: 0.6rem; margin: 0.1rem 0; }
+.m-uam .hud-k { color: var(--uam-muted); }
+.m-uam .hud-row b { font-weight: 500; color: var(--uam-text); }
+.m-uam .hud-bars { margin-top: 0.35rem; opacity: 0.45; transition: opacity 0.4s; }
+.m-uam .hud[data-phase="crosswind"] .hud-bars { opacity: 1; }
+.m-uam .bar { display: grid; grid-template-columns: 4.2rem 1fr; align-items: center; gap: 0.5rem; margin: 0.15rem 0; }
+.m-uam .bar span { color: var(--uam-muted); font-size: 0.68rem; }
+.m-uam .bar i { display: block; height: 0.4rem; border-radius: 0.2rem; background: var(--uam-track); overflow: hidden; }
+.m-uam .bar u { display: block; height: 100%; width: 0; border-radius: 0.2rem; background: linear-gradient(90deg, var(--uam-accent), var(--uam-warm)); transition: width 0.25s; }
+.m-uam .hud-note { margin: 0.45rem 0 0; font-size: 0.7rem; color: var(--uam-muted); }
+.m-uam .hud-twin { display: none; margin-top: 0.4rem; padding-top: 0.35rem; border-top: 1px solid var(--uam-border); }
+/* digital-twin HUD box removed 2026-12-09 (owner): the wireframe overlay is gone, so the box stays hidden */
+.m-uam .hud-twin .hud-note { margin-top: 0.2rem; }
+.m-uam .hud-twin .bar u { background: var(--uam-accent); }
+
+/* ---------- narrow screens: panel docks at the bottom, HUD moves to the top-left ---------- */
+@media (max-width: 48rem) {
+  .m-uam .panel { top: auto; right: 0; left: 0; bottom: 0; transform: none; width: 100%; max-height: 54vh; border-radius: 1rem 1rem 0 0; padding: 1rem 1.1rem 0.9rem; }
+  .m-uam h2 { font-size: 1.15rem; }
+  .m-uam .panel li { font-size: 0.82rem; }
+  .m-uam .inset { width: 7.2rem; }
+  .m-uam .hud { left: 0.8rem; top: 0.8rem; bottom: auto; width: 11.5rem; font-size: 0.7rem; padding: 0.55rem 0.75rem 0.5rem; }
+  .m-uam .hud-note { display: none; }
+}
+/* tablets upright (the page shows its navigator pill at the right edge from 768 px): keep the text clear of it and
+   give the panel room for its last lines */
+@media (min-width: 40rem) and (max-width: 48rem) {
+  .m-uam .panel { max-height: 66vh; padding-right: 3.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-uam .panel li, .m-uam .bar u, .m-uam .hud-bars { transition: none; }
+}
+
+/* Phones (<= 480 px): captions, credits, "Source:" lines and other fine print at least 11.5 px (UAT mobile.text) */
+@media (max-width: 480px) {
+  html .m-uam .src,
+  html .m-uam .src a,
+  html .m-uam .inset figcaption,
+  html .m-uam .hud-note,
+  html .m-uam .bar span,
+  html .m-uam .hud-k { font-size: clamp(11.5px, 2.95vw, 12.5px); }
+}

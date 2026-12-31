@@ -1,0 +1,151 @@
+/* Module "vdt" — all selectors scoped under .m-vdt. Relative units only. */
+.m-vdt {
+  --ink: #1a1a1a; --muted: #5b6470; --accent: #1f4e79; --steel: #8ab4e0; --hl: #e0a458;
+  --panel: rgba(255, 255, 255, 0.82); --border: rgba(31, 78, 121, 0.14);
+  --box: #eef3f8; --box2: #ffffff; --box-stroke: #1f4e79; --group: rgba(31, 78, 121, 0.05);
+  --link: #1f4e79; --packet: #1f4e79; --chip: rgba(31, 78, 121, 0.10);
+  --panel-solid: rgba(250, 251, 253, 0.98); --btn-bg: rgba(31, 78, 121, 0.08);
+  color: var(--ink);
+  font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+  width: 100%; height: 100%; min-height: 100%; display: flex; align-items: center; justify-content: center;
+  box-sizing: border-box; padding: 2vh 1rem; overflow: hidden;
+}
+.m-vdt[data-theme="dark"], .m-vdt[data-bg="mars"] {
+  --ink: #f1f3f5; --muted: #c4c9d0; --accent: #8ab4e0;
+  --panel: rgba(20, 20, 24, 0.55); --border: rgba(138, 180, 224, 0.22);
+  --box: rgba(31, 78, 121, 0.42); --box2: rgba(20, 20, 24, 0.45); --box-stroke: #8ab4e0; --group: rgba(138, 180, 224, 0.07);
+  --link: #c9d3dd; --packet: #8ab4e0; --chip: rgba(138, 180, 224, 0.16);
+  --panel-solid: rgba(24, 25, 29, 0.96); --btn-bg: rgba(138, 180, 224, 0.14);
+}
+.m-vdt[data-theme="dark"][data-bg="studio"] { --panel: rgba(32, 33, 35, 0.8); --panel-solid: rgba(30, 31, 34, 0.97); }
+.m-vdt *, .m-vdt *::before, .m-vdt *::after { box-sizing: border-box; }
+
+/* v9: the card fills the viewport height (96vh) and spans up to 92rem, so the figure gets ~70 % of the height */
+.m-vdt .vdt-wrap {
+  width: 100%; max-width: 92rem; height: 100%; max-height: 96vh; margin: 0 auto;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 1rem;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  padding: 1rem 1.4rem 0.8rem; display: flex; flex-direction: column; gap: 0.5rem;
+}
+
+/* header */
+.m-vdt .vdt-head { display: flex; gap: 1.2rem; align-items: flex-start; justify-content: space-between; }
+.m-vdt .vdt-intro { min-width: 0; flex: 1 1 auto; }
+.m-vdt .vdt-kicker { margin: 0 0 0.2rem; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); font-weight: 500; }
+.m-vdt .vdt-h2 { margin: 0 0 0.35rem; font-size: clamp(1.25rem, 2.2vw, 1.7rem); line-height: 1.15; font-weight: 500; color: var(--ink); }
+.m-vdt .vdt-lead { margin: 0; font-size: clamp(0.85rem, 1.1vw, 0.95rem); line-height: 1.4; color: var(--muted); max-width: 70rem; }
+
+.m-vdt .vdt-photos { display: none; flex: 0 0 auto; flex-wrap: wrap; gap: 0.4rem; width: 15.5rem; justify-content: flex-end; }
+.m-vdt .vdt-photos img { width: 7.5rem; height: 4.6rem; object-fit: cover; border-radius: 0.6rem; border: 1px solid var(--border); display: block; }
+.m-vdt .vdt-photocap { flex: 1 0 100%; text-align: right; font-size: 0.72rem; color: var(--muted); }
+@media (min-width: 60rem) { .m-vdt .vdt-photos { display: flex; } }
+
+/* figure: the SVG fills the remaining card height (preserveAspectRatio meet) */
+.m-vdt .vdt-fig { position: relative; margin: 0; min-height: 0; flex: 1 1 auto; display: flex; flex-direction: column; }
+.m-vdt .vdt-svg { position: relative; flex: 1 1 auto; min-height: 0; cursor: zoom-in; }
+.m-vdt .vdt-svg svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.m-vdt .vdt-enlarge {
+  position: absolute; z-index: 2; right: 0.2rem; top: 0; min-height: 2.1rem; padding: 0.3rem 0.75rem;
+  border: 1px solid var(--border); border-radius: 2rem; background: var(--btn-bg); color: var(--accent);
+  font: 500 0.76rem/1 Roboto, system-ui, sans-serif; cursor: pointer; transition: border-color 0.2s;
+}
+.m-vdt .vdt-enlarge span { font-size: 0.95rem; vertical-align: -0.05em; }
+.m-vdt .vdt-enlarge:hover { border-color: var(--accent); }
+.m-vdt .vdt-enlarge:focus-visible, .m-vdt .vdt-zoom-close:focus-visible, .m-vdt .vdt-zoom-stage:focus-visible { outline: 0.15rem solid var(--accent); outline-offset: 0.15rem; }
+
+/* full-screen dialog (appended to <body> while open; see zoom.js) */
+.m-vdt.vdt-zoom {
+  position: fixed; inset: 0; z-index: 1000; width: auto; height: auto; min-height: 0; overflow: hidden;
+  display: flex; align-items: stretch; justify-content: center; padding: 4vh 4vw;
+  background: rgba(8, 10, 14, 0.38); -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15);
+}
+.m-vdt .vdt-zoom-card {
+  flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; border-radius: 1rem;
+  background: var(--panel-solid); border: 1px solid var(--border); box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.45);
+}
+.m-vdt .vdt-zoom-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.7rem 0.8rem 0.5rem 1.2rem; border-bottom: 1px solid var(--border); }
+.m-vdt .vdt-zoom-title { font-size: 0.95rem; font-weight: 500; color: var(--accent); }
+.m-vdt .vdt-zoom-close {
+  min-height: 2.75rem; min-width: 2.75rem; padding: 0.4rem 0.9rem; border: 1px solid var(--border); border-radius: 2rem;
+  background: var(--btn-bg); color: var(--accent); font: 500 0.85rem/1 Roboto, system-ui, sans-serif; cursor: pointer;
+}
+.m-vdt .vdt-zoom-close:hover { border-color: var(--accent); }
+.m-vdt .vdt-zoom-stage {
+  position: relative; flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y pinch-zoom;
+  padding: 1rem 1.2rem; display: flex;
+}
+.m-vdt .vdt-zoom-stage svg { flex: 1 1 auto; width: 100%; height: 100%; display: block; }
+.m-vdt .vdt-zoom-hint { margin: 0; padding: 0.35rem 1.2rem 0.6rem; font-size: 0.68rem; color: var(--muted); }
+.m-vdt.reduced.vdt-zoom { animation: none; }
+@media (prefers-reduced-motion: reduce) { .m-vdt.vdt-zoom { animation: none; } }
+
+/* svg marks */
+.m-vdt svg text { fill: var(--ink); font-family: Roboto, system-ui, sans-serif; }
+.m-vdt svg text.t { font-weight: 500; }
+.m-vdt svg text.s, .m-vdt svg text.si, .m-vdt svg text.lb, .m-vdt svg text.gl { fill: var(--muted); }
+.m-vdt svg text.gl { font-weight: 500; letter-spacing: 0.03em; }
+.m-vdt svg .nd rect.bx { fill: var(--box); stroke: var(--box-stroke); stroke-width: 1.2; }
+.m-vdt svg .nd.inner rect.bx { fill: var(--box2); stroke-width: 1; }
+.m-vdt svg .nd.container rect.bx { fill: var(--group); }
+.m-vdt svg .nd.hl rect.bx { stroke: var(--hl); stroke-width: 2.2; }
+.m-vdt svg .nd.hl.inner rect.bx { stroke-width: 1.4; }
+.m-vdt svg .grp rect { fill: none; stroke: var(--box-stroke); stroke-width: 1; stroke-dasharray: 6 4; opacity: 0.65; }
+.m-vdt svg .glyph rect { fill: var(--ink); opacity: 0.8; }
+.m-vdt svg .glyph circle.rotor { fill: none; stroke: var(--ink); stroke-width: 1.2; opacity: 0.8; }
+.m-vdt svg .glyph line { stroke: var(--ink); stroke-width: 1.2; opacity: 0.8; }
+.m-vdt svg .stack { fill: var(--box2); stroke: var(--box-stroke); stroke-width: 1; }
+.m-vdt svg .pill, .m-vdt svg .chip { fill: var(--chip); stroke: var(--box-stroke); stroke-width: 0.8; }
+.m-vdt svg .lk path { fill: none; stroke: var(--link); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.m-vdt svg .lk.thin path { stroke-width: 1.1; }
+.m-vdt svg .lk.dashed path { stroke-dasharray: 0.03 0.02; }
+.m-vdt svg .lk polygon { fill: var(--link); }
+.m-vdt svg .lk.hl path, .m-vdt svg .lk.hl.thin path { stroke: var(--accent); }
+.m-vdt svg .lk.hl polygon { fill: var(--accent); }
+.m-vdt svg .geom { fill: none; stroke: none; }
+.m-vdt svg circle.pk { fill: var(--packet); }
+.m-vdt svg circle.pk.hot { fill: var(--hl); }
+
+/* caption bar */
+.m-vdt .vdt-capbar { display: flex; gap: 0.8rem; align-items: flex-start; border-top: 1px solid var(--border); padding-top: 0.45rem; }
+.m-vdt .vdt-dots { display: flex; gap: 0.3rem; padding-top: 0.35rem; flex: 0 0 auto; }
+.m-vdt .vdt-dots i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--border); display: block; }
+.m-vdt .vdt-dots i.on { background: var(--accent); }
+.m-vdt .vdt-cap { margin: 0; font-size: clamp(0.82rem, 1.05vw, 0.95rem); line-height: 1.4; min-height: 1.4em; }
+.m-vdt .vdt-capk { color: var(--hl); font-weight: 500; margin-right: 0.5em; white-space: nowrap; }
+.m-vdt .vdt-src { margin: 0; font-size: 0.68rem; line-height: 1.3; color: var(--muted); }
+@media (min-width: 47.5rem) and (max-height: 820px) {
+  .m-vdt .vdt-lead, .m-vdt .vdt-photos { display: none; }
+  .m-vdt .vdt-wrap { max-height: 98vh; padding: 0.7rem 1.2rem 0.6rem; gap: 0.35rem; }
+  .m-vdt { padding: 1vh 1rem; }
+}
+
+/* motion */
+@media (prefers-reduced-motion: no-preference) {
+  .m-vdt:not([data-reduced]) .vdt-dots i { transition: background 0.3s; }
+}
+
+/* narrow screens */
+@media (max-width: 47.5rem) {
+  .m-vdt { padding: 1vh 0.5rem; }
+  .m-vdt .vdt-wrap { padding: 0.8rem 0.8rem 0.6rem; gap: 0.4rem; max-height: 98vh; }
+  .m-vdt .vdt-lead { display: none; }
+  .m-vdt .vdt-kicker { display: none; }
+  .m-vdt .vdt-h2 { font-size: 1.1rem; margin-bottom: 0; }
+  .m-vdt .vdt-enlarge { top: 0; right: 0; }
+  .m-vdt .vdt-svg svg { inset: 2.3rem 0 0 0; height: calc(100% - 2.3rem); }
+  .m-vdt.vdt-zoom { padding: 0; }
+  .m-vdt .vdt-zoom-card { border-radius: 0; border: 0; }
+  .m-vdt .vdt-zoom-stage { padding: 0.8rem 0.6rem; }
+  .m-vdt .vdt-zoom-stage svg { flex: none; width: 40rem; max-width: none; height: auto; margin: auto; }
+  .m-vdt .vdt-cap { font-size: 0.78rem; min-height: 0; }
+  .m-vdt .vdt-src { font-size: 0.62rem; }
+}
+
+/* blurred backdrop: lighter tint on studio light so the frosted page stays readable behind the card */
+.m-vdt.vdt-zoom[data-bg="studio"][data-theme="light"] { background: rgba(226, 232, 240, 0.4); }
+
+/* Phones (<= 480 px): captions, credits, "Source:" lines and other fine print at least 11.5 px (UAT mobile.text) */
+@media (max-width: 480px) {
+  html .m-vdt .vdt-src,
+  html .m-vdt .vdt-src a { font-size: clamp(11.5px, 2.95vw, 12.5px); }
+}

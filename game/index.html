@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-cQDF6iASS9QHtk76PlFUuvZ6VZxtFyUF4NfzQ5gWUOE=' 'sha256-LUixm335yJvJ2TnlDUXK3o/lQVeCcP0U4PmIssOa/pI='; style-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: data:; media-src 'none'; worker-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'; manifest-src 'self'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flying game · Flapping-wing vehicle on Mars and Earth</title>
+<meta name="description" content="Illustrative browser game: fly a flapping-wing micro air vehicle over a Mars or an Earth landscape, in an easy game mode or a simplified physics mode.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="certificate/certificate.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+},
+  "integrity": {
+    "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.mjs": "sha384-7fmyl+/3I3Ui7bqCZncRrFsdDyWE2XV3w1RJEiXtHOiyP78x1Rk6YzcRO1I0Vohl",
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js": "sha384-61S/Nu32S3E5+n+KpCOTb2eRYps6fVKm+9Gz1QBvSePFthb46f063Aa/qe/lykFZ",
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js": "sha384-qlO/ZugKPxAQUAvTlQoo0QECzxJIJySZmCF/DHdb2Xn/hHndFwX/vfUAC9Hbk6LP",
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js": "sha384-ZGqh+dJjt6z9NHsWYYt+TPDFj8y+2If7naI6a6AkkyNZyH51CVS3HTWFh0njp4k6",
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js": "sha384-oxY9vSeh7Mrt5WmhN8xfWoDRnmoW9krEiRBY7vJKaK90jMUidM0fhbUwcblpBgTu",
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/RGBELoader.js": "sha384-df8Ij6+muzecLENB3U9Z40GSfTjNV/TbniF7LQdZiYn4nHS5Javsoo5xFTWG0EJE",
+    "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js": "sha384-jHGXS4+FuVOBnZkNme2ury3Ccg5DWDLYK22xX/WGdZCZsjRM4J+3n6Qc4CXx1Hjf"
+} }
+</script>
+</head>
+<body>
+<canvas id="gl" tabindex="-1" aria-label="3D view of the flying game"></canvas>
+
+<!-- shown when the game cannot run (no WebGL, model not loaded, script error): never an endless loader -->
+<div id="fail" class="overlay" hidden role="alert">
+  <div class="card">
+    <p class="kicker">Illustrative game</p>
+    <h1>The game cannot start here</h1>
+    <p id="failText">This game needs WebGL, and WebGL is not available in this browser.</p>
+    <p class="row"><a class="btn" href="../scroll/">Back to the 3D page</a>
+      <a class="btn ghost" data-site="" href="/site/">Back to the website</a></p>
+  </div>
+</div>
+<noscript>
+  <div class="overlay"><div class="card">
+    <p class="kicker">Illustrative game</p>
+    <h1>The game cannot start here</h1>
+    <p>This game needs JavaScript.</p>
+    <p class="row"><a class="btn" href="../scroll/">Back to the 3D page</a>
+      <a class="btn ghost" data-site="" href="/site/">Back to the website</a></p>
+  </div></div>
+</noscript>
+
+<!-- start screen -->
+<div id="start" class="overlay" hidden>
+  <div class="card">
+    <!-- where this page belongs: the way back to the website (href set from lib/site.js) and the name of this page -->
+    <p class="crumb"><a data-site="" href="/site/">← Website</a><span aria-hidden="true">·</span><span>Flying game (illustrative)</span></p>
+    <p class="kicker">Illustrative game</p>
+    <h1>Fly the flapping-wing vehicle</h1>
+    <p class="lead">Free flight over an illustrative landscape. No timer. After a crash you continue from the same place. Pass all 9 rings for a flight certificate.</p>
+    <fieldset id="scenePick">
+      <legend>Environment</legend>
+      <div class="tiles">
+        <label class="tile t-mars"><input type="radio" name="scene" value="mars" checked>
+          <span class="art" aria-hidden="true"></span>
+          <span class="txt"><b>Mars</b><small>Illustrative landscape. Gravity <span id="tMarsG">3.7</span> m/s², very thin air: about <span id="tMarsRho">0.019</span> kg/m³.</small></span></label>
+        <label class="tile t-earth"><input type="radio" name="scene" value="earth">
+          <span class="art" aria-hidden="true"></span>
+          <span class="txt"><b>Earth</b><small>Illustrative landscape, not a real place. Gravity <span id="tEarthG">9.81</span> m/s², air <span id="tEarthRho">1.225</span> kg/m³.</small></span></label>
+      </div>
+    </fieldset>
+    <fieldset id="modePick">
+      <legend>Mode</legend>
+      <label class="pick"><input type="radio" name="mode" value="game" checked>
+        <span><b>Game mode</b><small>Easy. The vehicle keeps itself level and holds its height; the keys only steer. Game rules, not physics.</small></span></label>
+      <label class="pick"><input type="radio" name="mode" value="physics">
+        <span><b>Real physics mode</b><small>Harder. A simplified rigid-body model with the gravity and the air density of the environment. For illustration only.</small></span></label>
+    </fieldset>
+    <p id="touchNote" class="note" hidden>This version needs a keyboard. Touch controls are planned for a later version.</p>
+    <p class="row"><button id="flyBtn" class="btn big" type="button" disabled>Fly</button>
+      <button id="festiveBtn" class="btn ghost" type="button" aria-pressed="false">Christmas: off</button>
+      <span id="loader" role="status"><span class="spin" aria-hidden="true"></span>Loading 3D model <span id="pct">0%</span></span>
+      <a class="back" href="../scroll/">← Back to the 3D page</a></p>
+    <p class="fine">Keyboard: W A S D or the arrow keys, Space up, Shift down. H shows all keys. M changes the mode at any time; Pause changes the environment.</p>
+  </div>
+</div>
+
+<!-- heads-up display -->
+<div id="hud" hidden>
+  <div id="con" role="group" aria-label="Flight console">
+    <div class="con-bar"><span>FLIGHT CONSOLE · FWMAV-1</span><b class="tag">ILLUSTRATIVE</b></div>
+    <dl class="con-rows">
+      <dt>MODE</dt><dd id="hMode">GAME · SELF-LEVELLING</dd>
+      <dt>PLACE</dt><dd id="hPlace">MARS</dd>
+      <dt>SPEED</dt><dd id="hSpeed">0.0 m/s</dd>
+      <dt>HEIGHT</dt><dd id="hHeight">0.00 m</dd>
+      <dt>RINGS</dt><dd id="hRings">0 / 9</dd>
+      <dt class="phys">WINGBEAT</dt><dd class="phys" id="hHz">0.0 Hz (model)</dd>
+      <dt class="phys">HOVER AT</dt><dd class="phys" id="hNeed">0.0 Hz (model)</dd>
+      <dt class="phys">LIMIT</dt><dd class="phys" id="hLimit">0.0 Hz (model)</dd>
+      <dt class="phys">GRAVITY</dt><dd class="phys" id="hG">3.7 m/s² · MARS</dd>
+      <dt class="phys">AIR</dt><dd class="phys" id="hAir">0.019 kg/m³ · REAL MARS AIR</dd>
+    </dl>
+    <!-- real physics mode on Mars only: always the real Mars air; the wingbeat limit is the choice -->
+    <div class="con-air phys mars" role="group" aria-label="Wingbeat limit on Mars in real physics mode">
+      <button id="limitBtn" type="button" aria-pressed="false">Normal limit</button>
+      <button id="boostBtn" type="button" aria-pressed="true">Mars wingbeat (assumed)</button>
+    </div>
+    <p id="airNote" class="con-foot phys mars"></p>
+    <p id="modelNote" class="con-foot">Illustrative game — not the flight dynamics of the real vehicle</p>
+  </div>
+  <p id="note" role="status" aria-live="polite"></p>
+  <div id="legend" aria-label="Keys">
+    <span><kbd>W</kbd><kbd>S</kbd> forward · back</span>
+    <span><kbd>A</kbd><kbd>D</kbd> turn</span>
+    <span><kbd>Q</kbd><kbd>E</kbd> sideways</span>
+    <span><kbd>Space</kbd> up</span>
+    <span><kbd>Shift</kbd> down</span>
+    <span><kbd>R</kbd> reset</span>
+    <span><kbd>V</kbd> camera</span>
+    <span><kbd>M</kbd> mode</span>
+    <span><kbd>K</kbd> Christmas</span>
+    <span class="phys"><kbd>T</kbd> assist</span>
+    <span class="phys mars"><kbd>X</kbd> wingbeat limit</span>
+    <span class="phys"><kbd>I</kbd> model</span>
+    <span><kbd>H</kbd> help</span>
+    <span><kbd>Esc</kbd> pause</span>
+  </div>
+</div>
+<div id="bar" hidden>
+  <button id="modeBtn" type="button" aria-label="Switch between game mode and real physics mode">Mode: <b>Game</b></button>
+  <button id="camBtn" type="button" aria-label="Switch the camera">Camera: <b>Chase</b></button>
+  <button id="infoBtn" type="button" class="phys">Model</button>
+  <button id="helpBtn" type="button">Help</button>
+  <button id="pauseBtn" type="button">Pause</button>
+  <a id="backLink" href="../scroll/">3D page</a>
+</div>
+
+<!-- pause -->
+<div id="pause" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+  <div class="card small">
+    <h2 id="pauseTitle">Paused</h2>
+    <p class="row col"><button id="resumeBtn" class="btn big" type="button">Resume</button>
+      <button id="resetBtn" class="btn ghost" type="button">Reset to start</button>
+      <button id="envBtn" class="btn ghost" type="button">Fly on Earth instead</button>
+      <button id="festivePauseBtn" class="btn ghost" type="button" aria-pressed="false">Christmas theme: off</button>
+      <button id="certBtn" class="btn ghost" type="button" hidden>Flight certificate</button>
+      <a class="btn ghost" href="../scroll/">Back to the 3D page</a>
+      <a class="btn ghost" data-site="" href="/site/">Back to the website</a></p>
+    <p class="fine">Esc resumes. The game also pauses when this tab is hidden. Changing the environment starts again at its pad; the rings you have passed are kept.</p>
+  </div>
+</div>
+
+<!-- crash: shown after the short crash effect; Continue is the default answer (Enter, Esc), Restart goes back to the start pad (R) -->
+<div id="crash" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="crashTitle" aria-describedby="crashReason crashDetail">
+  <div class="card small">
+    <p class="kicker">Illustrative game</p>
+    <h2 id="crashTitle">Crashed</h2>
+    <p id="crashReason" class="crash-reason">Hit a rock</p>
+    <p id="crashDetail" class="fine"></p>
+    <p class="row col"><button id="crashContinue" class="btn big" type="button">Continue from here</button>
+      <button id="crashRestart" class="btn ghost" type="button">Restart</button></p>
+    <p class="fine">Enter or Esc: continue from here, upright and hovering a little above the spot. R or Restart: back to the start pad. The rings you have passed are kept.</p>
+  </div>
+</div>
+
+<!-- help -->
+<div id="help" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="card" tabindex="-1">
+    <h2 id="helpTitle">Keys</h2>
+    <table class="keys">
+      <tbody>
+        <tr><th><kbd>W</kbd> <kbd>S</kbd> or <kbd>↑</kbd> <kbd>↓</kbd></th><td>Forward and back</td></tr>
+        <tr><th><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd></th><td>Turn left and right</td></tr>
+        <tr><th><kbd>Q</kbd> <kbd>E</kbd></th><td>Move sideways, left and right</td></tr>
+        <tr><th><kbd>Space</kbd></th><td>Up</td></tr>
+        <tr><th><kbd>Shift</kbd> or <kbd>C</kbd></th><td>Down</td></tr>
+        <tr><th><kbd>R</kbd></th><td>Reset to the start</td></tr>
+        <tr><th><kbd>V</kbd></th><td>Camera: chase, close, top</td></tr>
+        <tr><th><kbd>M</kbd></th><td>Mode: game or real physics</td></tr>
+        <tr><th><kbd>K</kbd></th><td>Christmas theme on or off (lights, a Christmas tree, snow on Earth; the choice is shared with the other pages)</td></tr>
+        <tr><th><kbd>T</kbd></th><td>Real physics mode: attitude assist on or off</td></tr>
+        <tr><th><kbd>X</kbd></th><td>Real physics mode on Mars: “Mars wingbeat (assumed)” or the normal limit</td></tr>
+        <tr><th><kbd>I</kbd></th><td>Real physics mode: the model and its values</td></tr>
+        <tr><th><kbd>H</kbd></th><td>This help</td></tr>
+        <tr><th><kbd>Esc</kbd> or <kbd>P</kbd></th><td>Pause</td></tr>
+      </tbody>
+    </table>
+    <p class="fine">Mouse: drag to look around, wheel to zoom. The keyboard is enough to fly.</p>
+    <p class="fine"><b>Game mode:</b> the vehicle keeps itself level and holds its height. It crashes when it touches a rock, a tree or a building, or dives into the ground or the water too fast (faster than about 1.2 m/s). Then a window asks you to continue from the same place or to restart. It follows game rules in both environments and makes no physics claim. The edge of the flight area is not a crash: it turns you back.</p>
+    <p class="fine"><b>Rings:</b> each environment has nine rings. A ring counts once; when all nine numbers are passed, in any mode and in either environment, you get a flight certificate (a souvenir picture made in this browser). Pause shows it again later.</p>
+    <p class="fine"><b>Real physics mode:</b> gravity and air density come from the environment. Space and Shift change the wingbeat around the hover value, so the height is no longer held for you. Tilting gives speed and costs height. A gentle landing is fine: the vehicle settles and can take off again. A crash needs a rock, a tree or a building, or an impact on the ground or the water faster than about 2 m/s; then you can continue from the same place or restart.</p>
+    <p class="fine"><b>Real physics mode on Mars:</b> always the real Mars air and gravity, and the same 22 g vehicle. With the normal wingbeat limit the model cannot lift off. “Mars wingbeat (assumed)” (the default) lets the wings flap about five times faster, as if the motor and wings could do it.</p>
+    <p class="row"><button id="helpClose" class="btn big" type="button">Close</button></p>
+  </div>
+</div>
+
+<!-- physics model -->
+<div id="info" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+  <div class="card wide" tabindex="-1">
+    <h2 id="infoTitle">Physics model</h2>
+    <p class="warn">Simplified physics model for illustration — not the flight dynamics of the real vehicle.</p>
+    <h3>What is computed</h3>
+    <ol>
+      <li><b>Body:</b> one rigid body with six degrees of freedom (position and attitude), integrated with a fixed step of 1/240 s.</li>
+      <li><b>Gravity:</b> weight = mass × gravity of the environment, straight down.</li>
+      <li><b>Flapping lift:</b> the cycle-mean lift of the two wings in quasi-steady blade-element form: ½ × air density × lift coefficient × wing length³ × mean chord × (radius of second moment)² × (stroke amplitude × angular flapping frequency)². The air density is the one of the environment. It acts along the vertical axis of the body, so tilting the body tilts the force.</li>
+      <li><b>Drag:</b> a body drag that grows with the square of the speed (½ × air density × drag area × speed²) plus a linear damping term for the flapping wings.</li>
+      <li><b>Rotation:</b> Euler’s equations for a rigid body with a diagonal inertia, control torques about the three body axes (limited in size) and a rotational damping term.</li>
+      <li><b>Your commands:</b> Space and Shift raise or lower the wingbeat frequency around the hover value, up to the command limit. Assist on: the keys set a tilt angle and a turn rate, and a proportional–derivative attitude loop produces the torques. Assist off: the keys command the torques directly.</li>
+      <li><b>Game rules that are not physics:</b> a gentle ground contact (impact speed under about 2 m/s) lets the vehicle settle and stand upright (on the lake it rests on the water). Touching a rock, a tree or a building, or hitting the ground or the water faster than that, is a crash: the simulation stops and you may continue from the same place. The edge of the flight area pushes the vehicle back softly.</li>
+    </ol>
+    <h3>Earth and Mars</h3>
+    <p>The same vehicle model flies in both environments; only gravity and air density change (see the values below). On Earth the model hovers at a wingbeat of about <span id="mEarthHz">24</span> Hz (model), inside its command limit of <span id="mLimit">30</span> Hz (model).</p>
+    <h3>About Mars</h3>
+    <p>The air at the surface of Mars is roughly <span id="mRatio">64</span> times thinner than at sea level on Earth. In this simple quasi-steady model the lift is proportional to the air density, so the same wingbeat gives about 1/<span id="mRatio2">64</span> of the lift. To hover in Mars gravity with real Mars air the model would need a wingbeat of about <span id="mMarsHz">121</span> Hz (model), against about <span id="mEarthHz2">24</span> Hz (model) on Earth. At the command limit of <span id="mLimit2">30</span> Hz (model) the lift is only about <span id="mShare">6</span> % of the weight on Mars (model). So with the <b>normal limit</b> the vehicle stays on the ground.</p>
+    <p><b>“Mars wingbeat (assumed)”</b> raises the command limit to about <span id="mTake">142</span> Hz (model), the hover wingbeat plus a margin to climb, so that the vehicle flies in the real Mars air. It <b>assumes</b> a motor and wings that can flap that fast. The real vehicle flaps at about 20 Hz; flapping about five times faster would need much more motor power and stronger wings, which would likely make the vehicle heavier. The mass stays 22 g: mass does not change on Mars, only the weight (mass × gravity) is lower.</p>
+    <p>This follows the method of H. C. Park and H. V. Phan, <i>Insect-Inspired Flapping-Wing Robots: Design, Analysis, and Flight</i> (CRC Press, 2025), Section 7.3: with the same mass, wings, wing motion and lift coefficient, the wingbeat on Mars is the Earth wingbeat × √((g<sub>Mars</sub>/g<sub>Earth</sub>) · (ρ<sub>Earth</sub>/ρ<sub>Mars</sub>)), about 4.9 times faster (their KUBeetle-S: 23 Hz on Earth, about 113 Hz on Mars). The Mars gravity and air density here are the values of their Table 7.5.</p>
+    <p>All of these numbers come from a simple quasi-steady model with illustrative wing values. The model leaves out what matters most on Mars: the effects of the low Reynolds number in thin air, wing flexibility and the limits of the actuators. Flapping flight on Mars needs a vehicle designed for it; this game does not show that such a flight is possible.</p>
+    <h3>Values</h3>
+    <table class="params"><thead><tr><th>Parameter</th><th>Value</th><th>Source</th></tr></thead><tbody id="paramRows"></tbody></table>
+    <p class="fine">“Illustrative” means a rounded value chosen for this game. It is not a measured property of the real vehicle.</p>
+    <h3>Not modelled</h3>
+    <p>The forces within one wingbeat (only the cycle mean is used), low Reynolds number effects on Mars, wing inertia and flexibility, the motors, gears and springs and their limits (actuator limits), the change of the wing damping with air density, the body oscillation at the flapping frequency, ground effect, wind, sensors and the flight software. The wing motion on screen is slowed for display, also when the model wingbeat is far higher.</p>
+    <p class="cite">Vehicle: <a href="https://doi.org/10.3390/biomimetics10100686" target="_blank" rel="noopener noreferrer">Choi et al., Biomimetics 2025</a>. Mars values: <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html" target="_blank" rel="noopener noreferrer">NASA Mars fact sheet</a>. Earth values: standard gravity and the International Standard Atmosphere at sea level. Lift estimate: quasi-steady blade-element form, as in the “Modelling &amp; control” section of the 3D page.</p>
+    <p class="row"><button id="infoClose" class="btn big" type="button">Close</button></p>
+  </div>
+</div>
+
+<p id="caption">Illustrative game · wing motion slowed for display · <span id="sceneCredit"></span></p>
+<!-- the flight certificate card is mounted here (game/certificate/ui.js) -->
+<div id="cert"></div>
+
+<script>
+  // If the game module never starts (CDN unreachable, very old browser), show the plain message instead of an empty page.
+  function gameBootFailed() {
+    if (window.__gameBoot) return;
+    document.getElementById('failText').textContent = 'The game code could not be loaded. Check the connection and reload the page.';
+    document.getElementById('fail').hidden = false;
+  }
+  window.addEventListener('load', function () { setTimeout(gameBootFailed, 8000); });
+  // a module script that fails to load (blocked, offline, integrity mismatch): resource errors do not bubble, so listen
+  // in the capture phase (an inline onerror="..." attribute would be blocked by the page's Content-Security-Policy)
+  window.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') gameBootFailed(); }, true);
+</script>
+<!-- sets the links to the website (a[data-site]) from the one base path in lib/site.js; independent of the game code -->
+<script type="module" src="../lib/site.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

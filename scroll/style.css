@@ -1,0 +1,412 @@
+/* Scroll-driven FWMAV research page (local draft). Relative units only. */
+:root {
+  --bg: #ffffff; --bg2: #f3f6fa; --text: #1a1a1a; --muted: #5b6470; --accent: #1f4e79;
+  --panel: rgba(255, 255, 255, 0.82); --border: rgba(31, 78, 121, 0.14); --card: rgba(255, 255, 255, 0.92);
+  --dim: rgba(255, 255, 255, 0.3); --btn-text: #ffffff;
+  --st-hi: #ffffff; --st-mid: #eef2f7; --st-lo: #d5dde7; --st-floor: rgba(31, 78, 121, 0.10); --st-line: rgba(31, 78, 121, 0.16);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1c1c1d; --bg2: #232527; --text: #e8e8e8; --muted: #a3a9b0; --accent: #8ab4e0;
+    --panel: rgba(32, 33, 35, 0.8); --border: rgba(138, 180, 224, 0.18); --card: rgba(40, 42, 45, 0.92);
+    --dim: rgba(28, 28, 29, 0.35); --btn-text: #1c1c1d;
+    --st-hi: #46505d; --st-mid: #252a30; --st-lo: #101113; --st-floor: rgba(138, 180, 224, 0.07); --st-line: rgba(138, 180, 224, 0.14);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1c1c1d; --bg2: #232527; --text: #e8e8e8; --muted: #a3a9b0; --accent: #8ab4e0;
+  --panel: rgba(32, 33, 35, 0.8); --border: rgba(138, 180, 224, 0.18); --card: rgba(40, 42, 45, 0.92);
+  --dim: rgba(28, 28, 29, 0.35); --btn-text: #1c1c1d;
+  --st-hi: #46505d; --st-mid: #252a30; --st-lo: #101113; --st-floor: rgba(138, 180, 224, 0.07); --st-line: rgba(138, 180, 224, 0.14);
+  color-scheme: dark;
+}
+
+/* Mars background (default): frosted dark panels, light text, steel-blue accents */
+html:root[data-bg="mars"] {
+  --bg: #c99568; --bg2: #b77a4f; --text: #eef0f3; --muted: #c4c9d0; --accent: #8ab4e0;
+  --panel: rgba(20, 20, 24, 0.55); --border: rgba(138, 180, 224, 0.22); --card: rgba(30, 30, 36, 0.5);
+  --dim: rgba(20, 20, 24, 0.22); --btn-text: #14161a;
+  color-scheme: dark;
+}
+
+/* Topic backdrops (scroll/topicbg.js): tokens for the layers behind the sections after the Mars part. Light studio by
+   default, dark studio, and dark for the Mars mode (whose panels and module palettes are dark). --tb-ink / --tb-warm are
+   "r, g, b" triplets used as rgba(var(--tb-ink), a). */
+:root {
+  --tb-ink: 31, 78, 121; --tb-warm: 196, 122, 40;
+  --tb-lab: #eceff3; --tb-bp: #e1eaf5; --tb-snn: #eaedf5; --tb-smc: #eff2f6;
+  --tb-hi: #ffffff; --tb-mid: #eef2f7; --tb-lo: #d5dde7;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --tb-ink: 138, 180, 224; --tb-warm: 224, 164, 88;
+    --tb-lab: #181a1e; --tb-bp: #0e1621; --tb-snn: #0b0d12; --tb-smc: #12151a;
+    --tb-hi: #3a434e; --tb-mid: #232830; --tb-lo: #101113;
+  }
+}
+:root[data-theme="dark"], html:root[data-bg="mars"] {
+  --tb-ink: 138, 180, 224; --tb-warm: 224, 164, 88;
+  --tb-lab: #181a1e; --tb-bp: #0e1621; --tb-snn: #0b0d12; --tb-smc: #12151a;
+  --tb-hi: #3a434e; --tb-mid: #232830; --tb-lo: #101113;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; scroll-behavior: smooth; }
+body {
+  margin: 0; overflow-x: clip; color: var(--text);
+  background: radial-gradient(ellipse at 60% 40%, var(--bg) 0%, var(--bg) 45%, var(--bg2) 100%) fixed, var(--bg);
+  font: 400 1rem/1.55 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); }
+
+/* Studio backdrop: a soft photo-studio sweep (bright centre, darker edges) with a floor glow and a faint horizon line.
+   Colours come from --st-* tokens, so it follows the light/dark theme. */
+html[data-bg="studio"] body {
+  background: radial-gradient(ellipse 110% 75% at 50% 36%, var(--st-hi) 0%, var(--st-mid) 48%, var(--st-lo) 100%) fixed, var(--st-mid);
+}
+html[data-bg="studio"] body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(to bottom, transparent 0%, transparent 61.8%, var(--st-line) 62%, transparent 62.4%),
+    radial-gradient(ellipse 60% 22% at 50% 72%, var(--st-floor) 0%, transparent 70%),
+    linear-gradient(to bottom, transparent 55%, var(--st-floor) 100%);
+}
+
+/* Topic backdrops: one opaque layer per topic, stacked in section order; opacity is set per frame by main.js */
+#topicbg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.tb { position: absolute; inset: 0; will-change: opacity; opacity: 0; }
+.tb canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* KUBeetle: a calm lab bench, a soft spot of light and a fine dot grid */
+.tb-lab {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(var(--tb-ink), 0.16) 0.07rem, transparent 0.09rem) 0 0 / 1.6rem 1.6rem,
+    radial-gradient(ellipse 70% 55% at 50% 38%, rgba(var(--tb-ink), 0.10), transparent 72%),
+    var(--tb-lab);
+}
+/* Vehicle digital twin: engineering drawing: fine and coarse grid, a glow where the model sits, a floor line */
+.tb-blueprint {
+  background:
+    linear-gradient(to bottom, transparent 69.6%, rgba(var(--tb-ink), 0.30) 70%, transparent 70.4%),
+    linear-gradient(to top, rgba(var(--tb-ink), 0.10), transparent 30%),
+    linear-gradient(rgba(var(--tb-ink), 0.16) 0.06rem, transparent 0.06rem) 50% 50% / 8rem 8rem,
+    linear-gradient(90deg, rgba(var(--tb-ink), 0.16) 0.06rem, transparent 0.06rem) 50% 50% / 8rem 8rem,
+    linear-gradient(rgba(var(--tb-ink), 0.07) 0.06rem, transparent 0.06rem) 50% 50% / 1.6rem 1.6rem,
+    linear-gradient(90deg, rgba(var(--tb-ink), 0.07) 0.06rem, transparent 0.06rem) 50% 50% / 1.6rem 1.6rem,
+    radial-gradient(ellipse 75% 60% at 50% 42%, rgba(var(--tb-ink), 0.12), transparent 75%),
+    var(--tb-bp);
+}
+.tb-snn { background: radial-gradient(ellipse 80% 60% at 50% 45%, rgba(var(--tb-ink), 0.10), transparent 75%), var(--tb-snn); }
+.tb-smc { background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(var(--tb-ink), 0.08), transparent 75%), var(--tb-smc); }
+/* Profile and footer: the neutral photo-studio sweep of the Studio mode */
+.tb-studio {
+  background:
+    linear-gradient(to bottom, transparent 61.6%, rgba(var(--tb-ink), 0.16) 62%, transparent 62.4%),
+    radial-gradient(ellipse 110% 75% at 50% 36%, var(--tb-hi) 0%, var(--tb-mid) 48%, var(--tb-lo) 100%), var(--tb-mid);
+}
+
+/* shared vehicle canvas (fixed behind everything; faded out while module sections are on screen) */
+#gl, #glshot { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+#dim { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: var(--dim); opacity: 0; }
+
+/* ---------- labels (exploded view) ---------- */
+#labels { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+#leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#leaders line { stroke: var(--accent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+#leaders circle { fill: var(--accent); }
+.lbl {
+  position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap;
+  font-size: 0.8rem; font-weight: 500; letter-spacing: 0.02em; color: var(--text);
+  padding: 0.25rem 0.55rem; border-radius: 0.3rem; background: var(--panel);
+  border: 1px solid var(--border); backdrop-filter: blur(0.3rem); will-change: transform, opacity;
+}
+.lbl small { display: block; font-size: 0.68rem; font-weight: 400; color: var(--muted); white-space: normal; max-width: 15rem; }
+
+/* ---------- chrome ---------- */
+#loader {
+  position: fixed; z-index: 5; left: 50%; bottom: 8vh; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 0.6rem; font-size: 0.85rem; color: var(--muted); white-space: nowrap;
+  padding: 0.45rem 0.9rem; border-radius: 2rem; background: var(--panel); border: 1px solid var(--border);
+  transition: opacity 0.4s;
+}
+#loader.done { opacity: 0; pointer-events: none; }
+#loader.err { color: #b3261e; }
+.spin { width: 0.9rem; height: 0.9rem; border-radius: 50%; border: 0.15rem solid var(--border); border-top-color: var(--accent); animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+#progress { position: fixed; z-index: 6; left: 0; top: 0; width: 100%; height: 0.18rem; }
+#progress span { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); }
+#caption {
+  position: fixed; z-index: 4; right: 1.2rem; bottom: 0.8rem; margin: 0; max-width: calc(100% - 2.4rem);
+  font-size: 0.7rem; color: var(--muted); text-align: right; pointer-events: none;
+}
+.mars-only { display: none; }
+html[data-bg="mars"]:not([data-mz="0"]) .mars-only { display: inline; }
+html[data-bg="mars"] #caption { color: #f4e6d6; text-shadow: 0 0 0.4rem rgba(0, 0, 0, 0.55); }
+#viewctl { position: fixed; z-index: 7; top: 0.9rem; right: 1rem; display: flex; gap: 0.45rem; }
+html[data-bg="mars"] #themeToggle { display: none; }
+#bgToggle, #themeToggle, #menuBtn, #festiveToggle {
+  padding: 0.4rem 0.85rem; border-radius: 2rem; cursor: pointer;
+  font: 500 0.78rem/1.2 Roboto, system-ui, sans-serif; letter-spacing: 0.02em; color: var(--muted);
+  background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(0.6rem); -webkit-backdrop-filter: blur(0.6rem);
+}
+#bgToggle .on, #themeToggle .on { color: var(--accent); font-weight: 700; }
+/* "← Website · 3D page": same pill as the buttons on the right, top left, first section only (main.js) */
+#crumb {
+  position: fixed; z-index: 7; top: 0.9rem; left: 1rem; margin: 0; display: flex; align-items: center; gap: 0.45rem;
+  padding: 0 0.85rem; border-radius: 2rem; font: 500 0.78rem/1.2 Roboto, system-ui, sans-serif; letter-spacing: 0.02em; color: var(--muted);
+  background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(0.6rem); -webkit-backdrop-filter: blur(0.6rem);
+}
+#crumb[hidden] { display: none; }
+#crumb a { display: inline-flex; align-items: center; min-height: 1.75rem; color: var(--text); text-decoration: none; }
+#crumb a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+#crumb a:focus-visible { outline: 0.15rem solid var(--accent); outline-offset: 0.15rem; border-radius: 0.2rem; }
+#bgToggle:hover, #themeToggle:hover, #menuBtn:hover, #festiveToggle:hover { filter: brightness(1.1); }
+#bgToggle:focus-visible, #themeToggle:focus-visible, #menuBtn:focus-visible, #festiveToggle:focus-visible { outline: 0.15rem solid var(--accent); outline-offset: 0.15rem; }
+
+/* ---------- section navigator (dots with titles) ---------- */
+#secnav { position: fixed; z-index: 7; right: 0.7rem; top: 50%; transform: translateY(-50%); }
+#secnav ol { list-style: none; margin: 0; padding: 0.35rem 0.25rem; display: flex; flex-direction: column; gap: 0.45rem;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 2rem; backdrop-filter: blur(0.6rem); -webkit-backdrop-filter: blur(0.6rem); }
+#secnav a { position: relative; display: block; width: 1.1rem; height: 1.1rem; border-radius: 50%; text-decoration: none; outline-offset: 0.1rem; }
+#secnav a::before { content: ""; position: absolute; left: 50%; top: 50%; width: 0.42rem; height: 0.42rem; margin: -0.21rem 0 0 -0.21rem; border-radius: 50%;
+  background: var(--muted); opacity: 0.6; transition: transform 0.2s, opacity 0.2s, background 0.2s; }
+#secnav a:hover::before, #secnav a:focus-visible::before { opacity: 1; transform: scale(1.25); }
+#secnav a[aria-current="true"]::before { background: var(--accent); opacity: 1; transform: scale(1.45); }
+#secnav a span {
+  position: absolute; right: 1.5rem; top: 50%; transform: translateY(-50%); white-space: nowrap; pointer-events: none;
+  font-size: 0.72rem; font-weight: 500; letter-spacing: 0.02em; color: var(--text); padding: 0.2rem 0.55rem; border-radius: 0.3rem;
+  background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(0.4rem); opacity: 0; transition: opacity 0.15s;
+}
+#secnav a:hover span, #secnav a:focus-visible span, #secnav ol:hover a[aria-current="true"] span { opacity: 1; }
+#secnav a:focus-visible { outline: 0.15rem solid var(--accent); }
+
+/* ---------- page menu (☰ Menu: groups with sub-links) ---------- */
+#menuBtn[aria-expanded="true"] { color: var(--accent); font-weight: 700; }
+/* current section inside the Menu button ("4/13 · Modelling & control"): a fixed width, so the button bar keeps its size
+   from section to section (main.js measures #viewctl once per layout); long titles end with an ellipsis */
+#menuBtn { display: inline-flex; align-items: center; gap: 0.35rem; }
+#menuBtn .mb-cur { display: inline-block; width: 11rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left;
+  padding-left: 0.5rem; border-left: 1px solid var(--border); color: var(--text); font-weight: 500; }
+#menuBtn .mb-cur:empty { display: none; }
+#menu { position: fixed; z-index: 8; top: 3.2rem; right: 1rem; width: min(17rem, calc(100vw - 2rem)); max-height: calc(100vh - 4.5rem); overflow-y: auto;
+  padding: 0.6rem 0.4rem; border-radius: 0.8rem; background: var(--card); border: 1px solid var(--border);
+  backdrop-filter: blur(0.8rem); -webkit-backdrop-filter: blur(0.8rem); box-shadow: 0 0.6rem 1.6rem rgba(0, 0, 0, 0.25); }
+#menu[hidden] { display: none; }
+#menu .mgroup { margin: 0.6rem 0.6rem 0.2rem; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+#menu .mgroup:first-child { margin-top: 0.1rem; }
+#menu ul { list-style: none; margin: 0; padding: 0; }
+#menu a { display: block; padding: 0.38rem 0.6rem 0.38rem 1rem; border-radius: 0.4rem; border-left: 0.15rem solid transparent;
+  font-size: 0.85rem; color: var(--text); text-decoration: none; }
+#menu a:hover, #menu a:focus-visible { background: var(--border); outline: none; }
+#menu a[aria-current="true"] { color: var(--accent); font-weight: 700; border-left-color: var(--accent); }
+
+/* ---------- scroll sections ----------
+   Each .sec is --h vh tall; its .pin is pinned (sticky) for one viewport while the section scrolls by.
+   Vehicle sections hold .layer overlays with text panels; module sections hold one .host element. */
+main { position: relative; z-index: 3; }
+.sec { position: relative; height: calc(var(--h, 100) * 1vh); }
+.pin { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.host { width: 100%; height: 100%; }
+.mod-err { margin: 0; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 0.8rem 1.2rem; border-radius: 0.8rem;
+  background: var(--panel); border: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; text-align: center; max-width: 80vw; }
+.layer { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 6vw; pointer-events: none; }
+.panel { pointer-events: auto; }
+.layer.left { justify-content: flex-start; }
+.layer.right { justify-content: flex-end; }
+.layer.center { justify-content: center; align-items: flex-end; padding-bottom: 12vh; }
+
+.panel {
+  width: min(34vw, 32rem); padding: 1.6rem 1.8rem; border-radius: 1rem;
+  background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(0.625rem); -webkit-backdrop-filter: blur(0.625rem);
+  will-change: opacity, transform;
+}
+html[data-bg="mars"] .panel, html[data-bg="mars"] .panel.hero {
+  background: var(--panel); border: 1px solid var(--border);
+  backdrop-filter: blur(0.8rem) saturate(1.1); -webkit-backdrop-filter: blur(0.8rem) saturate(1.1);
+}
+html[data-bg="mars"] .panel.hero { padding-left: 1.8rem; }
+html[data-bg="mars"] .lbl { backdrop-filter: blur(0.5rem); -webkit-backdrop-filter: blur(0.5rem); }
+.panel.narrow { width: min(28vw, 26rem); }
+.panel.hero { background: transparent; border: 0; backdrop-filter: none; padding-left: 0; width: min(40vw, 36rem); }
+.panel.cta { width: auto; max-width: 90vw; text-align: center; }
+
+h1 { margin: 0 0 0.6rem; font-size: clamp(2.6rem, 5.4vw, 4.8rem); line-height: 1.02; font-weight: 700; letter-spacing: -0.01em; }
+h2 { margin: 0 0 0.9rem; font-size: clamp(1.4rem, 2.2vw, 2rem); line-height: 1.18; font-weight: 700; }
+h3 { margin: 0 0 0.3rem; font-size: 1rem; font-weight: 700; color: var(--accent); }
+.sub { margin: 0 0 1.2rem; font-size: clamp(0.95rem, 1.15vw, 1.1rem); color: var(--text); }
+.lead { margin: 0; font-size: clamp(1.15rem, 1.6vw, 1.5rem); font-weight: 300; line-height: 1.35; color: var(--accent); max-width: 30rem; }
+.kicker { margin: 0 0 0.4rem; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.panel ul { margin: 0; padding-left: 1.1rem; }
+.panel li { margin: 0.35rem 0; }
+.panel li::marker { color: var(--accent); }
+.note { margin: 0.9rem 0 0; font-size: 0.85rem; color: var(--muted); }
+.intro { margin: -0.3rem 0 0.7rem; font-size: 0.92rem; color: var(--muted); }
+.cite { margin: 0.6rem 0 0; font-size: 0.75rem; color: var(--muted); }
+.hint { margin: 2.6rem 0 0; display: flex; align-items: center; gap: 0.7rem; font-size: 0.8rem; color: var(--muted); }
+.mouse { width: 1.1rem; height: 1.75rem; border: 0.12rem solid var(--muted); border-radius: 0.6rem; position: relative; flex: none; }
+.mouse::after { content: ""; position: absolute; left: 50%; top: 0.3rem; width: 0.16rem; height: 0.35rem; margin-left: -0.08rem; border-radius: 0.1rem; background: var(--accent); animation: wheel 1.6s ease-in-out infinite; }
+@keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 80% { transform: translateY(0.5rem); opacity: 0; } 100% { opacity: 0; } }
+
+.buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; margin: 0.4rem 0 1rem; }
+.btn {
+  display: inline-block; padding: 0.7rem 1.4rem; border-radius: 2rem; text-decoration: none; font-weight: 500;
+  background: var(--accent); color: var(--btn-text); border: 1px solid var(--accent); transition: transform 0.15s, filter 0.15s;
+}
+.btn:hover, .btn:focus-visible { transform: translateY(-0.1rem); filter: brightness(1.1); }
+.btn.ghost { background: transparent; color: var(--accent); }
+.fine { margin: 0; font-size: 0.75rem; color: var(--muted); max-width: 40rem; }
+a:focus-visible { outline: 0.15rem solid var(--accent); outline-offset: 0.2rem; }
+
+/* ---------- mobile: text full width over a dimmed canvas, model in the upper half ---------- */
+@media (max-width: 767px) {
+  .layer, .layer.left, .layer.right, .layer.center { justify-content: center; align-items: flex-end; padding: 0 4vw 9vh; }
+  .panel, .panel.narrow, .panel.hero, .panel.cta { width: 100%; max-width: 100%; padding: 1.1rem 1.2rem; }
+  .panel.hero { background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(0.5rem); }
+  #dim { opacity: 1; }
+  .hint { margin-top: 1.2rem; }
+  .lbl { font-size: 0.68rem; padding: 0.15rem 0.4rem; }
+  .lbl small { display: none; }
+  #loader { bottom: auto; top: 28vh; }
+  #caption { left: 1rem; right: 1rem; text-align: center; bottom: 0.4rem; font-size: 0.62rem; }
+  #viewctl { top: 0.6rem; right: 0.6rem; gap: 0.3rem; }
+  #bgToggle, #themeToggle, #menuBtn, #festiveToggle { font-size: 0.7rem; padding: 0.3rem 0.65rem; }
+  .intro { font-size: 0.82rem; margin-bottom: 0.4rem; }
+  .panel li { margin: 0.2rem 0; }
+  .note { margin-top: 0.5rem; font-size: 0.78rem; }
+  .cite { margin-top: 0.35rem; }
+  /* navigator: a bare column of small dots at the right edge (titles on keyboard focus only) */
+  #menu { top: 2.6rem; }
+  #secnav { right: 0.1rem; }
+  #secnav ol { gap: 0.2rem; padding: 0.2rem 0.1rem; background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  #secnav a { width: 0.8rem; height: 0.8rem; }
+  #secnav a::before { width: 0.3rem; height: 0.3rem; margin: -0.15rem 0 0 -0.15rem; opacity: 0.75; box-shadow: 0 0 0.2rem rgba(0, 0, 0, 0.35); }
+  #secnav a span { right: 1.1rem; font-size: 0.66rem; }
+  #secnav a:hover span, #secnav ol:hover a[aria-current="true"] span { opacity: 0; }
+  #secnav a:focus-visible span { opacity: 1; }
+}
+
+/* ---------- phones and tablets (below 1024 px): only "☰ Menu" stays on screen, so the fixed buttons no longer sit on
+   the module content; the Light/Dark and Mars/Studio buttons show next to it while the menu is open. Touch targets:
+   buttons at least 44 px high; on phones each navigator dot gets a 24 px box with a wider invisible hit area
+   (13 stacked 44 px targets would cover the right edge of the text; the menu is the full-size way to jump). */
+@media (max-width: 1023px) {
+  #viewctl { flex-direction: row-reverse; }
+  #bgToggle { order: 1; }   /* next to Menu in Mars and in Studio, so it does not move when Light/Dark appears */
+  #themeToggle { order: 2; }
+  #festiveToggle { order: 3; }
+  #menuBtn[aria-expanded="false"] ~ button { display: none; }
+  #bgToggle, #themeToggle, #menuBtn, #festiveToggle { min-height: 2.75rem; min-width: 2.75rem; }
+  #crumb { top: 0.6rem; left: 0.6rem; font-size: 0.7rem; }
+  #crumb a { min-height: 2.75rem; }
+  #crumb.menu-open { display: none; }
+  #menu { top: 4rem; max-height: calc(100vh - 5rem); }
+  #menu a { display: flex; align-items: center; min-height: 2.75rem; }
+  #menuBtn .mb-cur { width: min(11rem, 42vw); }
+  #menuBtn.at-start .mb-cur { display: none; }
+  #menuBtn[aria-expanded="true"] .mb-cur { display: none; }   /* the two toggles need the room while the menu is open */
+}
+@media (max-width: 767px) {
+  #secnav ol { gap: 0; }
+  #secnav a { width: 1.5rem; height: 1.5rem; }
+  #secnav a::after { content: ""; position: absolute; inset: 0 0 0 -0.75rem; }
+  #secnav a span { right: 1.8rem; }
+}
+
+/* ---------- mission-control inset (Mars, vehicle sections; scroll/mission.js sets opacity, .on and the corner) ----------
+   A small console window: navy/steel frame, title bar with a LINK lamp, attitude indicator, chase-camera picture,
+   telemetry. Fixed colours (it only appears over the Mars scene); --mc-* tokens keep them in one place. */
+#mc {
+  --mc-bg: rgba(8, 15, 27, 0.84); --mc-bar: rgba(22, 38, 60, 0.95); --mc-steel: #46607e; --mc-line: rgba(120, 150, 185, 0.22);
+  --mc-k: #8ea7c2; --mc-v: #e6eef8; --mc-green: #3fd47e; --mc-amber: #f2b45c;
+  position: fixed; z-index: 4; left: 1rem; bottom: 1rem; width: 300px; margin: 0;
+  font: 500 9.5px/1.35 ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", Menlo, monospace; letter-spacing: 0.03em;
+  color: var(--mc-v); background: var(--mc-bg); border: 1px solid var(--mc-steel); border-radius: 4px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 6px 18px rgba(0, 0, 0, 0.35);
+  opacity: 0; visibility: hidden; pointer-events: none; user-select: none; overflow: hidden;
+}
+#mc.on { visibility: visible; }
+#mc.tl { top: 1rem; bottom: auto; }
+#mc.tr { left: auto; right: 1rem; top: 3.6rem; bottom: auto; }
+html:not([data-bg="mars"]) #mc { display: none; }
+.mc-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 3px 7px;
+  background: var(--mc-bar); border-bottom: 1px solid var(--mc-steel); font-weight: 700; letter-spacing: 0.08em; }
+.mc-title { color: #cfe0f2; white-space: nowrap; }
+.mc-link { display: inline-flex; align-items: center; gap: 4px; color: var(--mc-green); }
+.mc-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mc-green); box-shadow: 0 0 5px var(--mc-green); animation: mcblink 1.6s steps(1, end) infinite; }
+#mc:not(.on) .mc-dot { animation-play-state: paused; }
+@keyframes mcblink { 0%, 70% { opacity: 1; } 70.01%, 100% { opacity: 0.25; } }
+.mc-top { display: flex; gap: 6px; padding: 6px 7px 4px; align-items: stretch; }
+.mc-adi { width: 78px; height: 78px; flex: none; display: block; }
+.mc-cam { position: relative; width: 120px; height: 78px; flex: none; border: 1px solid var(--mc-line); background: #1a1410; overflow: hidden; }
+.mc-pip { width: 100%; height: 100%; display: block; image-rendering: auto; }
+.mc-cam::after { content: ""; position: absolute; inset: 0; pointer-events: none;   /* scan lines + corner brackets */
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px),
+    linear-gradient(var(--mc-v), var(--mc-v)) 3px 3px / 7px 1px no-repeat, linear-gradient(var(--mc-v), var(--mc-v)) 3px 3px / 1px 7px no-repeat,
+    linear-gradient(var(--mc-v), var(--mc-v)) right 3px bottom 3px / 7px 1px no-repeat, linear-gradient(var(--mc-v), var(--mc-v)) right 3px bottom 3px / 1px 7px no-repeat;
+  opacity: 0.8; }
+.mc-camlbl { position: absolute; left: 4px; bottom: 2px; font-size: 8px; color: #f3ead9; text-shadow: 0 0 3px #000; letter-spacing: 0.06em; }
+.mc-att { flex: 1; display: grid; grid-template-columns: 1fr; align-content: space-between; min-width: 0; }
+.mc-att .mc-k { font-size: 8px; }
+.mc-att .mc-v { font-size: 10.5px; font-variant-numeric: tabular-nums; margin-bottom: 1px; }
+.mc-k { color: var(--mc-k); letter-spacing: 0.08em; }
+.mc-v { color: var(--mc-v); white-space: nowrap; }
+.mc-rows { display: grid; grid-template-columns: 3.4rem 1fr; column-gap: 4px; row-gap: 1px; padding: 0 7px 4px; }
+.mc-wb { display: flex; align-items: center; gap: 5px; }
+.mc-wb small { font-size: 8px; color: var(--mc-k); }
+.mc-trace { width: 150px; height: 14px; display: block; }
+.mc-amber { color: var(--mc-amber); }
+.mc-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; margin: 0; padding: 3px 7px 4px;
+  border-top: 1px solid var(--mc-line); font-size: 8.5px; color: #b9c9db; line-height: 1.25; }
+.mc-foot b, .mc-tag { flex: none; font-weight: 700; font-size: 8px; letter-spacing: 0.1em; color: var(--mc-amber); border: 1px solid rgba(242, 180, 92, 0.55); border-radius: 2px; padding: 0 3px; }
+.mc-mrows { display: none; }
+/* phones: attitude indicator + three rows, top-left above the vehicle (the text panels sit at the bottom) */
+@media (max-width: 767px) {
+  #mc, #mc.tl, #mc.tr { left: 0.5rem; right: auto; top: 0.55rem; bottom: auto; width: auto; max-width: calc(100% - 8.2rem); font-size: 11.5px; }
+  .mc-bar { padding: 2px 6px; }
+  .mc-title { font-size: 11.5px; }
+  .mc-link { font-size: 11.5px; }
+  .mc-top { padding: 5px 6px; gap: 6px; align-items: center; }
+  .mc-adi { width: 50px; height: 50px; }
+  .mc-cam, .mc-att, .mc-rows, .mc-foot span { display: none; }
+  .mc-mrows { display: grid; gap: 1px; font-size: 11.5px; white-space: nowrap; }
+  .mc-foot { display: none; }
+  .mc-tag { font-size: 11.5px; line-height: 1.2; display: inline-block; margin-top: 1px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-dot { animation: none; }
+  html { scroll-behavior: auto; }
+  .mouse::after, .spin { animation: none; }
+  .btn, #secnav a::before, #secnav a span { transition: none; }
+}
+
+/* debug (?p=, ?section=): scroll inside <main> so headless screenshots show the right stage */
+html.debug, html.debug body { height: 100%; overflow: hidden; }
+html.debug main { position: fixed; inset: 0; overflow-y: auto; scrollbar-width: none; }
+html.debug main::-webkit-scrollbar { display: none; }
+
+/* Phones (<= 480 px): captions, credits, "Source:" lines and other fine print at least 11.5 px (UAT mobile.text) */
+@media (max-width: 480px) {
+  html #caption,
+  html #caption .mars-only,
+  html .lbl,
+  html .lbl small,
+  html .cite { font-size: clamp(11.5px, 2.95vw, 12.5px); }
+}
+
+/* ---------- Christmas toggle (lib/festive.js; html[data-festive="on"]): a thin string of lights along the top edge, a lit button ---------- */
+#festiveToggle[aria-pressed="true"] { color: var(--accent); font-weight: 700; border-color: #c0392b; box-shadow: 0 0 0.5rem rgba(192, 57, 43, 0.35); }
+html[data-festive="on"] body::before {
+  content: ""; position: fixed; z-index: 6; left: 0; right: 0; top: 0; height: 0.55rem; pointer-events: none; opacity: 0.85;
+  background:
+    radial-gradient(circle, #ff5a47 0 0.14rem, rgba(255, 90, 71, 0.35) 0.15rem, transparent 0.32rem) 0 0.18rem / 6rem 0.5rem repeat-x,
+    radial-gradient(circle, #ffb84d 0 0.14rem, rgba(255, 184, 77, 0.35) 0.15rem, transparent 0.32rem) 1.5rem 0.18rem / 6rem 0.5rem repeat-x,
+    radial-gradient(circle, #5fd36b 0 0.14rem, rgba(95, 211, 107, 0.35) 0.15rem, transparent 0.32rem) 3rem 0.18rem / 6rem 0.5rem repeat-x,
+    radial-gradient(circle, #ffe9b0 0 0.14rem, rgba(255, 233, 176, 0.35) 0.15rem, transparent 0.32rem) 4.5rem 0.18rem / 6rem 0.5rem repeat-x;
+  animation: xmas-twinkle 3.2s ease-in-out infinite;
+}
+html:has(.m-intro[data-stage="city"])[data-festive="on"] body::before { display: none; }   /* the intro photo draws its own lights */
+@keyframes xmas-twinkle { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { html[data-festive="on"] body::before { animation: none; } }

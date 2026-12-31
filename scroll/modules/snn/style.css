@@ -1,0 +1,108 @@
+/* Module "snn" — all selectors scoped under .m-snn. Relative units only. */
+.m-snn {
+  --snn-panel: rgba(20, 20, 24, 0.55); --snn-border: rgba(138, 180, 224, 0.18);
+  --snn-text: #f1f3f5; --snn-muted: #c9d3dd; --snn-steel: #8ab4e0; --snn-navy: #1f4e79; --snn-warm: #e0a458;
+  --snn-grid: rgba(241, 243, 245, 0.10); --snn-axis: rgba(241, 243, 245, 0.28); --snn-ring: rgba(20, 20, 24, 0.9);
+  --snn-boxfill: rgba(31, 78, 121, 0.55); --snn-warmfill: rgba(224, 164, 88, 0.16); --snn-chipfill: rgba(138, 180, 224, 0.10); --snn-chipstroke: rgba(138, 180, 224, 0.35);
+  --snn-line: rgba(201, 211, 221, 0.18); --snn-pill-on: rgba(31, 78, 121, 0.5); --snn-pill-num: #14161a; --snn-tipbg: rgba(20, 20, 24, 0.92);
+  position: relative; width: 100%; height: 100%; min-height: 100%; color: var(--snn-text); font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden;
+}
+.m-snn[data-bg="studio"][data-theme="dark"] { --snn-panel: rgba(32, 33, 35, 0.8); }
+/* studio + light: light frosted panels, dark text, navy accents; series stay steel-blue vs warm (darkened for contrast on white) */
+.m-snn[data-bg="studio"][data-theme="light"] {
+  --snn-panel: rgba(255, 255, 255, 0.8); --snn-border: rgba(31, 78, 121, 0.16);
+  --snn-text: #1b1f24; --snn-muted: #5b6470; --snn-steel: #2f6aa3; --snn-navy: #1f4e79; --snn-warm: #b9792c;
+  --snn-grid: rgba(27, 31, 36, 0.08); --snn-axis: rgba(27, 31, 36, 0.3); --snn-ring: rgba(255, 255, 255, 0.95);
+  --snn-boxfill: rgba(31, 78, 121, 0.12); --snn-warmfill: rgba(224, 164, 88, 0.22); --snn-chipfill: rgba(31, 78, 121, 0.06); --snn-chipstroke: rgba(31, 78, 121, 0.3);
+  --snn-line: rgba(31, 78, 121, 0.15); --snn-pill-on: rgba(31, 78, 121, 0.12); --snn-pill-num: #ffffff; --snn-tipbg: rgba(255, 255, 255, 0.96);
+}
+/* SVG colour classes (set by index.js from the palette tokens) */
+.m-snn .snn-f-text { fill: var(--snn-text); } .m-snn .snn-f-muted { fill: var(--snn-muted); } .m-snn .snn-f-steel { fill: var(--snn-steel); }
+.m-snn .snn-f-navy { fill: var(--snn-navy); } .m-snn .snn-f-warm { fill: var(--snn-warm); } .m-snn .snn-f-boxfill { fill: var(--snn-boxfill); }
+.m-snn .snn-f-warmfill { fill: var(--snn-warmfill); } .m-snn .snn-f-chipfill { fill: var(--snn-chipfill); }
+.m-snn .snn-s-text { stroke: var(--snn-text); } .m-snn .snn-s-muted { stroke: var(--snn-muted); } .m-snn .snn-s-steel { stroke: var(--snn-steel); }
+.m-snn .snn-s-warm { stroke: var(--snn-warm); } .m-snn .snn-s-grid { stroke: var(--snn-grid); } .m-snn .snn-s-axis { stroke: var(--snn-axis); }
+.m-snn .snn-s-ring { stroke: var(--snn-ring); } .m-snn .snn-s-chipstroke { stroke: var(--snn-chipstroke); }
+.m-snn .snn-bg-steel { background: var(--snn-steel); } .m-snn .snn-bg-warm { background: var(--snn-warm); }
+.m-snn *, .m-snn *::before, .m-snn *::after { box-sizing: border-box; }
+.m-snn .snn-wrap {
+  display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); grid-template-rows: auto; align-content: center; gap: 1rem;
+  height: 100%; max-width: 90rem; margin: 0 auto; padding: 1rem;
+}
+.m-snn .snn-panel {
+  background: var(--snn-panel); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--snn-border); border-radius: 16px; min-height: 0; min-width: 0;
+}
+
+/* stage */
+.m-snn .snn-stage { display: flex; flex-direction: column; padding: 0.8rem 1rem 0.9rem; }
+.m-snn .snn-stepper { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+.m-snn .snn-pill {
+  display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.74rem; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--snn-muted); padding: 0.2rem 0.6rem 0.2rem 0.3rem; border-radius: 999px; border: 1px solid var(--snn-line); transition: all 0.3s;
+}
+.m-snn .snn-pill b { display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--snn-line); font-weight: 500; font-size: 0.72rem; }
+.m-snn .snn-pill.on { color: var(--snn-text); border-color: var(--snn-steel); background: var(--snn-pill-on); }
+.m-snn .snn-pill.on b { background: var(--snn-steel); color: var(--snn-pill-num); }
+.m-snn .snn-scenes { position: relative; display: grid; min-height: 0; }
+.m-snn .snn-scene { grid-area: 1 / 1; position: relative; display: flex; flex-direction: column; min-width: 0; opacity: 0; visibility: hidden; will-change: opacity; }
+.m-snn .snn-scene svg { width: 100%; height: auto; aspect-ratio: 720 / 440; max-height: calc(100vh - 12rem); display: block; }
+.m-snn .snn-scene svg text { user-select: none; }
+.m-snn .snn-caption { flex: none; font-size: 0.78rem; color: var(--snn-muted); text-align: center; padding: 0.35rem 0.2rem 0; min-height: 1.6rem; line-height: 1.35; }
+.m-snn .snn-caption.snn-math { color: var(--snn-text); font-size: 0.92rem; overflow-x: auto; overflow-y: hidden; }
+.m-snn .snn-caption .katex-display { margin: 0.1rem 0; }
+.m-snn .snn-caption .katex { font-size: 1.02em; color: var(--snn-text); }
+.m-snn .snn-tip {
+  position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity 0.12s; z-index: 2;
+  background: var(--snn-tipbg); border: 1px solid var(--snn-border); border-radius: 0.5rem; padding: 0.4rem 0.6rem;
+  font-size: 0.75rem; line-height: 1.4; color: var(--snn-text); white-space: nowrap; display: flex; flex-direction: column; gap: 0.05rem;
+}
+.m-snn .snn-tip b { font-weight: 500; }
+.m-snn .snn-tip span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.m-snn .snn-tip i { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; }
+.m-snn .snn-tip-d { color: var(--snn-muted); }
+
+/* text panel */
+.m-snn .snn-text { display: flex; flex-direction: column; padding: 1.3rem 1.4rem 1.1rem; overflow: auto; }
+.m-snn .snn-eyebrow { font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--snn-steel); font-weight: 500; }
+.m-snn .snn-h2 { margin: 0.2rem 0 0.9rem; font-size: 1.55rem; font-weight: 500; line-height: 1.2; color: var(--snn-text); }
+.m-snn .snn-steplabel { font-size: 0.74rem; color: var(--snn-muted); letter-spacing: 0.04em; }
+.m-snn .snn-h3 { margin: 0.15rem 0 0.5rem; font-size: 1.1rem; font-weight: 500; color: var(--snn-steel); }
+.m-snn .snn-body { margin: 0; font-size: 0.95rem; line-height: 1.55; font-weight: 300; }
+.m-snn .snn-steps { list-style: none; margin: 1.1rem 0 0; padding: 0.8rem 0 0; border-top: 1px solid var(--snn-line); display: grid; gap: 0.35rem; }
+.m-snn .snn-steps li { display: grid; grid-template-columns: 4.2rem 1fr; gap: 0.5rem; font-size: 0.8rem; color: var(--snn-muted); opacity: 0.55; transition: opacity 0.3s; }
+.m-snn .snn-steps li b { font-weight: 500; color: var(--snn-text); }
+.m-snn .snn-steps li.done { opacity: 0.8; }
+.m-snn .snn-steps li.on { opacity: 1; }
+.m-snn .snn-steps li.on b { color: var(--snn-steel); }
+.m-snn .snn-source { margin-top: auto; padding-top: 1rem; font-size: 0.7rem; line-height: 1.4; color: var(--snn-muted); opacity: 0.85; }
+.m-snn .snn-progress { height: 0.18rem; margin-top: 0.7rem; background: var(--snn-line); border-radius: 999px; overflow: hidden; }
+.m-snn .snn-progress i { display: block; height: 100%; background: var(--snn-steel); transform-origin: left center; transform: scaleX(0); }
+.m-snn .snn-fade .snn-h3, .m-snn .snn-fade .snn-body { animation: snn-fadein 0.45s ease both; }
+@keyframes snn-fadein { from { opacity: 0; transform: translateY(0.3rem); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .m-snn .snn-fade .snn-h3, .m-snn .snn-fade .snn-body { animation: none; } }
+
+/* narrow screens: stack; stage on top, text below */
+@media (max-width: 56rem) {
+  .m-snn .snn-wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-content: start; gap: 0.6rem; padding: 0.6rem; }
+  .m-snn .snn-stage { padding: 0.5rem 0.4rem 0.5rem; }
+  .m-snn .snn-scene svg { max-height: 60vh; }
+  .m-snn .snn-pill { font-size: 0.64rem; padding: 0.12rem 0.45rem 0.12rem 0.2rem; }
+  .m-snn .snn-stepper { padding-right: 5.6rem; }   /* keeps the pills clear of the page's Mars/Studio button */
+  .m-snn .snn-text { padding: 0.9rem 1rem 0.8rem; }
+  .m-snn .snn-h2 { font-size: 1.2rem; margin-bottom: 0.5rem; }
+  .m-snn .snn-h3 { font-size: 0.98rem; }
+  .m-snn .snn-body { font-size: 0.84rem; line-height: 1.45; }
+  .m-snn .snn-source { font-size: 0.62rem; padding-top: 0.6rem; }
+  .m-snn .snn-caption { font-size: 0.68rem; }
+  .m-snn .snn-caption.snn-math { font-size: 0.68rem; }
+  .m-snn .snn-steps { display: none; }
+}
+
+/* Phones (<= 480 px): captions, credits, "Source:" lines and other fine print at least 11.5 px (UAT mobile.text) */
+@media (max-width: 480px) {
+  html .m-snn .snn-source,
+  html .m-snn .snn-source a,
+  html .m-snn .snn-caption,
+  html .m-snn .snn-pill { font-size: clamp(11.5px, 2.95vw, 12.5px); }
+}

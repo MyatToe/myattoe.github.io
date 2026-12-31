@@ -1,0 +1,105 @@
+/* Module "intro" (Gwanghwamun photo -> Seoul from above -> Earth -> solar system -> Mars -> hero hand-off). All selectors scoped under .m-intro.
+   Relative units only; no horizontal scroll; works at 390 px. Space stays dark in every theme; the text panel follows
+   the theme (frosted dark on Mars / studio-dark, frosted light on studio-light). */
+.m-intro {
+  --in-panel: rgba(20, 20, 24, 0.55); --in-border: rgba(138, 180, 224, 0.22); --in-text: #f1f3f5; --in-muted: #c4c9d0;
+  --in-accent: #8ab4e0; --in-navy: #1f4e79; --in-warm: #e0a458; --in-grey: #c9d3dd;
+  --in-fade: 1;
+  position: relative; width: 100%; height: 100vh; min-height: 100svh; overflow: hidden; overflow-x: clip;
+  background: transparent;                 /* the canvas is opaque while in space; transparent at the hero hand-off */
+  color: var(--in-text); font: 400 1rem/1.5 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.m-intro, .m-intro *, .m-intro *::before, .m-intro *::after { box-sizing: border-box; }
+.m-intro[data-bg="studio"][data-theme="light"] {
+  --in-panel: rgba(255, 255, 255, 0.8); --in-border: rgba(31, 78, 121, 0.16); --in-text: #1b1f24; --in-muted: #5b6470;
+  --in-accent: #1f4e79;
+}
+.m-intro[data-bg="studio"][data-theme="dark"] { --in-panel: rgba(32, 33, 35, 0.8); --in-border: rgba(138, 180, 224, 0.18); }
+
+.m-intro .gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: var(--in-fade); }
+/* dusty-atmosphere veil used for the descent (colour set from JS: Mars haze, or the studio page background) */
+.m-intro .haze { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: #d9b48e; }
+
+/* ---------- title (stage 1) ---------- */
+.m-intro .title {
+  position: absolute; left: 6vw; top: 50%; transform: translateY(-50%); width: min(40vw, 36rem); pointer-events: none;
+  padding: 1.6rem 1.8rem; border-radius: 1rem;
+  background: var(--in-panel); border: 1px solid var(--in-border);
+  backdrop-filter: blur(10px) saturate(1.1); -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  opacity: 1; will-change: opacity, transform;
+}
+.m-intro .title h1 { margin: 0 0 0.5rem; font-size: clamp(2.6rem, 5.4vw, 4.8rem); line-height: 1.02; font-weight: 700; letter-spacing: -0.01em; color: var(--in-text); }
+.m-intro .title .lead { margin: 0; font-size: clamp(1.05rem, 1.5vw, 1.4rem); font-weight: 300; line-height: 1.35; color: var(--in-accent); max-width: 30rem; }
+.m-intro .title .hint { margin: 1.6rem 0 0; display: flex; align-items: center; gap: 0.7rem; font-size: 0.8rem; color: var(--in-muted); }
+.m-intro .mouse { width: 1.1rem; height: 1.75rem; border: 0.12rem solid var(--in-muted); border-radius: 0.6rem; position: relative; flex: none; }
+.m-intro .mouse::after { content: ""; position: absolute; left: 50%; top: 0.3rem; width: 0.16rem; height: 0.35rem; margin-left: -0.08rem; border-radius: 0.1rem; background: var(--in-accent); animation: in-wheel 1.6s ease-in-out infinite; }
+@keyframes in-wheel { 0% { transform: translateY(0); opacity: 1; } 80% { transform: translateY(0.5rem); opacity: 0; } 100% { opacity: 0; } }
+
+/* ---------- projected labels (solar-system stage) ---------- */
+.m-intro .lbl {
+  position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; pointer-events: none;
+  transform: translate(-50%, 0.9rem); font-size: 0.74rem; font-weight: 500; letter-spacing: 0.04em; color: #f1f3f5;
+  padding: 0.15rem 0.5rem; border-radius: 0.3rem; background: rgba(20, 20, 24, 0.55); border: 1px solid rgba(138, 180, 224, 0.22);
+  backdrop-filter: blur(0.3rem); -webkit-backdrop-filter: blur(0.3rem); will-change: transform, opacity;
+}
+.m-intro .lbl.mars { border-color: rgba(224, 164, 88, 0.45); }
+.m-intro .lbl.mars b { color: var(--in-warm); }
+.m-intro .lbl.earth b { color: #8ab4e0; }
+.m-intro .lbl.gate { transform: translate(-50%, -2.6rem); border-color: rgba(224, 164, 88, 0.45); }   /* above the roof ridge */
+.m-intro .lbl.gate b, .m-intro .lbl.seoul b { color: var(--in-warm); }
+.m-intro .lbl b { font-weight: 700; }
+.m-intro .lbl small { font-weight: 400; color: #c4c9d0; margin-left: 0.35rem; }
+
+/* ---------- stage hint (small, bottom-left) ---------- */
+.m-intro .stage {
+  position: absolute; left: 1.2rem; bottom: 2.4rem; margin: 0; pointer-events: none; opacity: 0;
+  font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: #c4c9d0; text-shadow: 0 0 0.4rem rgba(0, 0, 0, 0.6);
+  transition: opacity 0.4s;
+}
+
+/* ---------- caption ---------- */
+.m-intro .caption {
+  position: absolute; right: 1.2rem; bottom: 0.8rem; margin: 0; max-width: calc(100% - 2.4rem); pointer-events: none;
+  font-size: 0.7rem; text-align: right; color: #d9dde3; text-shadow: 0 0 0.4rem rgba(0, 0, 0, 0.6); opacity: var(--in-fade);
+}
+
+.m-intro[data-bg="studio"][data-theme="light"][data-stage="ground"] .caption { color: #5b6470; text-shadow: none; }
+/* credit lines: the photo / satellite credit only while the Seoul opening is on screen; the NASA line always */
+.m-intro .caption span { display: block; }
+.m-intro:not([data-stage="city"]) .caption .cap-photo { display: none; }
+/* Seoul opening (real photo, then the satellite view): light text with a firmer shadow over a busy image */
+.m-intro[data-stage="city"] .caption, .m-intro[data-stage="city"] .stage { color: #eef1f4; text-shadow: 0 0 0.35rem rgba(0, 0, 0, 0.75), 0 0 0.1rem rgba(0, 0, 0, 0.6); }
+/* the daytime photo (bright sky and plaza; chosen by the visitor's clock or the toggle): dark text with a light halo */
+.m-intro[data-photo="day"][data-stage="city"] .caption,
+.m-intro[data-photo="day"][data-stage="city"] .stage { color: #1b1f24; text-shadow: 0 0 0.35rem rgba(255, 255, 255, 0.9), 0 0 0.1rem rgba(255, 255, 255, 0.8); }
+
+/* ---------- narrow screens: title full width at the top (the gate photo fills the lower half) ---------- */
+@media (max-width: 767px) {
+  .m-intro .title { left: 4vw; right: 4vw; top: 7vh; bottom: auto; transform: none; width: auto; padding: 1.1rem 1.2rem; }   /* top: the gate sits in the lower half */
+  .m-intro .title .hint { margin-top: 1rem; }
+  .m-intro .lbl { font-size: 0.66rem; }
+  .m-intro .lbl small { display: none; }
+  .m-intro .caption { left: 1rem; right: 1rem; text-align: center; bottom: 0.4rem; font-size: 0.62rem; }
+  .m-intro .stage { bottom: auto; top: 1rem; left: 1rem; font-size: 0.64rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-intro .mouse::after { animation: none; }
+  .m-intro .stage { transition: none; }
+}
+.m-intro[data-reduced="true"] .mouse::after { animation: none; }
+
+/* Phones (<= 480 px): captions, credits, "Source:" lines and other fine print at least 11.5 px (UAT mobile.text) */
+@media (max-width: 480px) {
+  html .m-intro .caption,
+  html .m-intro .caption span,
+  html .m-intro .stage,
+  html .m-intro .lbl b,
+  html .m-intro .lbl small { font-size: clamp(11.5px, 2.95vw, 12.5px); }
+}
+
+/* ---------- Christmas toggle (lib/festive.js): one small greeting line in the credits, over the Seoul opening only ---------- */
+.m-intro .caption .cap-xmas { display: none; }
+.m-intro[data-festive="on"][data-stage="city"] .caption .cap-xmas { display: block; animation: in-xmas 0.6s ease-out both; }
+@keyframes in-xmas { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .m-intro .caption .cap-xmas { animation: none !important; } }

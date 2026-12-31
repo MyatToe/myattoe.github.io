@@ -1,0 +1,24 @@
+/* Text-only version of the scroll page, used when the 3D view cannot run:
+   - no JavaScript: loaded through the <noscript> link in index.html
+   - no WebGL: main.js switches the disabled link (#noglCss, media="not all") to media="all"
+   The page then reads as a plain document: the text panels of the vehicle sections one after another and the links.
+   The module sections (built by JavaScript on the 3D canvas or next to it) are left out. */
+#gl, #glshot, #dim, #labels, #loader, #progress, #caption, #mc, #viewctl, #secnav, #menu { display: none !important; }
+html, body { height: auto; overflow: visible; }
+#crumb, #crumb[hidden] { display: flex !important; position: static; width: fit-content; margin: 1rem 1rem 0; }
+main { position: static; max-width: 46rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
+#noglNote {
+  display: block; margin: 0 0 1.5rem; padding: 0.8rem 1rem; border-radius: 0.6rem; font-size: 0.9rem;
+  color: var(--text); background: var(--panel); border: 1px solid var(--border);
+}
+.sec[data-kind="module"] { display: none; }
+.sec { height: auto; }
+.pin { position: static; height: auto; overflow: visible; }
+.layer, .layer.left, .layer.right, .layer.center { position: static; display: block; padding: 0; pointer-events: auto; }
+.panel, .panel.narrow, .panel.hero, .panel.cta {
+  width: auto; max-width: none; margin: 0 0 1.2rem; padding: 1.2rem 1.3rem; opacity: 1; transform: none; visibility: visible;
+  background: var(--panel); border: 1px solid var(--border); text-align: left;
+}
+.panel.cta .buttons { justify-content: flex-start; }
+.btn { min-height: 2.75rem; }
+.hint { display: none; }
