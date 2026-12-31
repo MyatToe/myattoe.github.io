@@ -40,7 +40,7 @@ const FREEZE_T = qs.has('t') ? parseFloat(qs.get('t')) || 0 : null;
 const vec3q = (k) => { const a = (qs.get(k) || '').split(',').map(Number); return a.length === 3 && a.every(Number.isFinite) ? a : null; };
 const CAM_OVR = vec3q('cam') && vec3q('look') ? { pos: vec3q('cam'), look: vec3q('look'), fov: clamp(parseFloat(qs.get('fov')) || 35, 5, 90) } : null;
 const FLAP_HZ = 1.4;            // display frequency (the real vehicle flaps much faster)
-const ASSETS = new URL('assets/', location.href).href;   // photos for the modules (scroll/assets/photos/)
+const ASSETS = new URL('assets/', import.meta.url).href;   // from this file, not the page address: the page is also served at the root of the host   // photos for the modules (scroll/assets/photos/)
 
 // ---------- vehicle timeline: camera keyframes over v = 0..1 (az/el in degrees, dist in cm, sx/sy = screen shift in NDC) ----------
 const KEYS_DESKTOP = [
@@ -99,7 +99,7 @@ const PITCH_LAG = 0.03;           // passive pitch lags the stroke by this fract
 // every module still parses its own copy. The URLs are absolute so that all modules ask for exactly the same string.
 THREE.Cache.enabled = true;
 const MODEL_URL = new URL('../model/fwmav.glb', import.meta.url).href;
-const BOARD_URL = new URL('modules/board/board.glb', import.meta.url).href, BOARD_PLACEMENT = 'modules/board/placement.json';
+const BOARD_URL = new URL('modules/board/board.glb', import.meta.url).href, BOARD_PLACEMENT = new URL('modules/board/placement.json', import.meta.url).href;
 
 // ---------- renderer ----------
 // No WebGL (old browser, blocked GPU, lost driver): show the text-only version (scroll/nogl.css) instead of a loader
