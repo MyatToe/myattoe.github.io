@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="400" height="250" role="img" aria-label="Flat cable and coaxial cable cross-sections with heat flow">
+<!-- Project thumbnail: animated SVG (CSS / SMIL only, no JavaScript).
+     To replace it with a GIF later: add assets/img/projects/NAME.gif and change "img:" in the project file.
+     For an MP4 video, see the comment at the top of the project file in _projects/. -->
+<style>
+.hw { fill: none; stroke: #9cc9f5; stroke-width: 2.5; stroke-linecap: round; animation: rise 2.4s ease-in infinite; }
+.d1 { animation-delay: -0.8s; }
+.d2 { animation-delay: -1.6s; }
+@keyframes rise { from { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(-50px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d3557"/><stop offset="1" stop-color="#2c6cb0"/></linearGradient></defs>
+<rect width="400" height="250" rx="14" fill="url(#bg)"/>
+<rect x="40" y="150" width="140" height="34" rx="10" fill="none" stroke="#e8f1fb" stroke-width="2.5"/>
+<g fill="#9cc9f5"><rect x="55" y="160" width="20" height="14" rx="2"/><rect x="85" y="160" width="20" height="14" rx="2"/><rect x="115" y="160" width="20" height="14" rx="2"/><rect x="145" y="160" width="20" height="14" rx="2"/></g>
+<g fill="none" stroke="#e8f1fb" stroke-width="2.5"><circle cx="290" cy="167" r="42"/><circle cx="290" cy="167" r="30" stroke-dasharray="3 3"/><circle cx="290" cy="167" r="20"/></g>
+<circle cx="290" cy="167" r="8" fill="#9cc9f5"/>
+<path class="hw" d="M80 140 q6 -8 0 -16 q-6 -8 0 -16"/><path class="hw d1" d="M110 140 q6 -8 0 -16 q-6 -8 0 -16"/><path class="hw d2" d="M140 140 q6 -8 0 -16 q-6 -8 0 -16"/>
+<path class="hw d1" d="M270 115 q6 -8 0 -16 q-6 -8 0 -16"/><path class="hw" d="M290 112 q6 -8 0 -16 q-6 -8 0 -16"/><path class="hw d2" d="M310 115 q6 -8 0 -16 q-6 -8 0 -16"/>
+<text x="110" y="215" fill="#e8f1fb" font-family="sans-serif" font-size="14" text-anchor="middle">flat cable</text>
+<text x="290" y="232" fill="#e8f1fb" font-family="sans-serif" font-size="14" text-anchor="middle">coaxial cable</text>
+</svg>

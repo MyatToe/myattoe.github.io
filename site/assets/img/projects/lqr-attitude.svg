@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="400" height="250" role="img" aria-label="Quadcopter with spinning propellers and a step response">
+<!-- Project thumbnail: animated SVG (CSS / SMIL only, no JavaScript).
+     To replace it with a GIF later: add assets/img/projects/NAME.gif and change "img:" in the project file.
+     For an MP4 video, see the comment at the top of the project file in _projects/. -->
+<style>
+.a { fill: none; stroke: #e8f1fb; stroke-width: 3; stroke-linecap: round; }
+.pr { stroke: #9cc9f5; stroke-width: 3; stroke-linecap: round; transform-box: fill-box; transform-origin: 50% 50%; animation: spin .5s linear infinite; }
+.resp { fill: none; stroke: #9cc9f5; stroke-width: 2.5; stroke-dasharray: 320; stroke-dashoffset: 320; animation: draw 3s ease-out infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes draw { 0% { stroke-dashoffset: 320; } 70% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d3557"/><stop offset="1" stop-color="#2c6cb0"/></linearGradient></defs>
+<rect width="400" height="250" rx="14" fill="url(#bg)"/>
+<g class="a"><line x1="60" y1="70" x2="160" y2="170"/><line x1="160" y1="70" x2="60" y2="170"/></g>
+<rect x="96" y="106" width="28" height="28" rx="6" fill="#e8f1fb"/>
+<line class="pr" x1="42" y1="70" x2="78" y2="70"/><line class="pr" x1="142" y1="70" x2="178" y2="70"/>
+<line class="pr" x1="42" y1="170" x2="78" y2="170"/><line class="pr" x1="142" y1="170" x2="178" y2="170"/>
+<g stroke="#e8f1fb" stroke-opacity=".6" stroke-width="1.5"><line x1="215" y1="190" x2="370" y2="190"/><line x1="215" y1="190" x2="215" y2="60"/></g>
+<line x1="215" y1="95" x2="370" y2="95" stroke="#e8f1fb" stroke-opacity=".5" stroke-dasharray="4 4"/>
+<path class="resp" d="M215 190 L230 190 C245 190 250 80 270 82 C290 84 295 100 310 97 C325 94 335 95 370 95"/>
+<text x="292" y="220" fill="#e8f1fb" font-family="sans-serif" font-size="14" text-anchor="middle">LQR attitude control</text>
+</svg>
