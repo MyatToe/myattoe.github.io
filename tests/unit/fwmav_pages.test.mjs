@@ -64,8 +64,27 @@ test('fwmav_pages include: links only behind the switch, plain same-tab links, t
   assert.doesNotMatch(body, /<script|<style|https?:\/\//, 'no script, no inline style, no host');
 });
 
+test('fwmav_pages big entry on home: behind the same switch, the two agreed links, a lazy picture only with fwmav_3d, no script', () => {
+  const inc = read('_includes/fwmav_scroll_entry.liquid');
+  const body = inc.replace(/\{%-?\s*comment\s*-?%\}[\s\S]*?\{%-?\s*endcomment\s*-?%\}/, '').trim();
+  assert.match(body, /^\{%-? if site\.fwmav_pages\.enabled == true -?%\}[\s\S]*\{%-? endif -?%\}$/, 'the whole output is inside the switch');
+  assert.equal((body.match(/<nav\b[^>]*class="fwmav-pages fwmav-entry"/g) || []).length, 1, 'one row, so the suites count it like the small row');
+  const links = [...body.matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)].map((m) => ({ attrs: m[1], text: m[2] }));
+  assert.deepEqual(links.map((l) => l.text), ['3D page', 'Flying game (illustrative)']);
+  assert.deepEqual(links.map((l) => l.attrs.match(/href="([^"]*)"/)[1]), ['{{ site.fwmav_pages.base }}/scroll/', '{{ site.fwmav_pages.base }}/game/']);
+  for (const l of links) assert.doesNotMatch(l.attrs, /target=|rel=|onclick|javascript:/, 'same tab, no handler');
+  assert.doesNotMatch(body, /<script|<style|https?:\/\/|style=/, 'no script, no inline style, no host');
+  const img = /\{%-? if site\.fwmav_3d -?%\}\s*<img\b([^>]*)>\s*\{%-? endif -?%\}/.exec(body);
+  assert.ok(img, 'the picture shows the CAD model: only inside `if site.fwmav_3d`');
+  assert.equal((body.match(/<img\b/g) || []).length, 1);
+  for (const need of [/loading="lazy"/, /decoding="async"/, /width="1600"/, /height="700"/, /alt="[^"]{20,}"/]) assert.match(img[1], need);
+  const files = [...img[1].matchAll(/'(\/assets\/fwmav3d\/[\w.-]+)'/g)].map((m) => m[1]);
+  assert.ok(files.length >= 2 && files.every((f) => existsSync(join(REPO, f))), 'picture files are in assets/fwmav3d/ (dropped from the build by fwmav3d_gate.rb when fwmav_3d is off)');
+});
+
 test('fwmav_pages: the include is used on home and the flapping-wing project page only, and _config.yml carries the warning', () => {
-  assert.match(read('_layouts/about.liquid'), /\{% include fwmav_pages_links\.liquid class="hero-more" %\}/);
+  assert.match(read('_layouts/about.liquid'), /\{% include fwmav_scroll_entry\.liquid %\}/);
+  assert.doesNotMatch(read('_layouts/about.liquid'), /include fwmav_pages_links/, 'home has the big entry, not the small row as well');
   assert.match(read('_projects/1_fwmav_hover.md'), /\{% include fwmav_pages_links\.liquid label="See more" class="project-more" %\}/);
   for (const f of ['_includes/header.liquid', '_data/socials.yml', '_pages/projects.md', '_pages/about.md']) if (existsSync(join(REPO, f))) assert.doesNotMatch(read(f), /fwmav_pages/, f);
   const cfg = read('_config.yml'), at = cfg.indexOf('\nfwmav_pages:');

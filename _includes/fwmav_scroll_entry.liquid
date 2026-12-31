@@ -1,0 +1,42 @@
+{%- comment -%}
+  Home: the big entry to the 3D page. Usage:  {% include fwmav_scroll_entry.liquid %}   (home only, under the top block)
+
+  Outputs nothing unless `fwmav_pages.enabled: true` in _config.yml (the same switch as
+  _includes/fwmav_pages_links.liquid; see the note there before a public build). On home it takes the place
+  of the small link row: one card with a still picture of the 3D page, a heading, one line and the link
+  "3D page"; under the card the note and the link "Flying game (illustrative)".
+
+  Fast: one lazy picture (WebP, fixed width/height so nothing moves) and plain same-tab links. No script, so
+  the Content-Security-Policy is unchanged and the home page loads nothing of the 3D page itself.
+  The picture shows the CAD model and lives in assets/fwmav3d/, so it is built only while `fwmav_3d: true`
+  (_plugins/fwmav3d_gate.rb); without it the card is text only. The whole card is clickable through the one
+  link (its ::before covers the card). Styles: _sass/_home_projects.scss (.fwmav-entry).
+{%- endcomment -%}
+{%- if site.fwmav_pages.enabled == true -%}
+<nav class="fwmav-pages fwmav-entry" aria-label="3D page and flying game">
+  <div class="fwmav-entry__card">
+    {%- if site.fwmav_3d %}
+    <img
+      class="fwmav-entry__img"
+      src="{{ '/assets/fwmav3d/scroll-entry-960.webp' | relative_url }}"
+      srcset="{{ '/assets/fwmav3d/scroll-entry-960.webp' | relative_url }} 960w, {{ '/assets/fwmav3d/scroll-entry-1600.webp' | relative_url }} 1600w"
+      sizes="(min-width: 992px) 930px, 95vw"
+      width="1600"
+      height="700"
+      alt="3D model of the flapping-wing vehicle above an illustrative Mars surface"
+      loading="lazy"
+      decoding="async"
+    >
+    {%- endif %}
+    <div class="fwmav-entry__text">
+      <h2 class="fwmav-entry__title">From Seoul to Mars</h2>
+      <p class="fwmav-entry__lead">Flight control for flapping-wing micro air vehicles, told in 3D: the vehicle, its equations of motion and the control design.</p>
+      <a class="fwmav-pages__link fwmav-entry__open" href="{{ site.fwmav_pages.base }}/scroll/">3D page</a>
+    </div>
+  </div>
+  <div class="fwmav-entry__foot">
+    <span class="fwmav-entry__note">Illustrative animation from CAD, not a physics simulation.</span>
+    <a class="fwmav-pages__link" href="{{ site.fwmav_pages.base }}/game/">Flying game (illustrative)</a>
+  </div>
+</nav>
+{%- endif -%}
