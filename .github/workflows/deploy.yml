@@ -110,7 +110,8 @@ jobs:
           sudo apt-get update && sudo apt-get install -y imagemagick
           pip3 install "nbconvert==7.17.2"
           export JEKYLL_ENV=production
-          bundle exec jekyll build
+          # The site is served under /site/ (the 3D scroll page is the front page at /): _config.deploy.yml sets baseurl.
+          bundle exec jekyll build --config _config.yml,_config.deploy.yml
       - name: Purge unused CSS 🧹
         run: |
           npm install -g purgecss@8.0.0
@@ -120,3 +121,4 @@ jobs:
         uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
           folder: _site
+          target-folder: site # only this folder of gh-pages is replaced; the 3D page files at the root stay

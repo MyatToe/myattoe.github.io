@@ -27,7 +27,7 @@ nav_order: 6
        Body lists: Source, Name, Email, Title, Topic, Message. -->
   <input type="hidden" name="subject" id="cf-subject" value="[myattoe.github.io] New message">
   <input type="hidden" name="from_name" value="myattoe.github.io">
-  <input type="hidden" name="source" value="Contact form on https://myattoe.github.io/contact/">
+  <input type="hidden" name="source" value="Contact form on {{ '/contact/' | absolute_url }}">
   <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off">
   <label for="cf-name">Name</label>
   <input id="cf-name" type="text" name="name" required maxlength="100" autocomplete="name">

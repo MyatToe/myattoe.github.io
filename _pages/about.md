@@ -64,7 +64,7 @@ I am a PhD candidate in Aerospace Information Engineering at Konkuk University i
   "@type": "Person",
   "name": "Myat Toe",
   "url": "https://myattoe.github.io/",
-  "image": "https://myattoe.github.io/assets/img/prof_pic.jpg",
+  "image": "{{ '/assets/img/prof_pic.jpg' | absolute_url }}",
   "jobTitle": "PhD Candidate, Aerospace Information Engineering",
   "affiliation": {
     "@type": "CollegeOrUniversity",

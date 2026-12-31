@@ -18,4 +18,4 @@ This is a personal academic website. It has no login, no ads and no tracking coo
 
 **Hosting.** The site is hosted on [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages#data-collection), which may log visitor IP addresses for security.
 
-Questions or a request to delete a message you sent: use the [contact page](/contact/).
+Questions or a request to delete a message you sent: use the [contact page]({{ '/contact/' | relative_url }}).
