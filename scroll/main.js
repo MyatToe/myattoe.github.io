@@ -299,6 +299,33 @@ addEventListener('pointerdown', (e) => { if (!menuEl.hidden && !menuEl.contains(
 
 let navCur = -1;
 const crumbEl = document.getElementById('crumb');
+// Phones: long text panels over a 3D scene start folded, so the scene stays visible (style.css, "phones: less on screen").
+// .fold is added only when the text is taller than the folded height; a tap on the panel (not on a link or button)
+// opens or closes it, and scrolling on closes it. Module panels are created later, so they are picked up as they appear.
+const phoneMq = matchMedia('(max-width: 767px)');
+const FOLD_SEL = '.layer > .panel:not(.hero):not(.cta), .m-uam .panel';
+let foldY = 0;
+function foldPanels() {
+  for (const p of document.querySelectorAll(FOLD_SEL)) {
+    if (!phoneMq.matches) { p.classList.remove('fold', 'open'); delete p.dataset.foldSeen; continue; }
+    if (p.dataset.foldSeen || !p.offsetHeight) continue;
+    p.dataset.foldSeen = '1';
+    const limit = Math.min(14.5 * parseFloat(getComputedStyle(document.documentElement).fontSize), innerHeight * 0.31);
+    if (p.scrollHeight > limit + 24) p.classList.add('fold');
+  }
+}
+function closeFolds() { for (const p of document.querySelectorAll('.panel.fold.open')) { p.classList.remove('open'); p.scrollTop = 0; } }
+document.addEventListener('click', (e) => {
+  if (!phoneMq.matches || !(e.target instanceof Element)) return;
+  const p = e.target.closest('.panel.fold');
+  if (!p || e.target.closest('a, button, input, select, summary')) return;
+  const open = p.classList.toggle('open'); foldY = scrollY; if (!open) p.scrollTop = 0;
+});
+addEventListener('scroll', () => { foldPanels(); if (Math.abs(scrollY - foldY) > innerHeight * 0.3) closeFolds(); }, { passive: true });
+addEventListener('resize', foldPanels);
+phoneMq.addEventListener?.('change', foldPanels);
+setTimeout(foldPanels, 0); setInterval(foldPanels, 1500);
+
 const menuCur = document.getElementById('menuCur');   // "4/13 · Modelling & control" inside the Menu button: where the reader is, and that the button jumps
 function updateNav(sc) {
   let cur = 0;

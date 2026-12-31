@@ -149,14 +149,14 @@ html[data-bg="mars"] #themeToggle { display: none; }
 #bgToggle, #themeToggle, #menuBtn, #festiveToggle {
   padding: 0.4rem 0.85rem; border-radius: 2rem; cursor: pointer;
   font: 500 0.78rem/1.2 Roboto, system-ui, sans-serif; letter-spacing: 0.02em; color: var(--muted);
-  background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(0.6rem); -webkit-backdrop-filter: blur(0.6rem);
+  background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(1rem); -webkit-backdrop-filter: blur(1rem);
 }
 #bgToggle .on, #themeToggle .on { color: var(--accent); font-weight: 700; }
 /* "← Website · 3D page": same pill as the buttons on the right, top left, first section only (main.js) */
 #crumb {
   position: fixed; z-index: 7; top: 0.9rem; left: 1rem; margin: 0; display: flex; align-items: center; gap: 0.45rem;
   padding: 0 0.85rem; border-radius: 2rem; font: 500 0.78rem/1.2 Roboto, system-ui, sans-serif; letter-spacing: 0.02em; color: var(--muted);
-  background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(0.6rem); -webkit-backdrop-filter: blur(0.6rem);
+  background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(1rem); -webkit-backdrop-filter: blur(1rem);
 }
 #crumb[hidden] { display: none; }
 #crumb a { display: inline-flex; align-items: center; min-height: 1.75rem; color: var(--text); text-decoration: none; }
@@ -168,7 +168,7 @@ html[data-bg="mars"] #themeToggle { display: none; }
 /* ---------- section navigator (dots with titles) ---------- */
 #secnav { position: fixed; z-index: 7; right: 0.7rem; top: 50%; transform: translateY(-50%); }
 #secnav ol { list-style: none; margin: 0; padding: 0.35rem 0.25rem; display: flex; flex-direction: column; gap: 0.45rem;
-  background: var(--panel); border: 1px solid var(--border); border-radius: 2rem; backdrop-filter: blur(0.6rem); -webkit-backdrop-filter: blur(0.6rem); }
+  background: var(--panel); border: 1px solid var(--border); border-radius: 2rem; backdrop-filter: blur(1rem); -webkit-backdrop-filter: blur(1rem); }
 #secnav a { position: relative; display: block; width: 1.1rem; height: 1.1rem; border-radius: 50%; text-decoration: none; outline-offset: 0.1rem; }
 #secnav a::before { content: ""; position: absolute; left: 50%; top: 50%; width: 0.42rem; height: 0.42rem; margin: -0.21rem 0 0 -0.21rem; border-radius: 50%;
   background: var(--muted); opacity: 0.6; transition: transform 0.2s, opacity 0.2s, background 0.2s; }
@@ -312,6 +312,29 @@ a:focus-visible { outline: 0.15rem solid var(--accent); outline-offset: 0.2rem; 
   #secnav a { width: 1.5rem; height: 1.5rem; }
   #secnav a::after { content: ""; position: absolute; inset: 0 0 0 -0.75rem; }
   #secnav a span { right: 1.8rem; }
+}
+
+/* ---------- phones: less on screen at once (owner, 2026-12-31: "very cramped", "the writing hides the background") ----------
+   1. The Menu button shows only "Menu" again: with the section label it ran into the console and the module headers.
+   2. Long text panels over a 3D scene start folded (main.js adds .fold when the text is taller than the fold): heading
+      and first lines, with a bar "Tap to read more". A tap opens the panel (it scrolls inside), a tap or scrolling on
+      closes it. Without JavaScript nothing is folded.
+   3. The canvas is dimmed less: the panels have their own background. */
+@media (max-width: 767px) {
+  #menuBtn .mb-cur { display: none; }
+  #dim { opacity: 0.35; }
+  .layer > .panel.fold, .m-uam .panel.fold { max-height: min(14.5rem, 31vh); overflow: hidden; cursor: pointer; }
+  .layer > .panel.fold { position: relative; }
+  .panel.fold::after {
+    content: "Tap to read more \25BE"; position: absolute; left: 0; right: 0; bottom: 0; padding: 0.6rem 0 0.55rem;
+    text-align: center; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.02em; color: var(--accent, #8ab4e0);
+    background: linear-gradient(var(--panel), var(--panel)), linear-gradient(var(--panel), var(--panel)), linear-gradient(var(--panel), var(--panel)), var(--panel);   /* the translucent panel colour, stacked until the text under it is covered */
+    border-top: 1px solid var(--border, rgba(138, 180, 224, 0.2));
+    backdrop-filter: blur(1rem); -webkit-backdrop-filter: blur(1rem);
+  }
+  .m-uam .panel.fold::after { background: linear-gradient(var(--uam-panel), var(--uam-panel)), linear-gradient(var(--uam-panel), var(--uam-panel)), linear-gradient(var(--uam-panel), var(--uam-panel)), var(--uam-panel); border-top-color: var(--uam-border); color: var(--uam-accent); }
+  .layer > .panel.fold.open, .m-uam .panel.fold.open { max-height: 72vh; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 0; }
+  .panel.fold.open::after { content: "Tap to close \25B4"; position: sticky; display: block; margin: 0.7rem -1.2rem 0; }
 }
 
 /* ---------- mission-control inset (Mars, vehicle sections; scroll/mission.js sets opacity, .on and the corner) ----------
