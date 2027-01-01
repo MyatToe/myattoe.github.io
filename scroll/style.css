@@ -437,7 +437,7 @@ html:has(.m-intro[data-stage="city"])[data-festive="on"] body::before { display:
 /* phones: a card that scrolls inside itself says so (main.js sets .more-below while text is hidden below) */
 @media (max-width: 767px) {
   .more-below::after {
-    content: "\25BE  more below"; position: sticky; bottom: 0; display: block; width: max-content; height: 1.55rem; margin: -1.55rem auto 0;
+    content: "\25BE  more below"; position: sticky; bottom: 0; display: block; width: max-content; height: 1.55rem; margin: -1.55rem 0 0 auto;   /* bottom-right corner, clear of the text lines */
     padding: 0 0.8rem; border-radius: 1rem; font: 500 0.75rem/1.55rem Roboto, system-ui, sans-serif; letter-spacing: 0.02em;
     color: #fff; background: rgba(20, 24, 32, 0.9); border: 1px solid rgba(138, 180, 224, 0.45); pointer-events: none; z-index: 3;
   }
