@@ -326,6 +326,18 @@ addEventListener('resize', foldPanels);
 phoneMq.addEventListener?.('change', foldPanels);
 setTimeout(foldPanels, 0); setInterval(foldPanels, 1500);
 
+// Phones: cards that scroll inside themselves show a "more below" pill until the reader reaches the end (style.css, .more-below).
+const MORE_SEL = '.m-eom .eom-panel, .m-kubeetle .kb-panel';
+function moreHints() {
+  for (const p of document.querySelectorAll(MORE_SEL)) {
+    p.classList.toggle('more-below', phoneMq.matches && p.scrollHeight - p.scrollTop - p.clientHeight > 12);
+  }
+}
+document.addEventListener('scroll', moreHints, { passive: true, capture: true });   // capture: scroll events of the cards do not bubble
+addEventListener('resize', moreHints);
+phoneMq.addEventListener?.('change', moreHints);
+setTimeout(moreHints, 0); setInterval(moreHints, 700);
+
 const menuCur = document.getElementById('menuCur');   // "4/13 · Modelling & control" inside the Menu button: where the reader is, and that the button jumps
 function updateNav(sc) {
   let cur = 0;
